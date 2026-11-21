@@ -1,0 +1,123 @@
+{
+  "id": "lunge_depth",
+  "exercise": "lunge",
+  "muscles": [
+    "quads",
+    "glutes"
+  ],
+  "fps": 30,
+  "duration": 13.4,
+  "rep_period": 2.8,
+  "voice": "am_michael",
+  "speed": 1.12,
+  "forms": {
+    "good": {
+      "depth": 1.0
+    },
+    "half": {
+      "depth": 0.4,
+      "highlight": [
+        [
+          "hip",
+          "knee"
+        ],
+        [
+          "knee",
+          "ankle"
+        ]
+      ]
+    }
+  },
+  "B2": {
+    "narration": [
+      {
+        "t": 0.15,
+        "text": "Your lunges are too short."
+      },
+      {
+        "t": 3.35,
+        "text": "Back knee barely bends?"
+      },
+      {
+        "t": 5.55,
+        "text": "A tiny dip is just a step."
+      },
+      {
+        "t": 8.55,
+        "text": "Drop until the back knee is low."
+      },
+      {
+        "t": 11.55,
+        "text": "Earn the depth, every rep."
+      }
+    ],
+    "scenes": [
+      {
+        "t0": 0.0,
+        "t1": 3.2,
+        "type": "reps",
+        "form": "half",
+        "title": "SHORT LUNGES CHEAT",
+        "cue": {
+          "text": "TINY DIP",
+          "kind": "bad"
+        },
+        "counter": true,
+        "face": "strain"
+      },
+      {
+        "t0": 3.2,
+        "t1": 5.4,
+        "type": "think",
+        "title": "NO DEPTH?",
+        "face": "shocked",
+        "bubble": "?",
+        "pain": "knee",
+        "variant": "scratch"
+      },
+      {
+        "t0": 5.4,
+        "t1": 8.4,
+        "type": "split",
+        "top": {
+          "form": "half",
+          "label": "WRONG"
+        },
+        "bottom": {
+          "form": "good",
+          "label": "RIGHT"
+        }
+      },
+      {
+        "t0": 8.4,
+        "t1": 11.4,
+        "type": "closeup",
+        "form": "good",
+        "face": "happy",
+        "counter": true,
+        "title": "DROP THE BACK KNEE",
+        "focus": "knee",
+        "dx": -40,
+        "zoom": 1.05,
+        "cue": {
+          "text": "GO LOWER",
+          "kind": "good"
+        }
+      },
+      {
+        "t0": 11.4,
+        "t1": 13.4,
+        "type": "conclusion",
+        "title": "EARN THE DEPTH",
+        "sub": "EVERY REP",
+        "face": "proud",
+        "variant": "thumbs"
+      }
+    ]
+  },
+  "caption": {
+    "title": "A shallow lunge is just a short step.",
+    "question": "How close does your back knee get to the floor?",
+    "save": "Save this for your next leg day."
+  }
+}

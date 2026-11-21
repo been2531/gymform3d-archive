@@ -1,0 +1,129 @@
+{
+  "id": "squat_look",
+  "exercise": "squat",
+  "muscles": [
+    "quads",
+    "glutes"
+  ],
+  "fps": 30,
+  "duration": 13.4,
+  "rep_period": 2.6,
+  "voice": "am_michael",
+  "speed": 1.12,
+  "forms": {
+    "good": {
+      "depth": 1.0,
+      "head": 0
+    },
+    "down": {
+      "depth": 1.0,
+      "head": 32,
+      "highlight": [
+        [
+          "shoulder",
+          "neck"
+        ],
+        [
+          "neck",
+          "head"
+        ]
+      ],
+      "lean": 26
+    }
+  },
+  "B2": {
+    "narration": [
+      {
+        "t": 0.15,
+        "text": "Stop looking at the floor."
+      },
+      {
+        "t": 3.35,
+        "text": "Chest collapsing too?"
+      },
+      {
+        "t": 5.55,
+        "text": "A dropped gaze pulls you forward."
+      },
+      {
+        "t": 8.55,
+        "text": "Eyes ahead. Chest stays tall."
+      },
+      {
+        "t": 11.55,
+        "text": "Look forward, sit down."
+      }
+    ],
+    "scenes": [
+      {
+        "t0": 0.0,
+        "t1": 3.2,
+        "type": "reps",
+        "form": "down",
+        "title": "STOP LOOKING DOWN",
+        "cue": {
+          "text": "GAZE DROPS",
+          "kind": "bad"
+        },
+        "counter": true,
+        "face": "strain"
+      },
+      {
+        "t0": 3.2,
+        "t1": 5.4,
+        "type": "think",
+        "title": "FOLDING FORWARD?",
+        "face": "shocked",
+        "bubble": "?",
+        "pain": "neck",
+        "variant": "shrug"
+      },
+      {
+        "t0": 5.4,
+        "t1": 8.4,
+        "type": "split",
+        "top": {
+          "form": "down",
+          "label": "WRONG"
+        },
+        "bottom": {
+          "form": "good",
+          "label": "RIGHT"
+        }
+      },
+      {
+        "t0": 8.4,
+        "t1": 11.4,
+        "type": "closeup",
+        "form": "good",
+        "face": "happy",
+        "counter": true,
+        "title": "EYES STAY AHEAD",
+        "focus": "head",
+        "dx": 40,
+        "zoom": 1.05,
+        "cue": {
+          "text": "TORSO TALL",
+          "kind": "good"
+        },
+        "guide": {
+          "type": "torso"
+        }
+      },
+      {
+        "t0": 11.4,
+        "t1": 13.4,
+        "type": "conclusion",
+        "title": "LOOK FORWARD",
+        "sub": "SIT DOWN",
+        "face": "proud",
+        "variant": "flex"
+      }
+    ]
+  },
+  "caption": {
+    "title": "Looking at the floor pulls your squat out of position.",
+    "question": "Where do you look at the bottom of a squat?",
+    "save": "Save this for your next leg day."
+  }
+}

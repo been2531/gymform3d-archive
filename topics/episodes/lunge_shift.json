@@ -1,0 +1,132 @@
+{
+  "id": "lunge_shift",
+  "exercise": "lunge",
+  "muscles": [
+    "quads",
+    "glutes"
+  ],
+  "fps": 30,
+  "duration": 13.4,
+  "rep_period": 2.8,
+  "voice": "am_michael",
+  "speed": 1.12,
+  "forms": {
+    "good": {
+      "depth": 1.0,
+      "fwd": 0.0,
+      "lean": 0
+    },
+    "shift": {
+      "depth": 1.0,
+      "fwd": 0.15,
+      "lean": 0,
+      "highlight": [
+        [
+          "knee",
+          "ankle"
+        ],
+        [
+          "hip",
+          "knee"
+        ]
+      ]
+    }
+  },
+  "B2": {
+    "narration": [
+      {
+        "t": 0.15,
+        "text": "Your hips are drifting forward."
+      },
+      {
+        "t": 3.35,
+        "text": "Front knee taking it?"
+      },
+      {
+        "t": 5.55,
+        "text": "A shift dumps the load on the knee."
+      },
+      {
+        "t": 8.55,
+        "text": "Hips stay back. Drop straight."
+      },
+      {
+        "t": 11.55,
+        "text": "Drop down, do not slide."
+      }
+    ],
+    "scenes": [
+      {
+        "t0": 0.0,
+        "t1": 3.2,
+        "type": "reps",
+        "form": "shift",
+        "title": "HIPS DRIFT FORWARD",
+        "cue": {
+          "text": "HIPS SLIDE",
+          "kind": "bad"
+        },
+        "counter": true,
+        "face": "strain"
+      },
+      {
+        "t0": 3.2,
+        "t1": 5.4,
+        "type": "think",
+        "title": "FRONT KNEE ACHE?",
+        "face": "shocked",
+        "bubble": "?",
+        "pain": "knee",
+        "variant": "scratch"
+      },
+      {
+        "t0": 5.4,
+        "t1": 8.4,
+        "type": "split",
+        "top": {
+          "form": "shift",
+          "label": "WRONG"
+        },
+        "bottom": {
+          "form": "good",
+          "label": "RIGHT"
+        }
+      },
+      {
+        "t0": 8.4,
+        "t1": 11.4,
+        "type": "closeup",
+        "form": "good",
+        "face": "happy",
+        "counter": true,
+        "title": "DROP STRAIGHT",
+        "focus": "hip",
+        "dx": -40,
+        "zoom": 1.05,
+        "cue": {
+          "text": "HIPS STAY",
+          "kind": "good"
+        },
+        "guide": {
+          "type": "vertical",
+          "a": "hip",
+          "len": 360
+        }
+      },
+      {
+        "t0": 11.4,
+        "t1": 13.4,
+        "type": "conclusion",
+        "title": "DROP DOWN",
+        "sub": "DO NOT SLIDE",
+        "face": "proud",
+        "variant": "thumbs"
+      }
+    ]
+  },
+  "caption": {
+    "title": "If your hips creep forward, the front knee takes the load.",
+    "question": "Do you finish a lunge over your front foot?",
+    "save": "Save this for your next leg day."
+  }
+}

@@ -4,7 +4,7 @@ new episode is a JSON file (plus one pose function per new exercise)."""
 from __future__ import annotations
 import math
 import skia
-from .rig import (Body, pushup_pose, squat_pose, plank_pose, lunge_pose, bridge_pose, hinge_pose,
+from .rig import (Body, pushup_pose, squat_pose, plank_pose, lunge_pose, bridge_pose, hinge_pose, calf_pose, press_pose, row_pose,
                   hand_x_for, rep_phase, rep_concentric, REP_DONE, add, d, two_bone, fault)
 from . import text as T
 from . import claims
@@ -26,7 +26,7 @@ FRONT_FOOT = 0.38     # front view: the foot points at the camera, so only this 
 GAP_ALPHA = 0.30      # heel-lift wedge: faint shade, no extra strokes or arrow (v8 simplicity)
 MUSCLES = ("quads", "glutes", "hamstrings", "chest", "triceps", "core", "shoulders", "calves")
 THINK_VARIANTS = ("scratch", "shrug", "hold")
-TALL = ("squat", "hinge", "lunge")
+TALL = ("squat", "hinge", "lunge", "calf", "press", "row")
 FRONT_DRAWN = ("quads", "hamstrings", "calves", "chest", "core", "triceps", "shoulders")  # glutes: not visible from the front   # standing exercises: tall layout (figure >= 50% of frame height)
 import re as _re
 MUSCLE_WORDS = {"GLUTE": "glutes", "GLUTES": "glutes", "CORE": "core", "ABS": "core", "QUAD": "quads", "QUADS": "quads",
@@ -96,10 +96,16 @@ class Poser:
             return bridge_pose(b, ph, form, FLOOR, 200.0)
         if self.ex == "hinge":
             return hinge_pose(b, ph, form, FLOOR, 520.0)
+        if self.ex == "calf":
+            return calf_pose(b, ph, form, FLOOR, 520.0)
+        if self.ex == "press":
+            return press_pose(b, ph, form, FLOOR, 520.0)
+        if self.ex == "row":
+            return row_pose(b, ph, form, FLOOR, 520.0)
         raise ValueError(f"no pose function for exercise {self.ex!r}")
 
 
-EXERCISES = ("pushup", "squat", "plank", "lunge", "bridge", "hinge")
+EXERCISES = ("pushup", "squat", "plank", "lunge", "bridge", "hinge", "calf", "press", "row")
 PAIN_SPOTS = ("lower_back", "knee", "shoulder", "wrist", "hamstring", "neck", "hip")
 
 
@@ -142,7 +148,7 @@ class StyleB2:
             for i in range(13):
                 J = self.poser(i / 12, self.ep["forms"][form_key])
                 keys = ("knee", "hip", "shoulder", "neck", "elbow", "wrist", "knee2")
-                if self.ep.get("exercise") in ("squat", "hinge", "lunge"):  # standing: keep the planted foot + floor
+                if self.ep.get("exercise") in TALL:  # standing: keep the planted foot + floor
                     keys += ("ankle", "ball")
                 for key in keys:
                     if key in J:
@@ -315,7 +321,8 @@ class StyleB2:
                     meta.setdefault("hl", []).append((pen.w * 1.5 * z, ln * z))
         hc = self.head_c(J)
         self.head_profile(cv, pen, hc, J, mood, t, seed + 6, meta)
-        if heel >= 20.0:  # heel clearly off the mat: shade the air under the sole
+        # shade only when the heel is truly lifted past a flat foot (not the designed toe-drop)
+        if heel >= 20.0 or claims.measure("heels_up", J, 1.0):
             self.heel_gap(cv, pen, J, meta)
         pts = [v for k, v in J.items() if not k.startswith("_") and isinstance(v, tuple)]
         pts += [(hc[0] - self.R, hc[1] - self.R), (hc[0] + self.R, hc[1] + self.R)]
@@ -327,7 +334,7 @@ class StyleB2:
     SIDE_SEGS = {"quads": [("hip", "knee", 0.0, 1.0)], "hamstrings": [("hip", "knee", 0.0, 1.0)],
                  "glutes": [("hip", "knee", 0.0, 0.45)], "calves": [("knee", "ankle", 0.0, 0.7)],
                  "chest": [("shoulder", "hip", 0.0, 0.45)], "core": [("shoulder", "hip", 0.25, 1.0)],
-                 "triceps": [("shoulder", "elbow", 0.0, 1.0)], "shoulders": [("shoulder", "elbow", 0.0, 0.4)]}
+                 "triceps": [("shoulder", "elbow", 0.0, 1.0)], "shoulders": [("shoulder", "elbow", 0.0, 0.6)]}
 
     def _seg_stroke(self, cv, pen, A, B, f0, f1, color, wmul, t, seed, alpha=1.0):
         p0 = (A[0] + (B[0] - A[0]) * f0, A[1] + (B[1] - A[1]) * f0)
@@ -367,7 +374,7 @@ class StyleB2:
             elif m == "triceps":
                 segs += [(sh, e, 0.0, 1.0) for (e, w) in P["arms"]]
             elif m == "shoulders":
-                segs += [(sh, e, 0.0, 0.4) for (e, w) in P["arms"]]
+                segs += [(sh, e, 0.0, 0.6) for (e, w) in P["arms"]]
         thigh = math.hypot(P["legs"][0][0][0] - hip[0], P["legs"][0][0][1] - hip[1])
         zone = (hip[0] - 0.07 * H_, hip[1] - 0.04 * H_, hip[0] + 0.07 * H_, hip[1] + 0.55 * thigh)  # crotch exclusion
         hits = 0

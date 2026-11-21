@@ -1,0 +1,123 @@
+{
+  "id": "press_arch",
+  "exercise": "press",
+  "muscles": [
+    "shoulders"
+  ],
+  "fps": 30,
+  "duration": 13.4,
+  "rep_period": 2.6,
+  "voice": "am_michael",
+  "speed": 1.12,
+  "forms": {
+    "good": {
+      "arch": 0,
+      "fwd": 0
+    },
+    "arch": {
+      "arch": 24,
+      "fwd": 0,
+      "highlight": [
+        [
+          "hip",
+          "shoulder"
+        ]
+      ]
+    }
+  },
+  "B2": {
+    "narration": [
+      {
+        "t": 0.15,
+        "text": "Your ribs are flaring out."
+      },
+      {
+        "t": 3.35,
+        "text": "Low back taking over?"
+      },
+      {
+        "t": 5.55,
+        "text": "An arch turns this into a lean."
+      },
+      {
+        "t": 8.55,
+        "text": "Ribs down. Press straight up."
+      },
+      {
+        "t": 11.55,
+        "text": "Tall torso, every press."
+      }
+    ],
+    "scenes": [
+      {
+        "t0": 0.0,
+        "t1": 3.2,
+        "type": "reps",
+        "form": "arch",
+        "title": "RIBS FLARED OUT",
+        "cue": {
+          "text": "BACK ARCHES",
+          "kind": "bad"
+        },
+        "counter": true,
+        "face": "strain"
+      },
+      {
+        "t0": 3.2,
+        "t1": 5.4,
+        "type": "think",
+        "title": "BACK ACHE?",
+        "face": "shocked",
+        "bubble": "?",
+        "pain": "lower_back",
+        "variant": "scratch"
+      },
+      {
+        "t0": 5.4,
+        "t1": 8.4,
+        "type": "split",
+        "top": {
+          "form": "arch",
+          "label": "WRONG"
+        },
+        "bottom": {
+          "form": "good",
+          "label": "RIGHT"
+        }
+      },
+      {
+        "t0": 8.4,
+        "t1": 11.4,
+        "type": "closeup",
+        "form": "good",
+        "face": "happy",
+        "counter": true,
+        "title": "KEEP THE RIBS DOWN",
+        "focus": "hip",
+        "dx": 40,
+        "zoom": 1.0,
+        "cue": {
+          "text": "PRESS STRAIGHT",
+          "kind": "good"
+        },
+        "guide": {
+          "type": "torso"
+        }
+      },
+      {
+        "t0": 11.4,
+        "t1": 13.4,
+        "type": "conclusion",
+        "title": "STAY TALL",
+        "sub": "EVERY PRESS",
+        "face": "proud",
+        "variant": "thumbs"
+      }
+    ]
+  },
+  "caption": {
+    "title": "An arched back turns a press into a lower-back lift.",
+    "question": "Do your ribs flare when you press overhead?",
+    "save": "Save this for your next shoulder day."
+  }
+}

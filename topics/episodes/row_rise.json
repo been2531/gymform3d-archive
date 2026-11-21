@@ -1,0 +1,123 @@
+{
+  "id": "row_rise",
+  "exercise": "row",
+  "muscles": [
+    "shoulders"
+  ],
+  "fps": 30,
+  "duration": 13.4,
+  "rep_period": 2.6,
+  "voice": "am_michael",
+  "speed": 1.12,
+  "forms": {
+    "good": {
+      "lean": 68,
+      "rise": 0
+    },
+    "rise": {
+      "lean": 68,
+      "rise": 32,
+      "highlight": [
+        [
+          "hip",
+          "shoulder"
+        ]
+      ]
+    }
+  },
+  "B2": {
+    "narration": [
+      {
+        "t": 0.15,
+        "text": "You are standing up as you row."
+      },
+      {
+        "t": 3.35,
+        "text": "Back doing the work?"
+      },
+      {
+        "t": 5.55,
+        "text": "A rising torso steals the pull."
+      },
+      {
+        "t": 8.55,
+        "text": "Stay hinged. Pull to the hip."
+      },
+      {
+        "t": 11.55,
+        "text": "Torso still, arms row."
+      }
+    ],
+    "scenes": [
+      {
+        "t0": 0.0,
+        "t1": 3.2,
+        "type": "reps",
+        "form": "rise",
+        "title": "STANDING UP",
+        "cue": {
+          "text": "TORSO RISES",
+          "kind": "bad"
+        },
+        "counter": true,
+        "face": "strain"
+      },
+      {
+        "t0": 3.2,
+        "t1": 5.4,
+        "type": "think",
+        "title": "NO ARM PUMP?",
+        "face": "shocked",
+        "bubble": "?",
+        "pain": "lower_back",
+        "variant": "hold"
+      },
+      {
+        "t0": 5.4,
+        "t1": 8.4,
+        "type": "split",
+        "top": {
+          "form": "rise",
+          "label": "WRONG"
+        },
+        "bottom": {
+          "form": "good",
+          "label": "RIGHT"
+        }
+      },
+      {
+        "t0": 8.4,
+        "t1": 11.4,
+        "type": "closeup",
+        "form": "good",
+        "face": "happy",
+        "counter": true,
+        "title": "STAY HINGED",
+        "focus": "hip",
+        "dx": 80,
+        "zoom": 1.05,
+        "guide": {
+          "type": "torso"
+        },
+        "cue": {
+          "text": "PULL TO HIP",
+          "kind": "good"
+        }
+      },
+      {
+        "t0": 11.4,
+        "t1": 13.4,
+        "type": "conclusion",
+        "title": "TORSO STILL",
+        "sub": "ARMS ROW",
+        "face": "proud",
+        "variant": "victory"
+      }
+    ]
+  },
+  "caption": {
+    "title": "If your torso stands up, it is not a row.",
+    "question": "Do you rise as you pull the weight in?",
+    "save": "Save this for your next pull day."
+  }
+}

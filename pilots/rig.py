@@ -358,12 +358,96 @@ def hinge_pose(body: Body, phase: float, form: dict, floor_y: float, ankle_x: fl
     kf = kb * fault(p)  # a 'squatted' hinge keeps bent knees all rep
     knee = add(ankle, d(90.0 - 9.0 * p - kf * 0.45), L["shin"])
     hip = add(knee, d(90.0 + 22.0 * p + kf), L["thigh"])
-    lean = form.get("lean", 78.0) * p
+    rnd = form.get("round", 0.0) * fault(p)
+    lean = form.get("lean", 78.0) * p + rnd
     t_ang = 90.0 - lean
     sh = add(hip, d(t_ang), L["torso"])
     neck = add(sh, d(t_ang + 4.0), L["neck"])
-    h_ang = t_ang + 10.0 - form.get("head", 0.0) * p
+    h_ang = t_ang + 10.0 - form.get("head", 0.0) * fault(p)
     head = add(neck, d(h_ang), L["head"])
     J = {"ball": ball, "ankle": ankle, "knee": knee, "hip": hip, "shoulder": sh, "neck": neck, "head": head,
          "_torso_ang": t_ang, "_head_ang": h_ang}
     return _arms_down(J, L, -90.0 + 6.0 * p)
+
+def calf_pose(body: Body, phase: float, form: dict, floor_y: float, ankle_x: float):
+    """Standing calf raise, facing right. phase 0 = heels up (top, calves short),
+    phase 1 = heels down. form: lift (deg of heel raise at the top, default 48),
+    knee (extra knee bend — a cheat that lets the quads help), lean (forward)."""
+    L = body.L
+    heel = form.get("lift", 48.0) * (1.0 - phase)
+    kb = form.get("knee", 0.0) * fault(phase)
+    ball = (ball_x_from_ankle(body, ankle_x), floor_y - SOLE_Y * body.H)
+    ankle = ankle_from_ball(body, ball, heel)
+    knee = add(ankle, d(90.0 - 0.4 * kb), L["shin"])
+    hip = add(knee, d(90.0 + kb), L["thigh"])
+    lean = form.get("lean", 0.0) * fault(phase)
+    t_ang = 90.0 - lean
+    sh = add(hip, d(t_ang), L["torso"])
+    neck = add(sh, d(t_ang + 4.0), L["neck"])
+    h_ang = t_ang + 2.0
+    head = add(neck, d(h_ang), L["head"])
+    J = {"ball": ball, "ankle": ankle, "knee": knee, "hip": hip, "shoulder": sh,
+         "neck": neck, "head": head, "_torso_ang": t_ang, "_head_ang": h_ang}
+    return _arms_down(J, L, -88.0)
+
+
+def press_pose(body: Body, phase: float, form: dict, floor_y: float, ankle_x: float):
+    """Standing overhead press, facing right. phase 0 = locked out overhead,
+    phase 1 = hands at the shoulders. form: arch (deg of lean-back / rib flare),
+    fwd (extra forward drift of the hands, as a fraction of standing height)."""
+    L = body.L
+    Hh = body.H
+    p = phase
+    ball = (ball_x_from_ankle(body, ankle_x), floor_y - SOLE_Y * Hh)
+    ankle = ankle_from_ball(body, ball)
+    knee = add(ankle, d(90.0 - 6.0), L["shin"])
+    hip = add(knee, d(90.0 + 8.0), L["thigh"])
+    arch = form.get("arch", 0.0) * fault(p)
+    t_ang = 90.0 + arch
+    sh = add(hip, d(t_ang), L["torso"])
+    neck = add(sh, d(t_ang + 4.0), L["neck"])
+    h_ang = t_ang + 8.0
+    head = add(neck, d(h_ang), L["head"])
+    arm = L["upper_arm"] + L["forearm"]
+    fwd = form.get("fwd", 0.0) * fault(p) * Hh
+    # lockout slightly in front of the shoulder; rack sits just in front of the face
+    lock_x, lock_y = 0.04 * Hh, -arm * 0.90
+    rack_x, rack_y = 0.16 * Hh, 0.00 * Hh
+    wx = sh[0] + lock_x + (rack_x - lock_x) * p + fwd
+    wy = sh[1] + lock_y + (rack_y - lock_y) * p
+    E, W = two_bone(sh, (wx, wy), L["upper_arm"], L["forearm"], pick=lambda c: -c[0])
+    fingers = add(W, d(ang(E, W)), L["hand"])
+    return {"ball": ball, "ankle": ankle, "knee": knee, "hip": hip, "shoulder": sh,
+            "neck": neck, "head": head, "elbow": E, "wrist": W, "fingers": fingers,
+            "_torso_ang": t_ang, "_head_ang": h_ang}
+
+def row_pose(body: Body, phase: float, form: dict, floor_y: float, ankle_x: float):
+    """Bent-over row, facing right. phase 0 = hands at the hip (top of the pull),
+    phase 1 = arms long. form: lean (torso from vertical, default 68),
+    rise (deg the torso stands up, stronger at the top of the pull)."""
+    L = body.L
+    Hh = body.H
+    p = phase
+    ball = (ball_x_from_ankle(body, ankle_x), floor_y - SOLE_Y * Hh)
+    ankle = ankle_from_ball(body, ball)
+    kb = form.get("knee", 0.0) * fault(p)
+    knee = add(ankle, d(90.0 - 8.0 - kb * 0.45), L["shin"])
+    hip = add(knee, d(90.0 + 20.0 + kb), L["thigh"])
+    rise = form.get("rise", 0.0) * fault(1.0 - p)  # most upright at the top of the pull
+    lean = form.get("lean", 68.0) - rise
+    t_ang = 90.0 - lean
+    sh = add(hip, d(t_ang), L["torso"])
+    neck = add(sh, d(t_ang + 4.0), L["neck"])
+    h_ang = t_ang + 10.0
+    head = add(neck, d(h_ang), L["head"])
+    arm = L["upper_arm"] + L["forearm"]
+    # long position hangs below the shoulder; pulled position tucks the hand to the hip
+    long_x, long_y = 0.06 * Hh, arm * 0.92
+    hip_x, hip_y = -0.04 * Hh, 0.08 * Hh
+    wx = sh[0] + long_x + (hip_x - long_x) * (1.0 - p)
+    wy = sh[1] + long_y + (hip_y - long_y) * (1.0 - p)
+    E, W = two_bone(sh, (wx, wy), L["upper_arm"], L["forearm"], pick=lambda c: -c[1])
+    fingers = add(W, d(ang(E, W)), L["hand"])
+    return {"ball": ball, "ankle": ankle, "knee": knee, "hip": hip, "shoulder": sh,
+            "neck": neck, "head": head, "elbow": E, "wrist": W, "fingers": fingers,
+            "_torso_ang": t_ang, "_head_ang": h_ang}

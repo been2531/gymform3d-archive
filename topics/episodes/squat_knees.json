@@ -1,0 +1,129 @@
+{
+  "id": "squat_knees",
+  "exercise": "squat",
+  "muscles": [
+    "quads",
+    "glutes"
+  ],
+  "fps": 30,
+  "duration": 13.4,
+  "rep_period": 2.6,
+  "voice": "am_michael",
+  "speed": 1.12,
+  "forms": {
+    "good": {
+      "depth": 1.0
+    },
+    "fwd": {
+      "depth": 1.0,
+      "knee_fwd": 28,
+      "highlight": [
+        [
+          "knee",
+          "ankle"
+        ],
+        [
+          "hip",
+          "knee"
+        ]
+      ]
+    }
+  },
+  "B2": {
+    "narration": [
+      {
+        "t": 0.15,
+        "text": "Your knees are shooting forward."
+      },
+      {
+        "t": 3.35,
+        "text": "Heels getting light?"
+      },
+      {
+        "t": 5.55,
+        "text": "The squat turns into a tip-toe."
+      },
+      {
+        "t": 8.55,
+        "text": "Sit back. Stack your shin."
+      },
+      {
+        "t": 11.55,
+        "text": "Knees track, heels stay."
+      }
+    ],
+    "scenes": [
+      {
+        "t0": 0.0,
+        "t1": 3.2,
+        "type": "reps",
+        "form": "fwd",
+        "title": "KNEES PAST TOES",
+        "cue": {
+          "text": "KNEES DIVE",
+          "kind": "bad"
+        },
+        "counter": true,
+        "face": "strain"
+      },
+      {
+        "t0": 3.2,
+        "t1": 5.4,
+        "type": "think",
+        "title": "HEELS LIGHT?",
+        "face": "shocked",
+        "bubble": "?",
+        "pain": "knee",
+        "variant": "shrug"
+      },
+      {
+        "t0": 5.4,
+        "t1": 8.4,
+        "type": "split",
+        "top": {
+          "form": "fwd",
+          "label": "WRONG"
+        },
+        "bottom": {
+          "form": "good",
+          "label": "RIGHT"
+        }
+      },
+      {
+        "t0": 8.4,
+        "t1": 11.4,
+        "type": "closeup",
+        "form": "good",
+        "face": "happy",
+        "counter": true,
+        "title": "SIT THE HIPS BACK",
+        "focus": "knee",
+        "dx": -40,
+        "zoom": 1.05,
+        "cue": {
+          "text": "SHIN STACKED",
+          "kind": "good"
+        },
+        "guide": {
+          "type": "vertical",
+          "a": "ankle",
+          "len": 380
+        }
+      },
+      {
+        "t0": 11.4,
+        "t1": 13.4,
+        "type": "conclusion",
+        "title": "HIPS BACK",
+        "sub": "HEELS PLANTED",
+        "face": "proud",
+        "variant": "flex"
+      }
+    ]
+  },
+  "caption": {
+    "title": "When your knees shoot forward, the squat becomes a balancing act.",
+    "question": "Do your knees pass your toes on every squat?",
+    "save": "Save this for your next leg day."
+  }
+}

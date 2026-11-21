@@ -1,0 +1,120 @@
+{
+  "id": "calf_cheat",
+  "exercise": "calf",
+  "muscles": [
+    "calves"
+  ],
+  "fps": 30,
+  "duration": 13.4,
+  "rep_period": 2.6,
+  "voice": "am_michael",
+  "speed": 1.12,
+  "forms": {
+    "good": {
+      "lift": 48,
+      "knee": 0
+    },
+    "bend": {
+      "lift": 48,
+      "knee": 50,
+      "highlight": [
+        [
+          "hip",
+          "knee"
+        ]
+      ]
+    }
+  },
+  "B2": {
+    "narration": [
+      {
+        "t": 0.15,
+        "text": "This is not a calf raise."
+      },
+      {
+        "t": 3.35,
+        "text": "Knees doing the work?"
+      },
+      {
+        "t": 5.55,
+        "text": "A bent knee lets the quads help."
+      },
+      {
+        "t": 8.55,
+        "text": "Lock the knees. Move the ankle."
+      },
+      {
+        "t": 11.55,
+        "text": "Straight legs, full raise."
+      }
+    ],
+    "scenes": [
+      {
+        "t0": 0.0,
+        "t1": 3.2,
+        "type": "reps",
+        "form": "bend",
+        "title": "BENT KNEE CHEAT",
+        "cue": {
+          "text": "KNEES BEND",
+          "kind": "bad"
+        },
+        "counter": true,
+        "face": "strain"
+      },
+      {
+        "t0": 3.2,
+        "t1": 5.4,
+        "type": "think",
+        "title": "NO BURN?",
+        "face": "shocked",
+        "bubble": "?",
+        "pain": "knee",
+        "variant": "shrug"
+      },
+      {
+        "t0": 5.4,
+        "t1": 8.4,
+        "type": "split",
+        "top": {
+          "form": "bend",
+          "label": "WRONG"
+        },
+        "bottom": {
+          "form": "good",
+          "label": "RIGHT"
+        }
+      },
+      {
+        "t0": 8.4,
+        "t1": 11.4,
+        "type": "closeup",
+        "form": "good",
+        "face": "happy",
+        "counter": true,
+        "title": "LOCK THE KNEES",
+        "focus": "ankle",
+        "dx": 40,
+        "zoom": 1.05,
+        "cue": {
+          "text": "MOVE THE ANKLE",
+          "kind": "good"
+        }
+      },
+      {
+        "t0": 11.4,
+        "t1": 13.4,
+        "type": "conclusion",
+        "title": "STRAIGHT LEGS",
+        "sub": "FULL RAISE",
+        "face": "proud",
+        "variant": "flex"
+      }
+    ]
+  },
+  "caption": {
+    "title": "Bent knees steal the work from a calf raise.",
+    "question": "Do your knees bend when you raise your heels?",
+    "save": "Save this for your next leg day."
+  }
+}

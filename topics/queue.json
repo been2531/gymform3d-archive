@@ -9,6 +9,16 @@
     "topics/episodes/bridge_fix.json",
     "topics/episodes/squat_depth.json",
     "topics/episodes/plank_pike.json",
-    "topics/episodes/pushup_pike.json"
+    "topics/episodes/pushup_pike.json",
+    "topics/episodes/squat_knees.json",
+    "topics/episodes/row_rise.json",
+    "topics/episodes/lunge_depth.json",
+    "topics/episodes/calf_cheat.json",
+    "topics/episodes/hinge_round.json",
+    "topics/episodes/press_arch.json",
+    "topics/episodes/squat_look.json",
+    "topics/episodes/calf_lean.json",
+    "topics/episodes/lunge_shift.json",
+    "topics/episodes/press_path.json"
   ]
 }

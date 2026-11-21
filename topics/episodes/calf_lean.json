@@ -1,0 +1,123 @@
+{
+  "id": "calf_lean",
+  "exercise": "calf",
+  "muscles": [
+    "calves"
+  ],
+  "fps": 30,
+  "duration": 13.4,
+  "rep_period": 2.6,
+  "voice": "am_michael",
+  "speed": 1.12,
+  "forms": {
+    "good": {
+      "lift": 48,
+      "lean": 0
+    },
+    "lean": {
+      "lift": 48,
+      "lean": 24,
+      "highlight": [
+        [
+          "hip",
+          "shoulder"
+        ]
+      ]
+    }
+  },
+  "B2": {
+    "narration": [
+      {
+        "t": 0.15,
+        "text": "You are falling forward."
+      },
+      {
+        "t": 3.35,
+        "text": "Rocking onto your toes?"
+      },
+      {
+        "t": 5.55,
+        "text": "A lean turns it into a tip."
+      },
+      {
+        "t": 8.55,
+        "text": "Stay tall over the mid-foot."
+      },
+      {
+        "t": 11.55,
+        "text": "Tall body, then raise."
+      }
+    ],
+    "scenes": [
+      {
+        "t0": 0.0,
+        "t1": 3.2,
+        "type": "reps",
+        "form": "lean",
+        "title": "LEANING TOO FAR",
+        "cue": {
+          "text": "BODY TIPS",
+          "kind": "bad"
+        },
+        "counter": true,
+        "face": "strain"
+      },
+      {
+        "t0": 3.2,
+        "t1": 5.4,
+        "type": "think",
+        "title": "LOSING BALANCE?",
+        "face": "shocked",
+        "bubble": "?",
+        "pain": "hip",
+        "variant": "hold"
+      },
+      {
+        "t0": 5.4,
+        "t1": 8.4,
+        "type": "split",
+        "top": {
+          "form": "lean",
+          "label": "WRONG"
+        },
+        "bottom": {
+          "form": "good",
+          "label": "RIGHT"
+        }
+      },
+      {
+        "t0": 8.4,
+        "t1": 11.4,
+        "type": "closeup",
+        "form": "good",
+        "face": "happy",
+        "counter": true,
+        "title": "STAY OVER MID-FOOT",
+        "focus": "hip",
+        "dx": 40,
+        "zoom": 1.05,
+        "cue": {
+          "text": "STAND TALL",
+          "kind": "good"
+        },
+        "guide": {
+          "type": "torso"
+        }
+      },
+      {
+        "t0": 11.4,
+        "t1": 13.4,
+        "type": "conclusion",
+        "title": "TALL FIRST",
+        "sub": "THEN RAISE",
+        "face": "proud",
+        "variant": "victory"
+      }
+    ]
+  },
+  "caption": {
+    "title": "A calf raise stays tall over the mid-foot, not the toes.",
+    "question": "Do you fall forward at the top of a raise?",
+    "save": "Save this for your next leg day."
+  }
+}

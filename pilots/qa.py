@@ -189,7 +189,7 @@ def flow_sheet(frames, out):
 
 MUSCLES = ("quads", "glutes", "hamstrings", "chest", "triceps", "core", "shoulders", "calves")
 FILL_MIN = 0.10          # solo side figure: swept bbox over each rep scene >= 10% of the frame
-TALL_H_MIN = 0.50        # standing poses (squat/hinge/lunge): >= 50% of frame height in rep + close-up scenes
+TALL_H_MIN = 0.50        # standing poses (squat/hinge/lunge/calf/press): >= 50% of frame height in rep + close-up scenes
 FILL_H_MIN = 0.17        # horizontal poses (push-up/plank/bridge): >= 17% of frame height tall
 MUSCLE_MIN_PX2 = 1500    # every target muscle shape on screen, every solo frame
 FAULT_MIN = 0.06         # wrong vs good form: >= 6% of body height apart at the least visible moment
@@ -249,7 +249,7 @@ def _b2_gates(gates, ep, metas, body=None):
             g[0], g[1], g[2], g[3] = min(g[0], x0), min(g[1], y0), max(g[2], x1), max(g[3], y1)
     fills = {k: ((g[2] - g[0]) * (g[3] - g[1]) / (1080 * 1920), (g[3] - g[1]) / 1920) for k, g in groups.items()}
     horiz = ep.get("exercise") in ("pushup", "plank", "bridge")
-    tall = ep.get("exercise") in ("squat", "hinge", "lunge")
+    tall = ep.get("exercise") in ("squat", "hinge", "lunge", "calf", "press", "row")
     okf = bool(fills) and all(a >= FILL_MIN and (not horiz or h >= FILL_H_MIN) and (not tall or h >= TALL_H_MIN)
                               for a, h in fills.values())
     gates["figure_fill"] = (okf, ", ".join(f"{k}: {a:.1%} area / {h:.1%} tall" for k, (a, h) in fills.items()))
@@ -323,17 +323,26 @@ def _fault_joint_delta(ep, metas, H):
             Jw, Jg = F[at], good[at]
             d = {"knee": (_interior(Jw, "hip", "knee", "ankle"), _interior(Jg, "hip", "knee", "ankle")),
                  "ankle": (_interior(Jw, "knee", "ankle", "ball"), _interior(Jg, "knee", "ankle", "ball")),
-                 "torso": (_torso_tilt(Jw), _torso_tilt(Jg))}
+                 "torso": (_torso_tilt(Jw), _torso_tilt(Jg)),
+                 "elbow": (_interior(Jw, "shoulder", "elbow", "wrist"), _interior(Jg, "shoulder", "elbow", "wrist")),
+                 "neck": (_interior(Jw, "shoulder", "neck", "head"), _interior(Jg, "shoulder", "neck", "head"))}
             d = {k: abs(a - b) for k, (a, b) in d.items() if a is not None and b is not None}
             return (max(d.values()) if d else 0.0), d
 
         bottom, db = deltas("bottom")
         top, dt = deltas("top")
+        def _apart(at, key):
+            if key not in F[at] or key not in good[at]:
+                return 0.0
+            aw, ag = F[at][key], good[at][key]
+            return math.hypot(aw[0] - ag[0], aw[1] - ag[1]) / H
         hipb = abs(F["bottom"]["hip"][1] - good["bottom"]["hip"][1]) / H
         hipt = abs(F["top"]["hip"][1] - good["top"]["hip"][1]) / H
         chestb = abs(F["bottom"]["shoulder"][1] - good["bottom"]["shoulder"][1]) / H
         chestr = abs(F["top"]["shoulder"][1] - good["top"]["shoulder"][1]) / H
-        vb, vt = max(hipb, chestb), max(hipt, chestr)   # clear posture difference, in body heights
+        extra_b = max(_apart("bottom", k) for k in ("wrist", "head", "elbow"))
+        extra_t = max(_apart("top", k) for k in ("wrist", "head", "elbow"))
+        vb, vt = max(hipb, chestb, extra_b), max(hipt, chestr, extra_t)   # clear posture difference, in body heights
         rows.append(f"{f}: bottom max {bottom:.0f}deg ({', '.join(f'{k} {v:.0f}' for k, v in sorted(db.items()))}) "
                     f"or {vb:.2f}H, top max {top:.0f}deg or {vt:.2f}H")
         if range_only:

@@ -1,0 +1,124 @@
+{
+  "id": "press_path",
+  "exercise": "press",
+  "muscles": [
+    "shoulders"
+  ],
+  "fps": 30,
+  "duration": 13.4,
+  "rep_period": 2.6,
+  "voice": "am_michael",
+  "speed": 1.12,
+  "forms": {
+    "good": {
+      "arch": 0,
+      "fwd": 0
+    },
+    "fwd": {
+      "arch": 0,
+      "fwd": 0.18,
+      "highlight": [
+        [
+          "shoulder",
+          "elbow"
+        ],
+        [
+          "elbow",
+          "wrist"
+        ]
+      ]
+    }
+  },
+  "B2": {
+    "narration": [
+      {
+        "t": 0.15,
+        "text": "You are pressing it forward."
+      },
+      {
+        "t": 3.35,
+        "text": "Weight drifting out?"
+      },
+      {
+        "t": 5.55,
+        "text": "A forward path unloads the work."
+      },
+      {
+        "t": 8.55,
+        "text": "Press up, close to your face."
+      },
+      {
+        "t": 11.55,
+        "text": "Straight up, every rep."
+      }
+    ],
+    "scenes": [
+      {
+        "t0": 0.0,
+        "t1": 3.2,
+        "type": "reps",
+        "form": "fwd",
+        "title": "PRESSING IT FORWARD",
+        "cue": {
+          "text": "PATH DRIFTS",
+          "kind": "bad"
+        },
+        "counter": true,
+        "face": "strain"
+      },
+      {
+        "t0": 3.2,
+        "t1": 5.4,
+        "type": "think",
+        "title": "NO STRENGTH?",
+        "face": "shocked",
+        "bubble": "?",
+        "pain": "shoulder",
+        "variant": "shrug"
+      },
+      {
+        "t0": 5.4,
+        "t1": 8.4,
+        "type": "split",
+        "top": {
+          "form": "fwd",
+          "label": "WRONG"
+        },
+        "bottom": {
+          "form": "good",
+          "label": "RIGHT"
+        }
+      },
+      {
+        "t0": 8.4,
+        "t1": 11.4,
+        "type": "closeup",
+        "form": "good",
+        "face": "happy",
+        "counter": true,
+        "title": "PRESS CLOSE AND UP",
+        "focus": "wrist",
+        "dx": 40,
+        "zoom": 1.0,
+        "cue": {
+          "text": "PATH IS UP",
+          "kind": "good"
+        }
+      },
+      {
+        "t0": 11.4,
+        "t1": 13.4,
+        "type": "conclusion",
+        "title": "STRAIGHT UP",
+        "sub": "EVERY REP",
+        "face": "proud",
+        "variant": "flex"
+      }
+    ]
+  },
+  "caption": {
+    "title": "A press that drifts forward unloads the work.",
+    "question": "Does the weight drift in front of your face?",
+    "save": "Save this for your next shoulder day."
+  }
+}

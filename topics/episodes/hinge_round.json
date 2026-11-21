@@ -1,0 +1,129 @@
+{
+  "id": "hinge_round",
+  "exercise": "hinge",
+  "muscles": [
+    "hamstrings",
+    "glutes"
+  ],
+  "fps": 30,
+  "duration": 13.4,
+  "rep_period": 2.8,
+  "voice": "am_michael",
+  "speed": 1.12,
+  "forms": {
+    "good": {
+      "lean": 78,
+      "head": 0
+    },
+    "round": {
+      "lean": 78,
+      "head": 36,
+      "highlight": [
+        [
+          "shoulder",
+          "neck"
+        ],
+        [
+          "neck",
+          "head"
+        ]
+      ],
+      "round": 24
+    }
+  },
+  "B2": {
+    "narration": [
+      {
+        "t": 0.15,
+        "text": "You are rounding your back."
+      },
+      {
+        "t": 3.35,
+        "text": "Staring at the floor?"
+      },
+      {
+        "t": 5.55,
+        "text": "A tucked chin rounds the spine."
+      },
+      {
+        "t": 8.55,
+        "text": "Keep a long neck, soft gaze."
+      },
+      {
+        "t": 11.55,
+        "text": "Spine long, hips back."
+      }
+    ],
+    "scenes": [
+      {
+        "t0": 0.0,
+        "t1": 3.2,
+        "type": "reps",
+        "form": "round",
+        "title": "ROUNDING YOUR BACK",
+        "cue": {
+          "text": "CHIN TUCKED",
+          "kind": "bad"
+        },
+        "counter": true,
+        "face": "strain"
+      },
+      {
+        "t0": 3.2,
+        "t1": 5.4,
+        "type": "think",
+        "title": "NECK TIGHT?",
+        "face": "shocked",
+        "bubble": "?",
+        "pain": "neck",
+        "variant": "hold"
+      },
+      {
+        "t0": 5.4,
+        "t1": 8.4,
+        "type": "split",
+        "top": {
+          "form": "round",
+          "label": "WRONG"
+        },
+        "bottom": {
+          "form": "good",
+          "label": "RIGHT"
+        }
+      },
+      {
+        "t0": 8.4,
+        "t1": 11.4,
+        "type": "closeup",
+        "form": "good",
+        "face": "happy",
+        "counter": true,
+        "title": "KEEP A LONG NECK",
+        "focus": "shoulder",
+        "dx": 80,
+        "zoom": 1.05,
+        "cue": {
+          "text": "SOFT GAZE",
+          "kind": "good"
+        },
+        "guide": {
+          "type": "torso"
+        }
+      },
+      {
+        "t0": 11.4,
+        "t1": 13.4,
+        "type": "conclusion",
+        "title": "SPINE STAYS LONG",
+        "sub": "HIPS BACK",
+        "face": "proud",
+        "variant": "victory"
+      }
+    ]
+  },
+  "caption": {
+    "title": "Looking down rounds your back in the hinge.",
+    "question": "Do you stare at the floor when you hinge?",
+    "save": "Save this for your next pull day."
+  }
+}
