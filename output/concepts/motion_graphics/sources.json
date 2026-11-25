@@ -1,0 +1,87 @@
+{
+  "generated_at": "2026-11-25 Asia/Seoul",
+  "account": "@formcheck.ink",
+  "concepts": {
+    "rank_1_physics_lab": {
+      "module": "pilots/concept_physics_lab",
+      "topic": "Squat Knee Position & Hip vs Knee Torque (Knees Past Toes vs Restricted)",
+      "hook": "KNEES PAST TOES?",
+      "form_cue": "TRACK OVER TOES",
+      "outputs": {
+        "mp4": "output/concepts/motion_graphics/physics_lab_preview.mp4",
+        "sheet": "output/concepts/motion_graphics/physics_lab_sheet_12cut.jpg"
+      },
+      "numbers_on_screen": {
+        "unrestricted_knee_torque_nm": 150.1,
+        "unrestricted_hip_torque_nm": 28.2,
+        "restricted_knee_torque_nm": 117.3,
+        "restricted_hip_torque_nm": 302.7,
+        "hip_torque_multiplier": "10.7x (302.7 / 28.2 = 10.73x)"
+      },
+      "sources": [
+        {
+          "citation": "Fry, A. C., Smith, J. C., & Schilling, B. K. (2003). Effect of knee position on hip and knee torques during the barbell squat. Journal of Strength and Conditioning Research, 17(4), 629-633.",
+          "doi": "10.1519/00124278-200311000-00001",
+          "pmid": "14636100",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/14636100/",
+          "verified_values": {
+            "unrestricted_knee_torque": "150.1 +/- 50.8 N.m",
+            "unrestricted_hip_torque": "28.2 +/- 65.0 N.m",
+            "restricted_knee_torque": "117.3 +/- 34.2 N.m",
+            "restricted_hip_torque": "302.7 +/- 71.2 N.m"
+          }
+        }
+      ]
+    },
+    "rank_2_data_race": {
+      "module": "pilots/concept_data_race",
+      "topic": "Full ROM vs Lengthened Partial Knee Extension (Quad Growth & Patellofemoral Joint Stress)",
+      "hook": "FULL vs PARTIAL",
+      "form_cue": "OWN THE STRETCH",
+      "outputs": {
+        "mp4": "output/concepts/motion_graphics/data_race_preview.mp4",
+        "sheet": "output/concepts/motion_graphics/data_race_sheet_12cut.jpg"
+      },
+      "numbers_on_screen": {
+        "full_rom_range_deg": "100-30",
+        "lengthened_partial_range_deg": "100-65",
+        "vastus_lateralis_csa_growth_pct": {
+          "40_pct_femur": { "full": 15.4, "partial": 12.2 },
+          "50_pct_femur": { "full": 12.4, "partial": 16.0 },
+          "60_pct_femur": { "full": 10.7, "partial": 14.7 },
+          "70_pct_femur": { "full": 10.2, "partial": 15.6 }
+        },
+        "distal_advantage_pct": "+53% relative (15.6% vs 10.2% = 1.529x)",
+        "pfj_stress_mpa_variable_resistance": {
+          "90_deg": 0.5,
+          "60_deg": 3.6,
+          "30_deg": 4.7
+        }
+      },
+      "sources": [
+        {
+          "citation": "Pedrosa, G. F., Lima, F. V., Schoenfeld, B. J., Lacerda, L. T., Simoes, M. G., Pereira, M. R., Diniz, R. C. R., & Chagas, M. H. (2022). Partial range of motion training elicits favorable improvements in muscular adaptations when carried out at long muscle lengths. European Journal of Sport Science, 22(8), 1250-1260.",
+          "doi": "10.1080/17461391.2021.1927199",
+          "url": "https://onlinelibrary.wiley.com/doi/10.1080/17461391.2021.1927199",
+          "secondary_table_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12951042/",
+          "verified_values": {
+            "vastus_lateralis_40pct": "Full ROM +15.4%, Initial Partial +12.2%",
+            "vastus_lateralis_50pct": "Full ROM +12.4%, Initial Partial +16.0%",
+            "vastus_lateralis_60pct": "Full ROM +10.7%, Initial Partial +14.7%",
+            "vastus_lateralis_70pct": "Full ROM +10.2%, Initial Partial +15.6%"
+          }
+        },
+        {
+          "citation": "Powers, C. M., Ho, K. Y., Chen, Y. J., Souza, R. B., & Farrokhi, S. (2014). Patellofemoral joint stress during weight-bearing and non-weight-bearing quadriceps exercises. Journal of Orthopaedic & Sports Physical Therapy, 44(5), 320-327.",
+          "doi": "10.2519/jospt.2014.4936",
+          "url": "https://www.jospt.org/doi/10.2519/jospt.2014.4936",
+          "verified_values": {
+            "non_weight_bearing_variable_resistance_90deg": "0.5 MPa",
+            "non_weight_bearing_variable_resistance_60deg": "3.6 MPa",
+            "non_weight_bearing_variable_resistance_30deg": "4.7 MPa"
+          }
+        }
+      ]
+    }
+  }
+}

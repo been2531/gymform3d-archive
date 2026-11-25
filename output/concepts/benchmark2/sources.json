@@ -1,0 +1,66 @@
+{
+  "board": "/workspace/daily_info_reels/output/concepts/benchmark2/board.jpg",
+  "size_px": [
+    1080,
+    3174
+  ],
+  "generated": "2026-11-25 Asia/Seoul",
+  "tiles": [
+    {
+      "handle": "@artbybamuel",
+      "file": "clean_artbybamuel_7.jpg",
+      "stat": "Avg 3.1M plays (7 IG reels)",
+      "sub": "300.9K foll. \u00b7 TikTok med 585.9K \u00b7 2D comic gym",
+      "source": "https://picmany.com/artbybamuel (Nov 25, 2026)"
+    },
+    {
+      "handle": "@green.faction",
+      "file": "clean_green_faction_7.jpg",
+      "stat": "Avg ~2.0M plays (12 IG reels)",
+      "sub": "825.9K foll. \u00b7 2D inked mascot + target zone",
+      "source": "https://picmany.com/green.faction (Nov 25, 2026)"
+    },
+    {
+      "handle": "@deadliftdividends",
+      "file": "clean_deadliftdividends_6.jpg",
+      "stat": "Avg 431.3K plays (11 IG reels)",
+      "sub": "11.2K foll. \u00b7 Code motion-gfx + kinetic type",
+      "source": "https://picmany.com/deadliftdividends (Nov 25, 2026)"
+    },
+    {
+      "handle": "@yellowdude.co",
+      "file": "clean_yellowdude_co_13.jpg",
+      "stat": "Avg 386.7K plays (8 IG reels)",
+      "sub": "661.1K foll. \u00b7 2D flat-vector calisthenics",
+      "source": "https://picmany.com/yellowdude.co (Nov 25, 2026)"
+    },
+    {
+      "handle": "@blogicomics",
+      "file": "clean_blogicomics_13.jpg",
+      "stat": "Avg 531.9K plays (2 IG reels)",
+      "sub": "470.0K foll. \u00b7 2D gym comic (inactive '24)",
+      "source": "https://picmany.com/blogicomics (Nov 25, 2026)"
+    },
+    {
+      "handle": "@pheasyque",
+      "file": "clean_pheasyque_9.jpg",
+      "stat": "698.7K foll. (carousels only)",
+      "sub": "0 reels \u00b7 2D anatomy & form-check diagrams",
+      "source": "https://picmany.com/pheasyque (Nov 24, 2026)"
+    },
+    {
+      "handle": "@rehealth.my",
+      "file": "clean_rehealth_my_14.jpg",
+      "stat": "Avg 8.9K (7 reels) / 1.6M chart",
+      "sub": "8.3K foll. \u00b7 Clinic mix; animated graph 1.6M",
+      "source": "https://picmany.com/rehealth.my & viralhooks.org #46635"
+    },
+    {
+      "handle": "@neuronvisuals",
+      "file": "clean_neuronvisuals_6.jpg",
+      "stat": "Avg ~27M plays (9 IG reels)",
+      "sub": "956.4K foll. \u00b7 Code 2D loop (8.1M health clip)",
+      "source": "https://picmany.com/neuronvisuals (Nov 24, 2026)"
+    }
+  ]
+}

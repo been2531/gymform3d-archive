@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face {
+    font-family: 'Anton';
+    src: url('file:///usr/share/fonts/truetype/sand-box/google/Anton/Anton-Regular.ttf') format('truetype');
+    font-weight: 400;
+  }
+  @font-face {
+    font-family: 'BarlowCondensed';
+    src: url('file:///usr/share/fonts/truetype/sand-box/google/Barlow Condensed/BarlowCondensed-ExtraBold.ttf') format('truetype');
+    font-weight: 800;
+  }
+  @font-face {
+    font-family: 'BarlowCondensed';
+    src: url('file:///usr/share/fonts/truetype/sand-box/google/Barlow Condensed/BarlowCondensed-Bold.ttf') format('truetype');
+    font-weight: 700;
+  }
+  @font-face {
+    font-family: 'SpaceMono';
+    src: url('file:///usr/share/fonts/truetype/sand-box/google/Space Mono/SpaceMono-Bold.ttf') format('truetype');
+    font-weight: 700;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #0E1013;
+  }
+  canvas {
+    display: block;
+    width: 1080px;
+    height: 1920px;
+  }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W = 1080;
+const H = 1920;
+const SAFE_BOTTOM = 1620;
+const BG = '#0E1013';
+const INK = '#F4F1EA';
+const SLATE = '#7C8594';
+const DIM_INK = '#262C35';
+const ACCENT = '#FF5A1F';
+
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+
+const RACE_FULL = [15.4, 12.4, 10.7, 10.2];
+const RACE_PARTIAL = [12.2, 16.0, 14.7, 15.6];
+
+function mulberry32(a) {
+  return function() {
+    let t = a += 0x6D2B79F5;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function clamp(v, a = 0, b = 1) { return Math.max(a, Math.min(b, v)); }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function easeOutCubic(t) { t = clamp(t); return 1 - Math.pow(1 - t, 3); }
+function easeInOutCubic(t) { t = clamp(t); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+function easeOutBack(t) {
+  t = clamp(t);
+  const c1 = 1.70158, c3 = c1 + 1;
+  return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+}
+
+const stampSpecks = (() => {
+  const rng = mulberry32(4207);
+  const arr = [];
+  for (let i = 0; i < 180; i++) {
+    arr.push({
+      x: (rng() - 0.5) * 660,
+      y: (rng() - 0.5) * 230,
+      r: 1.2 + rng() * 3.8,
+      cut: rng() < 0.55
+    });
+  }
+  return arr;
+})();
+
+const burstDots = (() => {
+  const rng = mulberry32(911);
+  const arr = [];
+  for (let i = 0; i < 28; i++) {
+    arr.push({
+      ang: rng() * Math.PI * 2,
+      dist: 210 + rng() * 240,
+      r: 3 + rng() * 6
+    });
+  }
+  return arr;
+})();
+
+function sampleSeries(arr, progress) {
+  const scaled = clamp(progress, 0, 1) * (arr.length - 1);
+  const idx = Math.floor(scaled);
+  const frac = scaled - idx;
+  if (idx >= arr.length - 1) return arr[arr.length - 1];
+  return lerp(arr[idx], arr[idx + 1], frac);
+}
+
+function drawGrid() {
+  ctx.fillStyle = BG;
+  ctx.fillRect(0, 0, W, H);
+
+  const grad = ctx.createRadialGradient(540, 820, 80, 540, 820, 760);
+  grad.addColorStop(0, 'rgba(34, 40, 49, 0.42)');
+  grad.addColorStop(1, 'rgba(14, 16, 19, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, SAFE_BOTTOM);
+
+  ctx.strokeStyle = 'rgba(244, 241, 234, 0.032)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = 60; x < W; x += 60) {
+    ctx.moveTo(x, 80);
+    ctx.lineTo(x, SAFE_BOTTOM - 20);
+  }
+  for (let y = 120; y < SAFE_BOTTOM; y += 60) {
+    ctx.moveTo(40, y);
+    ctx.lineTo(W - 40, y);
+  }
+  ctx.stroke();
+}
+
+function drawTopLabel(text, accentWord = null, alpha = 1) {
+  if (!text || alpha <= 0.01) return;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.font = '800 94px "BarlowCondensed", "Anton", sans-serif';
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'center';
+  const y = 215;
+
+  if (!accentWord) {
+    ctx.fillStyle = INK;
+    ctx.fillText(text, W / 2, y);
+  } else {
+    const parts = text.split(' ');
+    const widths = parts.map(w => ctx.measureText(w).width);
+    const spaceW = ctx.measureText(' ').width * 1.15;
+    const totalW = widths.reduce((a, b) => a + b, 0) + spaceW * (parts.length - 1);
+    let cx = (W - totalW) / 2;
+    ctx.textAlign = 'left';
+    for (let i = 0; i < parts.length; i++) {
+      const w = parts[i];
+      ctx.fillStyle = (w === accentWord) ? ACCENT : INK;
+      ctx.fillText(w, cx, y);
+      cx += widths[i] + spaceW;
+    }
+  }
+
+  ctx.strokeStyle = 'rgba(244, 241, 234, 0.16)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(220, y + 66);
+  ctx.lineTo(860, y + 66);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawKneeArcIcon(cx, cy, r, startFlexDeg, endFlexDeg, activeDeg, color) {
+  ctx.save();
+  ctx.strokeStyle = SLATE;
+  ctx.lineWidth = 10;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(cx - r * 0.78, cy);
+  ctx.lineTo(cx, cy);
+  ctx.stroke();
+
+  const toRad = deg => (deg * Math.PI) / 180;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 14;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 0.74, toRad(endFlexDeg), toRad(startFlexDeg));
+  ctx.stroke();
+
+  const ang = toRad(activeDeg);
+  const ankle = { x: cx + r * Math.cos(ang), y: cy + r * Math.sin(ang) };
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 12;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(ankle.x, ankle.y);
+  ctx.stroke();
+
+  ctx.fillStyle = BG;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 13, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(ankle.x, ankle.y, 9, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawJointRiskMeter(yTop, fullStressMPa, partStressMPa) {
+  ctx.save();
+  ctx.fillStyle = 'rgba(22, 26, 32, 0.88)';
+  ctx.strokeStyle = 'rgba(244, 241, 234, 0.16)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.roundRect(80, yTop, 920, 340, 20);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = INK;
+  ctx.font = '800 44px "BarlowCondensed", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('KNEE RISK', 540, yTop + 48);
+
+  const maxMPa = 5.0;
+  const barX = 270;
+  const barW = 470;
+  const barH = 40;
+
+  const y1 = yTop + 132;
+  ctx.fillStyle = SLATE;
+  ctx.font = '800 40px "BarlowCondensed", sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText('FULL', barX - 24, y1 + barH / 2);
+
+  ctx.fillStyle = DIM_INK;
+  ctx.beginPath();
+  ctx.roundRect(barX, y1, barW, barH, 10);
+  ctx.fill();
+
+  const fullPct = clamp(fullStressMPa / maxMPa, 0, 1);
+  ctx.fillStyle = fullStressMPa > 4.0 ? ACCENT : SLATE;
+  ctx.beginPath();
+  ctx.roundRect(barX, y1, Math.max(14, barW * fullPct), barH, 10);
+  ctx.fill();
+
+  ctx.fillStyle = fullStressMPa > 4.0 ? ACCENT : INK;
+  ctx.font = '700 42px "SpaceMono", monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText(`${fullStressMPa.toFixed(1)} MPa`, barX + barW + 22, y1 + barH / 2);
+
+  const y2 = yTop + 230;
+  ctx.fillStyle = INK;
+  ctx.font = '800 40px "BarlowCondensed", sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText('PARTIAL', barX - 24, y2 + barH / 2);
+
+  ctx.fillStyle = DIM_INK;
+  ctx.beginPath();
+  ctx.roundRect(barX, y2, barW, barH, 10);
+  ctx.fill();
+
+  const partPct = clamp(partStressMPa / maxMPa, 0, 1);
+  ctx.fillStyle = INK;
+  ctx.beginPath();
+  ctx.roundRect(barX, y2, Math.max(14, barW * partPct), barH, 10);
+  ctx.fill();
+
+  ctx.fillStyle = INK;
+  ctx.font = '700 42px "SpaceMono", monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText(`${partStressMPa.toFixed(1)} MPa`, barX + barW + 22, y2 + barH / 2);
+  ctx.restore();
+}
+
+function drawFormCheckStamp(f, startFrame) {
+  const t = clamp((f - startFrame) / 14, 0, 1);
+  if (t <= 0) return;
+  let scale = t < 0.65
+    ? lerp(2.6, 0.94, easeOutCubic(t / 0.65))
+    : lerp(0.94, 1.0, easeOutBack((t - 0.65) / 0.35));
+  const alpha = clamp(t / 0.25, 0, 1);
+
+  const impactProgress = clamp((f - (startFrame + 9)) / 18, 0, 1);
+  if (impactProgress > 0 && impactProgress < 1) {
+    ctx.save();
+    ctx.strokeStyle = ACCENT;
+    ctx.globalAlpha = (1 - impactProgress) * 0.75;
+    ctx.lineWidth = lerp(14, 2, impactProgress);
+    ctx.beginPath();
+    ctx.arc(540, 860, lerp(140, 520, easeOutCubic(impactProgress)), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = ACCENT;
+    for (const d of burstDots) {
+      const dist = d.dist * easeOutCubic(impactProgress);
+      ctx.beginPath();
+      ctx.arc(540 + Math.cos(d.ang) * dist, 860 + Math.sin(d.ang) * dist * 0.65, d.r * (1 - impactProgress * 0.5), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  ctx.save();
+  ctx.translate(540, 860);
+  ctx.rotate(-0.105);
+  ctx.scale(scale, scale);
+  ctx.globalAlpha = alpha;
+
+  ctx.fillStyle = 'rgba(14, 16, 19, 0.96)';
+  ctx.beginPath();
+  ctx.roundRect(-340, -125, 680, 250, 18);
+  ctx.fill();
+
+  ctx.strokeStyle = ACCENT;
+  ctx.lineWidth = 14;
+  ctx.beginPath();
+  ctx.roundRect(-340, -125, 680, 250, 18);
+  ctx.stroke();
+
+  ctx.strokeStyle = ACCENT;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.roundRect(-318, -104, 636, 208, 10);
+  ctx.stroke();
+
+  ctx.fillStyle = INK;
+  ctx.font = '400 124px "Anton", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('FORM CHECK', 0, 8);
+
+  for (const s of stampSpecks) {
+    ctx.fillStyle = s.cut ? 'rgba(14, 16, 19, 0.68)' : 'rgba(255, 90, 31, 0.38)';
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+window.renderFrame = function(f, totalFrames) {
+  let shakeX = 0, shakeY = 0;
+  if (f >= 291 && f <= 298) {
+    const mag = (1 - (f - 291) / 7) * 14;
+    shakeX = Math.sin(f * 3.1) * mag;
+    shakeY = Math.cos(f * 4.3) * mag;
+  }
+
+  ctx.save();
+  ctx.translate(shakeX, shakeY);
+  drawGrid();
+
+  // BEAT 1 (f0..f42): SPLIT-SCREEN HOOK — CENTERED GEOMETRY + LIVE ANGLE SWEEP
+  if (f < 42) {
+    const p = f / 41;
+    drawTopLabel('FULL vs PARTIAL', 'PARTIAL', 1);
+
+    ctx.strokeStyle = 'rgba(244, 241, 234, 0.25)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(540, 340);
+    ctx.lineTo(540, 1520);
+    ctx.stroke();
+
+    const fullOsc = lerp(100, 30, 0.5 - 0.5 * Math.cos(p * Math.PI * 2));
+    const partOsc = lerp(100, 65, 0.5 - 0.5 * Math.cos(p * Math.PI * 2));
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    // Left column (centered around x=270)
+    ctx.fillStyle = SLATE;
+    ctx.font = '800 54px "BarlowCondensed", sans-serif';
+    ctx.fillText('FULL', 270, 410);
+    drawKneeArcIcon(255, 650, 155, 100, 30, fullOsc, SLATE);
+    ctx.fillStyle = INK;
+    ctx.font = '700 72px "SpaceMono", monospace';
+    ctx.fillText(`${Math.round(fullOsc)}°`, 270, 1080);
+
+    // Live ROM bar
+    ctx.fillStyle = DIM_INK;
+    ctx.beginPath();
+    ctx.roundRect(120, 1260, 300, 34, 8);
+    ctx.fill();
+    ctx.fillStyle = SLATE;
+    ctx.beginPath();
+    ctx.roundRect(120, 1260, Math.max(24, 300 * ((100 - fullOsc) / 70)), 34, 8);
+    ctx.fill();
+    ctx.fillStyle = INK;
+    ctx.font = '700 44px "SpaceMono", monospace';
+    ctx.fillText('100°–30°', 270, 1360);
+
+    // Right column (centered around x=810)
+    ctx.fillStyle = ACCENT;
+    ctx.font = '800 54px "BarlowCondensed", sans-serif';
+    ctx.fillText('PARTIAL', 810, 410);
+    drawKneeArcIcon(795, 650, 155, 100, 65, partOsc, ACCENT);
+    ctx.fillStyle = ACCENT;
+    ctx.font = '700 72px "SpaceMono", monospace';
+    ctx.fillText(`${Math.round(partOsc)}°`, 810, 1080);
+
+    ctx.fillStyle = DIM_INK;
+    ctx.beginPath();
+    ctx.roundRect(660, 1260, 300, 34, 8);
+    ctx.fill();
+    ctx.fillStyle = ACCENT;
+    ctx.beginPath();
+    ctx.roundRect(660, 1260, Math.max(24, 300 * ((100 - partOsc) / 35)), 34, 8);
+    ctx.fill();
+    ctx.fillStyle = ACCENT;
+    ctx.font = '700 44px "SpaceMono", monospace';
+    ctx.fillText('100°–65°', 810, 1360);
+  }
+
+  // BEAT 2 (f42..f168): LIVE DATA RACE — STARTS IMMEDIATELY AT f42
+  else if (f >= 42 && f < 168) {
+    const raceProg = easeOutCubic(clamp((f - 40) / 122, 0.04, 1));
+    const isLeadChange = f >= 76 && f < 126;
+    const labelTxt = isLeadChange ? 'LEAD CHANGE' : (f < 76 ? 'GROWTH RACE' : 'DISTAL QUAD');
+    const accentW = isLeadChange ? 'CHANGE' : (f < 76 ? 'RACE' : 'QUAD');
+    drawTopLabel(labelTxt, accentW, 1);
+
+    const curFull = sampleSeries(RACE_FULL, raceProg);
+    const curPart = sampleSeries(RACE_PARTIAL, raceProg);
+    const partLeads = curPart > curFull;
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    ctx.fillStyle = !partLeads ? 'rgba(244, 241, 234, 0.12)' : 'rgba(22, 26, 32, 0.85)';
+    ctx.strokeStyle = !partLeads ? INK : SLATE;
+    ctx.lineWidth = !partLeads ? 4 : 2;
+    ctx.beginPath();
+    ctx.roundRect(90, 330, 420, 180, 16);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = SLATE;
+    ctx.font = '800 40px "BarlowCondensed", sans-serif';
+    ctx.fillText('FULL', 300, 378);
+    ctx.fillStyle = INK;
+    ctx.font = '700 76px "SpaceMono", monospace';
+    ctx.fillText(`+${curFull.toFixed(1)}%`, 300, 452);
+
+    ctx.fillStyle = partLeads ? 'rgba(255, 90, 31, 0.16)' : 'rgba(22, 26, 32, 0.85)';
+    ctx.strokeStyle = ACCENT;
+    ctx.lineWidth = partLeads ? 5 : 2;
+    ctx.beginPath();
+    ctx.roundRect(570, 330, 420, 180, 16);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = ACCENT;
+    ctx.font = '800 40px "BarlowCondensed", sans-serif';
+    ctx.fillText('PARTIAL', 780, 378);
+    ctx.fillStyle = partLeads ? ACCENT : INK;
+    ctx.font = '700 76px "SpaceMono", monospace';
+    ctx.fillText(`+${curPart.toFixed(1)}%`, 780, 452);
+
+    const x0 = 140, x1 = 940;
+    const yBot = 1040, yTop = 580;
+    const mapX = idxFrac => lerp(x0, x1, idxFrac);
+    const mapY = val => lerp(yBot, yTop, clamp((val - 6) / 12, 0, 1));
+
+    const zones = ['40%', '50%', '60%', '70%'];
+    for (let i = 0; i < 4; i++) {
+      const gx = mapX(i / 3);
+      ctx.strokeStyle = 'rgba(244, 241, 234, 0.14)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([8, 8]);
+      ctx.beginPath();
+      ctx.moveTo(gx, yTop - 10);
+      ctx.lineTo(gx, yBot + 10);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = SLATE;
+      ctx.font = '700 36px "SpaceMono", monospace';
+      ctx.fillText(zones[i], gx, yBot + 48);
+    }
+
+    const drawCurve = (arr, color, lineW) => {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lineW;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      const steps = 60;
+      for (let s = 0; s <= steps; s++) {
+        const tp = (s / steps) * raceProg;
+        const px = mapX(tp);
+        const py = mapY(sampleSeries(arr, tp));
+        if (s === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      const lx = mapX(raceProg);
+      const ly = mapY(sampleSeries(arr, raceProg));
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(lx, ly, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = BG;
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    drawCurve(RACE_FULL, SLATE, 8);
+    drawCurve(RACE_PARTIAL, ACCENT, 11);
+
+    if (raceProg > 0.16) {
+      const crossAge = clamp((raceProg - 0.16) / 0.25, 0, 1);
+      const cx = mapX(0.158);
+      const cy = mapY(14.0);
+      if (crossAge < 1) {
+        ctx.save();
+        ctx.strokeStyle = ACCENT;
+        ctx.globalAlpha = 1 - crossAge;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(cx, cy, lerp(16, 90, easeOutCubic(crossAge)), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    const stressT = easeInOutCubic(clamp((f - 46) / 100, 0, 1));
+    drawJointRiskMeter(1160, lerp(0.5, 4.7, stressT), lerp(0.5, 3.2, stressT));
+  }
+
+  // BEAT 3 (f168..f228): WINNER REVEAL — STAGED MOTION (BARS THEN +53% SLAM)
+  else if (f >= 168 && f < 228) {
+    drawTopLabel('STRETCH WINS', 'WINS', 1);
+    const t = easeOutCubic(clamp((f - 168) / 30, 0, 1));
+
+    const baseY = 1200;
+    const maxH = 680;
+    const fullH = maxH * (10.2 / 16.0) * t;
+    const partH = maxH * (15.6 / 16.0) * t;
+
+    ctx.strokeStyle = 'rgba(244, 241, 234, 0.15)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(130, baseY);
+    ctx.lineTo(950, baseY);
+    ctx.stroke();
+
+    ctx.fillStyle = SLATE;
+    ctx.beginPath();
+    ctx.roundRect(190, baseY - fullH, 240, fullH, [14, 14, 0, 0]);
+    ctx.fill();
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = INK;
+    ctx.font = '700 72px "SpaceMono", monospace';
+    ctx.fillText(`+${(10.2 * t).toFixed(1)}%`, 310, baseY - fullH - 54);
+    ctx.fillStyle = SLATE;
+    ctx.font = '800 46px "BarlowCondensed", sans-serif';
+    ctx.fillText('FULL', 310, baseY + 52);
+
+    ctx.fillStyle = ACCENT;
+    ctx.beginPath();
+    ctx.roundRect(650, baseY - partH, 240, partH, [14, 14, 0, 0]);
+    ctx.fill();
+
+    ctx.fillStyle = ACCENT;
+    ctx.font = '700 80px "SpaceMono", monospace';
+    ctx.fillText(`+${(15.6 * t).toFixed(1)}%`, 770, baseY - partH - 58);
+    ctx.fillStyle = INK;
+    ctx.font = '800 46px "BarlowCondensed", sans-serif';
+    ctx.fillText('PARTIAL', 770, baseY + 52);
+
+    // Badge pops in cleanly at f198..f222 (distinct between #08 f192 and #09 f220!)
+    const badgeT = clamp((f - 196) / 18, 0, 1);
+    if (badgeT > 0.01) {
+      const badgeScale = lerp(0.45, 1.0, easeOutBack(badgeT));
+      ctx.save();
+      ctx.translate(540, 1415);
+      ctx.scale(badgeScale, badgeScale);
+      ctx.globalAlpha = clamp(badgeT * 2, 0, 1);
+      ctx.fillStyle = 'rgba(255, 90, 31, 0.16)';
+      ctx.strokeStyle = ACCENT;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.roundRect(-290, -85, 580, 170, 22);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = ACCENT;
+      ctx.font = '400 102px "Anton", sans-serif';
+      ctx.fillText('+53% MORE', 0, 6);
+      ctx.restore();
+    }
+  }
+
+  // BEAT 4 (f228..f282): FORM TIP — "OWN THE STRETCH"
+  else if (f >= 228 && f < 282) {
+    drawTopLabel('OWN THE STRETCH', 'STRETCH', 1);
+
+    const repT = (f - 228) / 54;
+    const activeDeg = lerp(100, 65, 0.5 - 0.5 * Math.cos(repT * Math.PI * 2.5));
+
+    const cx = 420, cy = 760, r = 400;
+    const toRad = d => (d * Math.PI) / 180;
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(244, 241, 234, 0.16)';
+    ctx.lineWidth = 26;
+    ctx.setLineDash([12, 12]);
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 0.78, toRad(30), toRad(65));
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    ctx.strokeStyle = ACCENT;
+    ctx.lineWidth = 34;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 0.78, toRad(65), toRad(100));
+    ctx.stroke();
+
+    ctx.strokeStyle = SLATE;
+    ctx.lineWidth = 18;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - 240, cy);
+    ctx.lineTo(cx, cy);
+    ctx.stroke();
+
+    const ang = toRad(activeDeg);
+    const ankle = { x: cx + r * Math.cos(ang), y: cy + r * Math.sin(ang) };
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 20;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(ankle.x, ankle.y);
+    ctx.stroke();
+
+    ctx.fillStyle = BG;
+    ctx.strokeStyle = ACCENT;
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = ACCENT;
+    ctx.font = '700 108px "SpaceMono", monospace';
+    ctx.fillText('100°–65°', 540, 1410);
+  }
+
+  // BEAT 5 (f282..f330): SIGNATURE STAMP SLAM — CLEAN BACKGROUND
+  else {
+    const fadeOut = 1 - clamp((f - 282) / 5, 0, 1);
+    drawTopLabel('OWN THE STRETCH', 'STRETCH', fadeOut);
+    drawFormCheckStamp(f, 285);
+  }
+
+  ctx.restore();
+};
+</script>
+</body>
+</html>

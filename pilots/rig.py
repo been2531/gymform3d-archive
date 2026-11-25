@@ -248,14 +248,21 @@ def squat_pose(body: Body, phase: float, form: dict, floor_y: float, ankle_x: fl
     hip = add(knee, d(90.0 + 106.0 * k + (thigh_b - 196.0) * fw), L["thigh"])
     t_ang = 90.0 - lean
     sh = add(hip, d(t_ang), L["torso"])
-    neck = add(sh, d(t_ang + 6.0), L["neck"])
+    # Optional lumbar flex bow (backward perpendicular to torso) for rounded-back faults
+    round_back = float(form.get("round_back", 0.0)) * fw
+    tx, ty = d(t_ang)
+    lumbar = (
+        hip[0] * 0.55 + sh[0] * 0.45 + ty * round_back * L["torso"],
+        hip[1] * 0.55 + sh[1] * 0.45 - tx * round_back * L["torso"],
+    )
+    neck = add(sh, d(t_ang + 6.0 - round_back * 22.0), L["neck"])
     h_ang = t_ang + 0.55 * lean - form.get("head", 0.0) * fw
     head = add(neck, d(h_ang), L["head"])
     arm = -70.0 + 72.0 * min(k * 1.4, 1.0)
     elbow = add(sh, d(arm), L["upper_arm"])
     wrist = add(elbow, d(arm + 4.0), L["forearm"])
     fingers = add(wrist, d(arm + 4.0), L["hand"])
-    return {"ball": ball, "ankle": ankle, "knee": knee, "hip": hip, "shoulder": sh, "neck": neck, "head": head,
+    return {"ball": ball, "ankle": ankle, "knee": knee, "hip": hip, "lumbar": lumbar, "shoulder": sh, "neck": neck, "head": head,
             "elbow": elbow, "wrist": wrist, "fingers": fingers, "_torso_ang": t_ang, "_head_ang": h_ang}
 
 
