@@ -1,0 +1,713 @@
+{
+ "version": 1,
+ "template": "tierlist.py / tierlist_gen.py — 1080x1920 tier list card",
+ "topics": [
+  {
+   "id": "neck_posture",
+   "kicker": "PROTOCOL 01 · WHAT ACTUALLY WORKS",
+   "title_main": "TIER",
+   "title_accent": "LIST",
+   "subtitle": "NECK & POSTURE · 7 HABITS",
+   "cta": "SAVE THIS",
+   "handle": "@gymform.3d",
+   "items": {
+    "S": [
+     {
+      "name": "CHIN TUCK",
+      "note": "10 sec, realigns the whole neck"
+     },
+     {
+      "name": "WALL ANGEL",
+      "note": "un-rounds shoulders that phones made"
+     }
+    ],
+    "A": [
+     {
+      "name": "SCREEN AT EYE LEVEL",
+      "note": "kill the cause, not the symptom"
+     }
+    ],
+    "B": [
+     {
+      "name": "STAND UP EVERY 30 MIN",
+      "note": "best posture is the next posture"
+     }
+    ],
+    "C": [
+     {
+      "name": "STRETCH THE NECK SIDEWAYS",
+      "note": "temporary, but harmless"
+     }
+    ],
+    "F": [
+     {
+      "name": "CRACK YOUR NECK",
+      "note": "relief now, tighter tomorrow"
+     },
+     {
+      "name": "POSTURE BRACE",
+      "note": "works for you, so your muscles quit"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sleep_recovery",
+   "kicker": "PROTOCOL 02 · RECOVERY RANKED",
+   "title_main": "SLEEP",
+   "title_accent": "TIER LIST",
+   "subtitle": "SLEEP & RECOVERY · 7 HABITS",
+   "items": {
+    "S": [
+     {
+      "name": "SAME WAKE TIME",
+      "note": "the only clock your body trusts"
+     },
+     {
+      "name": "DARK, COOL ROOM",
+      "note": "18-19 C, zero standby lights"
+     }
+    ],
+    "A": [
+     {
+      "name": "NO CAFFEINE AFTER 2 PM",
+      "note": "half of it is still in you at midnight"
+     }
+    ],
+    "B": [
+     {
+      "name": "MAGNESIUM",
+      "note": "small effect, cheap experiment"
+     }
+    ],
+    "C": [
+     {
+      "name": "SLEEP TRACKER SCORE",
+      "note": "a number, not a diagnosis"
+     }
+    ],
+    "F": [
+     {
+      "name": "ALCOHOL TO FALL ASLEEP",
+      "note": "sleeps you fast, wakes you at 3"
+     },
+     {
+      "name": "WEEKEND CATCH-UP",
+      "note": "borrowing Monday's jet lag"
+     }
+    ]
+   }
+  },
+  {
+   "id": "shoulder_pain",
+   "kicker": "PROTOCOL 03 · DESK SHOULDER",
+   "title_main": "SHOULDER",
+   "title_accent": "TIER LIST",
+   "subtitle": "DESK SHOULDER · 7 MOVES",
+   "items": {
+    "S": [
+     {
+      "name": "EXTERNAL ROTATION",
+      "note": "band or cable, 3 x 12 slow"
+     },
+     {
+      "name": "FACE PULL",
+      "note": "the cheapest posture insurance"
+     }
+    ],
+    "A": [
+     {
+      "name": "THORACIC EXTENSION",
+      "note": "open the ribcage before the shoulder"
+     }
+    ],
+    "B": [
+     {
+      "name": "DOORWAY STRETCH",
+      "note": "fine, if you actually hold it"
+     }
+    ],
+    "C": [
+     {
+      "name": "SHOULDER CIRCLES",
+      "note": "warm-up, not a cure"
+     }
+    ],
+    "F": [
+     {
+      "name": "SLEEPING ON THAT ARM",
+      "note": "8 hours of the same compression"
+     },
+     {
+      "name": "BENCH WITH ELBOWS FLARED",
+      "note": "impingement on a schedule"
+     }
+    ]
+   }
+  },
+  {
+   "id": "lower_back",
+   "kicker": "PROTOCOL 04 · LOW BACK",
+   "title_main": "LOW BACK",
+   "title_accent": "TIER LIST",
+   "subtitle": "LOW BACK · 7 HABITS",
+   "items": {
+    "S": [
+     {
+      "name": "HIP HINGE DRILL",
+      "note": "learn the move, not the stretch"
+     },
+     {
+      "name": "WALK 10 MIN AFTER SITTING",
+      "note": "blood flow beats any cue"
+     }
+    ],
+    "A": [
+     {
+      "name": "DEAD BUG",
+      "note": "brace under load, breathe out"
+     }
+    ],
+    "B": [
+     {
+      "name": "FOAM ROLLER",
+      "note": "feels great, changes little"
+     }
+    ],
+    "C": [
+     {
+      "name": "TOE TOUCH TEST",
+      "note": "flexibility is not the problem"
+     }
+    ],
+    "F": [
+     {
+      "name": "BED REST FOR A WEEK",
+      "note": "stiffens what you wanted to rest"
+     },
+     {
+      "name": "SUPPORT BELT ALL DAY",
+      "note": "your brace muscles go on vacation"
+     }
+    ]
+   }
+  },
+  {
+   "id": "warmup",
+   "kicker": "PROTOCOL 05 · FIRST 10 MIN",
+   "title_main": "WARM-UP",
+   "title_accent": "TIER LIST",
+   "subtitle": "FIRST 10 MINUTES · 6 MOVES",
+   "items": {
+    "S": [
+     {
+      "name": "RAMP-UP SETS",
+      "note": "same lift, lighter, more reps"
+     },
+     {
+      "name": "GLUTE BRIDGE",
+      "note": "wakes the hips that sitting put to sleep"
+     }
+    ],
+    "A": [
+     {
+      "name": "LEG SWING",
+      "note": "controlled range, no bouncing"
+     },
+     {
+      "name": "BAND PULL-APART",
+      "note": "10 reps, shoulders back online"
+     }
+    ],
+    "B": [
+     {
+      "name": "JUMPING JACKS",
+      "note": "heart rate only, no joint prep"
+     }
+    ],
+    "C": [
+     {
+      "name": "STATIC HAMSTRING STRETCH",
+      "note": "after, not before"
+     }
+    ],
+    "F": [
+     {
+      "name": "SKIPPING IT ON LEG DAY",
+      "note": "the day you need it most"
+     }
+    ]
+   }
+  },
+  {
+   "id": "cardio",
+   "kicker": "PROTOCOL 06 · CARDIO RANKED",
+   "title_main": "CARDIO",
+   "title_accent": "TIER LIST",
+   "subtitle": "CARDIO · 7 OPTIONS",
+   "items": {
+    "S": [
+     {
+      "name": "ZONE 2 WALK",
+      "note": "40 min, talk the whole way"
+     },
+     {
+      "name": "STAIR INTERVALS",
+      "note": "10 min, legs and lungs"
+     }
+    ],
+    "A": [
+     {
+      "name": "INCLINE TREADMILL",
+      "note": "walking, but honest about it"
+     },
+     {
+      "name": "ROWING 500 M REPEATS",
+      "note": "full body, low impact"
+     }
+    ],
+    "B": [
+     {
+      "name": "STEADY BIKE",
+      "note": "fine if your knees vote no"
+     }
+    ],
+    "C": [
+     {
+      "name": "CONSTANT SPRINTS",
+      "note": "great until week three"
+     }
+    ],
+    "F": [
+     {
+      "name": "CARDIO ON AN EMPTY STOMACH",
+      "note": "no extra burn, extra misery"
+     }
+    ]
+   }
+  },
+  {
+   "id": "protein",
+   "kicker": "PROTOCOL 07 · PLATE FIRST",
+   "title_main": "PROTEIN",
+   "title_accent": "TIER LIST",
+   "subtitle": "PROTEIN · 7 SOURCES",
+   "items": {
+    "S": [
+     {
+      "name": "EGGS",
+      "note": "cheap, complete, hard to ruin"
+     },
+     {
+      "name": "GREEK YOGURT",
+      "note": "20 g per cup, no cooking"
+     }
+    ],
+    "A": [
+     {
+      "name": "CHICKEN THIGH",
+      "note": "more iron, less dryness"
+     },
+     {
+      "name": "TOFU",
+      "note": "plant protein that chews like food"
+     }
+    ],
+    "B": [
+     {
+      "name": "WHEY SHAKE",
+      "note": "convenience, not magic"
+     }
+    ],
+    "C": [
+     {
+      "name": "PROTEIN BAR",
+      "note": "candy with a nutrition label"
+     }
+    ],
+    "F": [
+     {
+      "name": "ONE GIANT MEAL AT NIGHT",
+      "note": "you cannot bank it all at once"
+     }
+    ]
+   }
+  },
+  {
+   "id": "mobility",
+   "kicker": "PROTOCOL 08 · RANGE OF MOTION",
+   "title_main": "MOBILITY",
+   "title_accent": "TIER LIST",
+   "subtitle": "RANGE OF MOTION · 7 DRILLS",
+   "items": {
+    "S": [
+     {
+      "name": "DEEP SQUAT HOLD",
+      "note": "2 min total, breathe at the bottom"
+     },
+     {
+      "name": "CARs PER JOINT",
+      "note": "slow circles, full range"
+     }
+    ],
+    "A": [
+     {
+      "name": "COUCH STRETCH",
+      "note": "hip flexors, 90 sec per side"
+     }
+    ],
+    "B": [
+     {
+      "name": "YOGA CLASS",
+      "note": "good mood, vague dose"
+     }
+    ],
+    "C": [
+     {
+      "name": "PASSIVE HAMSTRING STRETCH",
+      "note": "range you cannot use"
+     }
+    ],
+    "F": [
+     {
+      "name": "FORCING THE SPLIT",
+      "note": "range without strength is a loan"
+     },
+     {
+      "name": "STRETCHING A COLD JOINT",
+      "note": "warm it, then move it"
+     }
+    ]
+   }
+  },
+  {
+   "id": "desk_setup",
+   "kicker": "PROTOCOL 09 · 8 HOURS A DAY",
+   "title_main": "DESK",
+   "title_accent": "TIER LIST",
+   "subtitle": "DESK SETUP · 7 FIXES",
+   "items": {
+    "S": [
+     {
+      "name": "SCREEN AT EYE LEVEL",
+      "note": "top third of the monitor"
+     },
+     {
+      "name": "EXTERNAL KEYBOARD",
+      "note": "hands down, shoulders relaxed"
+     }
+    ],
+    "A": [
+     {
+      "name": "FEET FLAT, HIPS HIGH",
+      "note": "chair height before pillows"
+     },
+     {
+      "name": "STANDING BLOCK 2X A DAY",
+      "note": "20 min, not all day"
+     }
+    ],
+    "B": [
+     {
+      "name": "LUMBAR CUSHION",
+      "note": "helps, hides the real issue"
+     }
+    ],
+    "C": [
+     {
+      "name": "WRIST REST PAD",
+      "note": "comfort at best"
+     }
+    ],
+    "F": [
+     {
+      "name": "LAPTOP ON THE COUCH",
+      "note": "neck down for hours"
+     }
+    ]
+   }
+  },
+  {
+   "id": "knee_pain",
+   "kicker": "PROTOCOL 10 · KNEE FRIENDLY",
+   "title_main": "KNEES",
+   "title_accent": "TIER LIST",
+   "subtitle": "KNEE PAIN · 7 CHOICES",
+   "items": {
+    "S": [
+     {
+      "name": "SPLIT SQUAT",
+      "note": "load the leg, spare the joint"
+     },
+     {
+      "name": "STEP-DOWN SLOW",
+      "note": "3 sec down, control is the cure"
+     }
+    ],
+    "A": [
+     {
+      "name": "BOX SQUAT",
+      "note": "depth you own, every rep"
+     }
+    ],
+    "B": [
+     {
+      "name": "LEG EXTENSION",
+      "note": "short range, light load"
+     }
+    ],
+    "C": [
+     {
+      "name": "KNEE SLEEVE",
+      "note": "warmth, not strength"
+     }
+    ],
+    "F": [
+     {
+      "name": "DEEP ASS TO GRASS",
+      "note": "if it hurts, it is not mobility"
+     },
+     {
+      "name": "RUNNING THROUGH IT",
+      "note": "pain is data, not weakness"
+     }
+    ]
+   }
+  },
+  {
+   "id": "posture_myths",
+   "kicker": "PROTOCOL 11 · MYTH CHECK",
+   "title_main": "POSTURE",
+   "title_accent": "MYTHS",
+   "subtitle": "POSTURE CLAIMS · 7 VERDICTS",
+   "items": {
+    "S": [
+     {
+      "name": "MOVE EVERY 30 MIN",
+      "note": "the posture that matters"
+     },
+     {
+      "name": "TRAIN THE BACK",
+      "note": "rows beat reminders"
+     }
+    ],
+    "A": [
+     {
+      "name": "PHONE AT CHEST LEVEL",
+      "note": "small fix, real load off"
+     }
+    ],
+    "B": [
+     {
+      "name": "SIT UP STRAIGHT",
+      "note": "fine for 20 minutes"
+     }
+    ],
+    "C": [
+     {
+      "name": "POSTURE IS DESTINY",
+      "note": "nice story, thin evidence"
+     }
+    ],
+    "F": [
+     {
+      "name": "PERFECT POSTURE 8 HOURS",
+      "note": "nobody holds it, nobody should"
+     },
+     {
+      "name": "CORRECTIVE EXERCISE ONLY",
+      "note": "prehab without training"
+     }
+    ]
+   }
+  },
+  {
+   "id": "fat_loss",
+   "kicker": "PROTOCOL 12 · LEVERS RANKED",
+   "title_main": "FAT LOSS",
+   "title_accent": "TIER LIST",
+   "subtitle": "FAT LOSS · 7 LEVERS",
+   "items": {
+    "S": [
+     {
+      "name": "PROTEIN AT EVERY MEAL",
+      "note": "fullness plus muscle kept"
+     },
+     {
+      "name": "STEPS DAILY",
+      "note": "8-10k, no gym required"
+     }
+    ],
+    "A": [
+     {
+      "name": "LIFT 3X A WEEK",
+      "note": "keep the body you are shrinking"
+     },
+     {
+      "name": "SLEEP 7 HOURS",
+      "note": "hunger hormones follow sleep"
+     }
+    ],
+    "B": [
+     {
+      "name": "INTERMITTENT FASTING",
+      "note": "a schedule, not a metabolism"
+     }
+    ],
+    "C": [
+     {
+      "name": "FAT BURNER PILLS",
+      "note": "expensive urine"
+     }
+    ],
+    "F": [
+     {
+      "name": "JUICE CLEANSE",
+      "note": "you lose water and muscle"
+     }
+    ]
+   }
+  },
+  {
+   "id": "grip",
+   "kicker": "PROTOCOL 13 · HANDS FIRST",
+   "title_main": "GRIP",
+   "title_accent": "TIER LIST",
+   "subtitle": "GRIP STRENGTH · 7 TOOLS",
+   "items": {
+    "S": [
+     {
+      "name": "DEAD HANG",
+      "note": "max hold, 3 sets, every pull day"
+     },
+     {
+      "name": "FARMER CARRY",
+      "note": "heavy, 30 m, no straps"
+     }
+    ],
+    "A": [
+     {
+      "name": "TOWEL PULL-UP",
+      "note": "thick handle, real hands"
+     }
+    ],
+    "B": [
+     {
+      "name": "HAND GRIPPER",
+      "note": "fine at your desk"
+     }
+    ],
+    "C": [
+     {
+      "name": "FOREARM ROLLER",
+      "note": "burn without much carryover"
+     }
+    ],
+    "F": [
+     {
+      "name": "STRAPS ON EVERY SET",
+      "note": "the bar trains your back, not your hands"
+     },
+     {
+      "name": "FOREARM ONLY DAYS",
+      "note": "tendons hate volume spikes"
+     }
+    ]
+   }
+  },
+  {
+   "id": "hips",
+   "kicker": "PROTOCOL 14 · SITTING TAX",
+   "title_main": "HIPS",
+   "title_accent": "TIER LIST",
+   "subtitle": "SITTING TAX · 7 FIXES",
+   "items": {
+    "S": [
+     {
+      "name": "HIP FLEXOR STRETCH",
+      "note": "90 sec per side, daily"
+     },
+     {
+      "name": "GLUTE BRIDGE",
+      "note": "2 x 15, squeeze at the top"
+     }
+    ],
+    "A": [
+     {
+      "name": "SIDE-LYING ABDUCTION",
+      "note": "the hip muscle sitting forgets"
+     }
+    ],
+    "B": [
+     {
+      "name": "PIGEON STRETCH",
+      "note": "feels deep, dose it carefully"
+     }
+    ],
+    "C": [
+     {
+      "name": "SITTING CROSS-LEGGED",
+      "note": "variety beats one shape"
+     }
+    ],
+    "F": [
+     {
+      "name": "SITTING ALL DAY THEN SQUATTING",
+      "note": "hips need a ramp"
+     },
+     {
+      "name": "FOAM ROLLING THE IT BAND",
+      "note": "it is a tendon, not a knot"
+     }
+    ]
+   }
+  },
+  {
+   "id": "pre_workout",
+   "kicker": "PROTOCOL 15 · BEFORE THE FIRST REP",
+   "title_main": "PRE-WORKOUT",
+   "title_accent": "TIER LIST",
+   "subtitle": "BEFORE THE FIRST REP · 7 HABITS",
+   "items": {
+    "S": [
+     {
+      "name": "SLEEP THE NIGHT BEFORE",
+      "note": "the strongest stimulant"
+     },
+     {
+      "name": "CARBS 90 MIN OUT",
+      "note": "fuel in the tank, not the label"
+     }
+    ],
+    "A": [
+     {
+      "name": "CAFFEINE 3 MG/KG",
+      "note": "200 mg beats 400 mg for most"
+     },
+     {
+      "name": "5 MIN RAMP-UP",
+      "note": "same lift, lighter sets"
+     }
+    ],
+    "B": [
+     {
+      "name": "CREATINE DAILY",
+      "note": "not a pre-workout, still works"
+     }
+    ],
+    "C": [
+     {
+      "name": "BCAA DRINK",
+      "note": "you already eat protein"
+     }
+    ],
+    "F": [
+     {
+      "name": "DOUBLE SCOOP ON AN EMPTY STOMACH",
+      "note": "jitters plus a crash"
+     }
+    ]
+   }
+  }
+ ]
+}
