@@ -71,7 +71,7 @@ def render_broken(topic, out_png):
     k.text("SAVE THIS", G.W / 2, G.H - 118 + 38 * 0.36, name="display", size=38,
            color=(12, 12, 14), tracking=1.0, align="center",
            container=[G.W / 2 - 200, G.H - 158, G.W / 2 + 200, G.H - 78], role="cta")
-    k.text("@gymform.3d", G.W / 2, G.H - 38, name="bold", size=26, color=T.DIM, tracking=2.0,
+    k.text(G.DEFAULT_HANDLE, G.W / 2, G.H - 38, name="bold", size=26, color=T.DIM, tracking=2.0,
            align="center", container=[G.SAFE, G.H - 60, G.W - G.SAFE, G.H - 14], role="handle")
 
     img = k.surf.makeImageSnapshot()

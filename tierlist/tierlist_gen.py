@@ -10,6 +10,8 @@
   python3 tierlist_gen.py --queue topics.json --ids sleep,sitting    # 일부만
   python3 tierlist_gen.py --queue topics.json --ids sleep --mp4      # mp4(줌+사운드)
   python3 tierlist_gen.py --sheet out/sheet.png --ids a,b,c          # 3주제 시트
+  python3 tierlist_gen.py --all-sheet out/all.png --cols 5           # 큐 전체 시트
+  python3 tierlist_gen.py --handle @other.account                    # 하단 핸들 일괄 변경
 """
 from __future__ import annotations
 
@@ -42,7 +44,9 @@ TIER_STYLE = {
 ROW_TOP, ROW_H, ROW_GAP = 556, 196, 14
 TILE_W, GAP = 132, 18
 SAFE = 48                      # 안전 여백
-FFMPEG = os.environ.get("FFMPEG") or "/workspace/bin/ffmpeg"
+DEFAULT_HANDLE = "@formcheck.ink"   # 브랜드 기본 핸들 (--handle / topics.json handle 로 변경)
+from toolpaths import find_tool
+FFMPEG = find_tool("ffmpeg")
 
 
 # ---------------------------------------------------------------- helpers
@@ -245,7 +249,7 @@ def render_card(topic, out_png):
     k.text(topic.get("cta", "SAVE THIS"), W / 2, H - 118 + 38 * 0.36, name="display", size=38,
            color=(12, 12, 14), tracking=1.0, align="center",
            container=[W / 2 - cta_w / 2, H - 158, W / 2 + cta_w / 2, H - 78], role="cta")
-    k.text(topic.get("handle", "@gymform.3d"), W / 2, H - 38, name="bold", size=26, color=T.DIM,
+    k.text(topic.get("handle") or DEFAULT_HANDLE, W / 2, H - 38, name="bold", size=26, color=T.DIM,
            tracking=2.0, align="center", container=[SAFE, H - 60, W - SAFE, H - 14], role="handle")
 
     # vignette + noise (template look)
@@ -340,6 +344,34 @@ def sheet(paths, out_png, labels=None, cols=3, panel_h=900):
     return out_png
 
 
+def sheet_all(paths, out_png, labels=None, cols=5, panel_w=384, gap=10, label_h=34):
+    """큐 전체 검수용 시트: 카드 수만큼 격자, 라벨 바 + 고정 패널 폭."""
+    ims = []
+    for i, p in enumerate(paths):
+        im = PIL.Image.open(p).convert("RGB")
+        im = im.resize((panel_w, int(im.height * panel_w / im.width)), PIL.Image.LANCZOS)
+        lab = labels[i] if labels else os.path.basename(p)
+        tile = PIL.Image.new("RGB", (im.width, im.height + label_h), (8, 8, 10))
+        tile.paste(im, (0, label_h))
+        d = PIL.ImageDraw.Draw(tile)
+        lp = os.path.join(__import__("matplotlib").get_data_path(), "fonts/ttf/DejaVuSans-Bold.ttf")
+        fs = 20
+        while fs > 11 and PIL.ImageFont.truetype(lp, fs).getlength(lab) > tile.width - 16:
+            fs -= 1
+        d.text((8, 8 + (20 - fs) // 2), lab, font=PIL.ImageFont.truetype(lp, fs), fill=(255, 150, 60))
+        d.line([0, label_h - 1, tile.width, label_h - 1], fill=(60, 60, 66))
+        ims.append(tile)
+    rows = (len(ims) + cols - 1) // cols
+    pw = max(i.width for i in ims)
+    ph = max(i.height for i in ims)
+    canvas = PIL.Image.new("RGB", (cols * pw + (cols + 1) * gap, rows * ph + (rows + 1) * gap), (16, 16, 18))
+    for i, im in enumerate(ims):
+        canvas.paste(im, (gap + (i % cols) * (pw + gap), gap + (i // cols) * (ph + gap)))
+    os.makedirs(os.path.dirname(os.path.abspath(out_png)), exist_ok=True)
+    canvas.save(out_png)
+    return out_png
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--queue", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "topics.json"))
@@ -347,17 +379,23 @@ def main():
     ap.add_argument("--ids", default="")
     ap.add_argument("--mp4", action="store_true")
     ap.add_argument("--sheet", default="")
+    ap.add_argument("--all-sheet", default="", help="큐 전체 시트 경로 (격자)")
+    ap.add_argument("--cols", type=int, default=5)
+    ap.add_argument("--handle", default="", help="하단 핸들 일괄 변경 (기본 " + DEFAULT_HANDLE + ")")
     a = ap.parse_args()
 
-    topics = json.load(open(a.queue, encoding="utf-8"))
-    if isinstance(topics, dict):
-        topics = topics["topics"]
+    queue = json.load(open(a.queue, encoding="utf-8"))
+    topics = queue["topics"] if isinstance(queue, dict) else queue
+    queue_handle = queue.get("handle") if isinstance(queue, dict) else None
+    for tp in topics:
+        tp["handle"] = a.handle or tp.get("handle") or queue_handle or DEFAULT_HANDLE
     want = [s for s in a.ids.split(",") if s]
     if want:
         topics = [t for t in topics if t["id"] in want]
     os.makedirs(a.out, exist_ok=True)
 
     done = []
+    done_topics = []
     for tp in topics:
         errs = validate(tp)
         if errs:
@@ -366,6 +404,7 @@ def main():
         png = os.path.join(a.out, f"tierlist_{tp['id']}.png")
         lay = render_card(tp, png)
         done.append(png)
+        done_topics.append(tp)
         print(f"OK {tp['id']:22s} runs={len(lay['runs']):3d} -> {png}")
         if a.mp4:
             print("   mp4", render_mp4(png, os.path.splitext(png)[0] + ".mp4"))
@@ -373,6 +412,9 @@ def main():
     if a.sheet:
         labels = [os.path.basename(p) for p in done]
         print("SHEET", sheet(done, a.sheet, labels))
+    if a.all_sheet:
+        labels = [f"{i + 1:02d} · {tp['subtitle']}" for i, tp in enumerate(done_topics)]
+        print("ALL-SHEET", sheet_all(done, a.all_sheet, labels, cols=a.cols))
     print(f"DONE {len(done)} cards")
 
 

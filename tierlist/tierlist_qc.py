@@ -5,13 +5,14 @@ tierlist_gen.py가 남긴 `*.layout.json`(래스터 글리프 잉크 박스)과 
 
   · 규격      : 1080×1920 PNG, 파일 크기 > 40 KB
   · 구조      : 7개 아이템(name/note 쌍), 헤더/CTA/핸들 존재, 잘림(truncated) 없음
+  · 카피      : subtitle 숫자 = 실제 아이템 수, kicker PROTOCOL 번호 = 큐 순서, 핸들 = 브랜드
   · 넘침      : 모든 텍스트 잉크 박스 ⊂ 카드 컨테이너 ⊂ 안전영역(48 px)
   · 겹침      : 텍스트 잉크 박스끼리 교차 면적 0 px²
   · 실측      : 각 박스 안에 실제 잉크 픽셀이 존재 (분산 ≥ 6)
   · 최소 크기 : item_name ≥ 24 px, item_note ≥ 22 px
 
 사용: python3 tierlist_qc.py out/            (폴더의 모든 layout.json)
-      python3 tierlist_qc.py out/ --json out/qc_report.json
+      python3 tierlist_qc.py out/ --queue topics.json --handle @formcheck.ink
 종료 코드: 실패 1 / 통과 0
 """
 from __future__ import annotations
@@ -20,6 +21,7 @@ import argparse
 import glob
 import json
 import os
+import re
 import sys
 
 import numpy as np
@@ -50,7 +52,7 @@ def ink_present(png_rgb, rect, min_std=6.0, min_ink=25):
     return (std >= min_std and ink >= min_ink), std
 
 
-def check_card(layout_path):
+def check_card(layout_path, queue=None, handle=None):
     layout = json.load(open(layout_path, encoding="utf-8"))
     png_path = layout["out"]
     fails, warns = [], []
@@ -77,6 +79,27 @@ def check_card(layout_path):
             fails.append(f"{role}: expected 7 item groups, got {len(groups)}")
     if {r.get("group") for r in by_role.get("item_name", [])} != {r.get("group") for r in by_role.get("item_note", [])}:
         fails.append("item_name / item_note group mismatch")
+
+    # 카피 일관성 (큐가 주어지면): subtitle 숫자 = 아이템 수, kicker PROTOCOL 번호 = 순서, 핸들 = 브랜드
+    if queue is not None:
+        tid = layout.get("id")
+        ids = [t["id"] for t in queue]
+        if tid in ids:
+            tp = queue[ids.index(tid)]
+            n_items = sum(len(v) for v in tp["items"].values())
+            sub = (by_role.get("subtitle") or [{"text": ""}])[0]["text"]
+            nums = re.findall(r"(\d+)", sub.split("·")[-1])
+            if not nums:
+                warns.append(f"subtitle has no count: {sub!r}")
+            elif int(nums[-1]) != n_items:
+                fails.append(f"subtitle count {nums[-1]} != {n_items} items: {sub!r}")
+            km = re.search(r"PROTOCOL\s*(\d+)", (by_role.get("kicker") or [{"text": ""}])[0]["text"])
+            if km and int(km.group(1)) != ids.index(tid) + 1:
+                fails.append(f"kicker protocol {km.group(1)} != queue position {ids.index(tid) + 1}")
+    if handle:
+        hot = (by_role.get("handle") or [{"text": ""}])[0]["text"]
+        if hot != handle:
+            fails.append(f"handle {hot!r} != brand {handle!r}")
 
     min_size = {"item_name": 24.0, "item_note": 22.0}
     for r in runs:
@@ -130,12 +153,18 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("folder")
     ap.add_argument("--json", default="")
+    ap.add_argument("--queue", default="", help="topics.json — 카피 일관성 검사")
+    ap.add_argument("--handle", default="", help="기대 브랜드 핸들")
     a = ap.parse_args()
+    queue = None
+    if a.queue:
+        qj = json.load(open(a.queue, encoding="utf-8"))
+        queue = qj["topics"] if isinstance(qj, dict) else qj
     paths = sorted(glob.glob(os.path.join(a.folder, "*.layout.json")))
     if not paths:
         print("no layout.json found in", a.folder)
         sys.exit(1)
-    results = [check_card(p) for p in paths]
+    results = [check_card(p, queue, a.handle) for p in paths]
     ok = [r for r in results if r["ok"]]
     bad = [r for r in results if not r["ok"]]
     for r in results:

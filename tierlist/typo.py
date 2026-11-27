@@ -12,7 +12,7 @@ import os as _os
 _HERE = _os.path.dirname(_os.path.abspath(__file__))
 FONT_DIR = _os.environ.get("TIERLIST_FONT_DIR") or (
     _os.path.join(_HERE, "fonts") if _os.path.isdir(_os.path.join(_HERE, "fonts"))
-    else "/workspace/research/fonts")
+    else _os.path.normpath(_os.path.join(_HERE, "..", "..", "research", "fonts")))
 F2 = _os.path.join(_HERE, "fonts")
 FONTS = {
     "display": f"{FONT_DIR}/ArchivoBlack-Regular.ttf",

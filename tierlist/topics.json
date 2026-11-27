@@ -1,5 +1,6 @@
 {
  "version": 1,
+ "handle": "@formcheck.ink",
  "template": "tierlist.py / tierlist_gen.py — 1080x1920 tier list card",
  "topics": [
   {
@@ -9,7 +10,7 @@
    "title_accent": "LIST",
    "subtitle": "NECK & POSTURE · 7 HABITS",
    "cta": "SAVE THIS",
-   "handle": "@gymform.3d",
+   "handle": "@formcheck.ink",
    "items": {
     "S": [
      {
@@ -65,7 +66,7 @@
      },
      {
       "name": "DARK, COOL ROOM",
-      "note": "18-19 C, zero standby lights"
+      "note": "18–19°C, zero standby lights"
      }
     ],
     "A": [
@@ -103,7 +104,7 @@
    "kicker": "PROTOCOL 03 · DESK SHOULDER",
    "title_main": "SHOULDER",
    "title_accent": "TIER LIST",
-   "subtitle": "DESK SHOULDER · 7 MOVES",
+   "subtitle": "SHOULDER PAIN · 7 MOVES",
    "items": {
     "S": [
      {
@@ -150,7 +151,7 @@
    "kicker": "PROTOCOL 04 · LOW BACK",
    "title_main": "LOW BACK",
    "title_accent": "TIER LIST",
-   "subtitle": "LOW BACK · 7 HABITS",
+   "subtitle": "SPINE & CORE · 7 HABITS",
    "items": {
     "S": [
      {
@@ -197,7 +198,7 @@
    "kicker": "PROTOCOL 05 · FIRST 10 MIN",
    "title_main": "WARM-UP",
    "title_accent": "TIER LIST",
-   "subtitle": "FIRST 10 MINUTES · 6 MOVES",
+   "subtitle": "WARM-UP · 7 MOVES",
    "items": {
     "S": [
      {
@@ -244,7 +245,7 @@
    "kicker": "PROTOCOL 06 · CARDIO RANKED",
    "title_main": "CARDIO",
    "title_accent": "TIER LIST",
-   "subtitle": "CARDIO · 7 OPTIONS",
+   "subtitle": "ZONE 2 & SPRINTS · 7 OPTIONS",
    "items": {
     "S": [
      {
@@ -338,7 +339,7 @@
    "kicker": "PROTOCOL 08 · RANGE OF MOTION",
    "title_main": "MOBILITY",
    "title_accent": "TIER LIST",
-   "subtitle": "RANGE OF MOTION · 7 DRILLS",
+   "subtitle": "JOINT RANGE · 7 DRILLS",
    "items": {
     "S": [
      {
@@ -620,7 +621,7 @@
    "kicker": "PROTOCOL 14 · SITTING TAX",
    "title_main": "HIPS",
    "title_accent": "TIER LIST",
-   "subtitle": "SITTING TAX · 7 FIXES",
+   "subtitle": "HIP MOBILITY · 7 FIXES",
    "items": {
     "S": [
      {
@@ -667,7 +668,7 @@
    "kicker": "PROTOCOL 15 · BEFORE THE FIRST REP",
    "title_main": "PRE-WORKOUT",
    "title_accent": "TIER LIST",
-   "subtitle": "BEFORE THE FIRST REP · 7 HABITS",
+   "subtitle": "PRE-WORKOUT · 7 HABITS",
    "items": {
     "S": [
      {
