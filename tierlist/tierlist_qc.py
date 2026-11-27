@@ -27,6 +27,9 @@ import sys
 import numpy as np
 import PIL.Image
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tierlist_copy  # noqa: E402   (s_why/f_why 카피 계약)
+
 W, H = 1080, 1920
 SAFE = 48
 TOL = 1.5
@@ -172,12 +175,19 @@ def main():
         print(f"[{flag}] {r['card']:22s} runs={r.get('runs', 0):3d}")
         for f in r["fails"][:12]:
             print("        -", f)
+    # s_why / f_why 해설 카피 계약(15종 전량)
+    copy_fails = tierlist_copy.validate(queue) if queue else []
+    if queue:
+        print(f"\nCOPY: {len(queue)} topics, {len(copy_fails)} fail(s)")
+        for f in copy_fails:
+            print("        -", f)
     print(f"\nQC: {len(ok)}/{len(results)} cards clean (overflow 0, overlap 0)")
     if a.json:
-        json.dump(dict(total=len(results), passed=len(ok), failed=len(bad), results=results),
+        json.dump(dict(total=len(results), passed=len(ok), failed=len(bad), results=results,
+                       copy=dict(topics=len(queue or []), fails=copy_fails)),
                   open(a.json, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         print("report:", a.json)
-    sys.exit(0 if not bad else 1)
+    sys.exit(0 if not bad and not copy_fails else 1)
 
 
 if __name__ == "__main__":

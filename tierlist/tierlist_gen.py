@@ -146,7 +146,8 @@ class Card:
 
 def validate(topic):
     errs = []
-    for k in ("id", "kicker", "title_main", "title_accent", "subtitle", "items"):
+    for k in ("id", "kicker", "title_main", "title_accent", "subtitle", "items",
+              "s_why", "f_why"):
         if not topic.get(k):
             errs.append(f"missing field: {k}")
     items = topic.get("items", {})

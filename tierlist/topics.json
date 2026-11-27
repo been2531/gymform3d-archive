@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "handle": "@formcheck.ink",
  "template": "tierlist.py / tierlist_gen.py — 1080x1920 tier list card",
  "topics": [
@@ -50,7 +50,10 @@
       "note": "works for you, so your muscles quit"
      }
     ]
-   }
+   },
+   "s_why": "10 seconds an hour resets the joint your phone rounds forward.",
+   "f_why": "A brace holds you up, so your own muscles stop showing up.",
+   "why_source": "bank"
   },
   {
    "id": "sleep_recovery",
@@ -97,7 +100,10 @@
       "note": "borrowing Monday's jet lag"
      }
     ]
-   }
+   },
+   "s_why": "One fixed wake time anchors every other clock in the body.",
+   "f_why": "Sleeping in on Sunday hands Monday a jet lag you paid for.",
+   "why_source": "bank"
   },
   {
    "id": "shoulder_pain",
@@ -144,7 +150,10 @@
       "note": "impingement on a schedule"
      }
     ]
-   }
+   },
+   "s_why": "The rotator cuff is the muscle desk work never loads.",
+   "f_why": "Flared elbows grind the tendon that already hurts, set after set.",
+   "why_source": "bank"
   },
   {
    "id": "lower_back",
@@ -191,7 +200,10 @@
       "note": "your brace muscles go on vacation"
      }
     ]
-   }
+   },
+   "s_why": "Hips that hinge take the load your lower back was carrying.",
+   "f_why": "Wear the belt all day and the muscles that brace go quiet.",
+   "why_source": "bank"
   },
   {
    "id": "warmup",
@@ -238,7 +250,10 @@
       "note": "the day you need it most"
      }
     ]
-   }
+   },
+   "s_why": "The lift itself, lighter, rehearses the pattern you are about to load.",
+   "f_why": "Leg day is the day cold tissue meets the heaviest bar.",
+   "why_source": "bank"
   },
   {
    "id": "cardio",
@@ -285,7 +300,10 @@
       "note": "no extra burn, extra misery"
      }
     ]
-   }
+   },
+   "s_why": "40 minutes you can talk through builds the engine you keep.",
+   "f_why": "No extra fat burned, just a harder session and a bigger appetite.",
+   "why_source": "bank"
   },
   {
    "id": "protein",
@@ -332,7 +350,10 @@
       "note": "you cannot bank it all at once"
      }
     ]
-   }
+   },
+   "s_why": "Complete protein, cheapest per gram, and hard to overcook.",
+   "f_why": "Muscle is built across the day; one huge meal cannot bank it.",
+   "why_source": "bank"
   },
   {
    "id": "mobility",
@@ -379,7 +400,10 @@
       "note": "warm it, then move it"
      }
     ]
-   }
+   },
+   "s_why": "Two minutes at the bottom buys range you can actually stand up with.",
+   "f_why": "Cold tissue does not lengthen, it guards. Warm it, then move.",
+   "why_source": "bank"
   },
   {
    "id": "desk_setup",
@@ -426,7 +450,10 @@
       "note": "neck down for hours"
      }
     ]
-   }
+   },
+   "s_why": "Raise the screen and eight hours of neck flexion disappear.",
+   "f_why": "Two hours on the couch beats any stretch you do afterwards.",
+   "why_source": "bank"
   },
   {
    "id": "knee_pain",
@@ -473,7 +500,10 @@
       "note": "pain is data, not weakness"
      }
     ]
-   }
+   },
+   "s_why": "One leg at a time loads the muscle and spares the joint.",
+   "f_why": "Pain that gets louder every run is a signal, not a test.",
+   "why_source": "bank"
   },
   {
    "id": "posture_myths",
@@ -520,7 +550,10 @@
       "note": "prehab without training"
      }
     ]
-   }
+   },
+   "s_why": "No position survives eight hours; the next posture is the fix.",
+   "f_why": "Fixing a body you never load keeps it exactly as it is.",
+   "why_source": "bank"
   },
   {
    "id": "fat_loss",
@@ -567,7 +600,10 @@
       "note": "you lose water and muscle"
      }
     ]
-   }
+   },
+   "s_why": "Protein keeps you full and keeps the muscle the scale is counting.",
+   "f_why": "Liquid days strip water, then the weight comes back as fat.",
+   "why_source": "bank"
   },
   {
    "id": "grip",
@@ -614,7 +650,10 @@
       "note": "tendons hate volume spikes"
      }
     ]
-   }
+   },
+   "s_why": "Hanging is the one grip test your body cannot fake.",
+   "f_why": "Tendons need steady load; volume spikes tear them.",
+   "why_source": "bank"
   },
   {
    "id": "hips",
@@ -661,7 +700,10 @@
       "note": "it is a tendon, not a knot"
      }
     ]
-   }
+   },
+   "s_why": "90 seconds a side undoes the sitting that shortened them.",
+   "f_why": "The IT band is a tendon; rolling it hardens what you wanted loose.",
+   "why_source": "bank"
   },
   {
    "id": "pre_workout",
@@ -708,7 +750,10 @@
       "note": "jitters plus a crash"
      }
     ]
-   }
+   },
+   "s_why": "Seven hours of sleep beats every scoop in the store.",
+   "f_why": "Caffeine without food: jitters first, crash at the third set.",
+   "why_source": "bank"
   }
  ]
 }
