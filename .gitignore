@@ -758,3 +758,6 @@ output/pilots/
 /results/rig3d/db_row/20261105_1017/qc.json
 /results/rig3d/db_row/20261105_1017/run.json
 /results/rig3d/db_row/20261105_1017/sheet.png
+
+output/tierlist/
+output/tierlist_negative/
