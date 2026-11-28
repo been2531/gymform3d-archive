@@ -285,6 +285,31 @@ def check_layout(layout):
     return fails
 
 
+def check_cards(layout):
+    """질문 정착 프레임에서 두 카드에 포즈 잉크가 있고, A/B가 실제로 다른지."""
+    fails = []
+    still = (layout.get("stills") or {}).get("question")
+    if not still or not os.path.exists(still):
+        return fails                       # 스틸이 없으면 이 게이트는 건너뛴다(경고는 check 몫)
+    rgb = np.asarray(PIL.Image.open(still).convert("RGB")).astype(np.float32)
+    crops = []
+    for slot in ("A", "B"):
+        card = layout["cards"][slot]
+        crop = rgb[int(card["y"]) + 6:int(card["y"] + card["h"]) - 6,
+                   int(card["x"]) + 6:int(card["x"] + card["w"]) - 6]
+        crops.append(crop)
+        paper = np.array([243.0, 236.0, 223.0])
+        frac = float((np.abs(crop - paper).max(axis=2) > 40).mean())
+        if frac < 0.06:
+            fails.append(f"card {slot}: pose ink only {frac:.1%} of card")
+    h = min(cr.shape[0] for cr in crops)
+    w = min(cr.shape[1] for cr in crops)
+    diff = float((np.abs(crops[0][:h, :w] - crops[1][:h, :w]).max(axis=2) > 28).mean())
+    if diff < 0.008:
+        fails.append(f"A/B cards look identical (diff {diff:.2%}) — 대결이 성립하지 않음")
+    return fails
+
+
 def check(path, queue=None):
     layout = json.load(open(path, encoding="utf-8"))
     fails, warns = [], []
@@ -322,28 +347,9 @@ def check(path, queue=None):
 
     fails.extend(check_layout(layout))
 
-    # 포즈 카드 실측: 잉크 존재 + A/B 가 실제로 다름
-    still = (layout.get("stills") or {}).get("question")
-    if not still or not os.path.exists(still):
+    if not (layout.get("stills") or {}).get("question"):
         warns.append("question still missing — pose ink check skipped")
-    else:
-        rgb = np.asarray(PIL.Image.open(still).convert("RGB")).astype(np.float32)
-        crops = []
-        for slot in ("A", "B"):
-            c = layout["cards"][slot]
-            crop = rgb[int(c["y"]) + 6:int(c["y"] + c["h"]) - 6,
-                       int(c["x"]) + 6:int(c["x"] + c["w"]) - 6]
-            crops.append(crop)
-            paper = np.array([243.0, 236.0, 223.0])
-            dist = np.abs(crop - paper).max(axis=2)
-            frac = float((dist > 40).mean())
-            if frac < 0.06:
-                fails.append(f"card {slot}: pose ink only {frac:.1%} of card")
-        h = min(c[0].shape[0] for c in crops)
-        w = min(c[0].shape[1] for c in crops)
-        diff = (np.abs(crops[0][:h, :w] - crops[1][:h, :w]).max(axis=2) > 28).mean()
-        if diff < 0.008:
-            fails.append(f"A/B cards look identical (diff {diff:.2%}) — 대결이 성립하지 않음")
+    fails.extend(check_cards(layout))
 
     tmp = tempfile.mkdtemp(prefix=".duelqc_", dir=os.path.dirname(os.path.abspath(mp4)))
     leaked, worst = frame_safe_scan(mp4, layout["safe_ui"], dur_target, tmp)

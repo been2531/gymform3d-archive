@@ -49,7 +49,7 @@ def extract_strip(mp4, out_png, step=0.5, cols=6, tile_h=300, label=True):
     every = max(1, int(round(step * R.FPS)))
     # 프레임 번호로 정확히 고른다(fps 필터는 시작 프레임이 밀려 라벨과 어긋난다)
     subprocess.run([R.FFMPEG, "-y", "-v", "error", "-i", mp4, "-fps_mode", "passthrough",
-                    "-vf", f"select=not(mod(n\,{every}))", "-frames:v", "60",
+                    "-vf", rf"select=not(mod(n\,{every}))", "-frames:v", "60",
                     os.path.join(td, "f_%03d.png")], check=True)
     files = sorted(f for f in os.listdir(td) if f.endswith(".png"))
     ims = []
@@ -88,7 +88,7 @@ def _paste(canvas, path, x, y, w, h=None, r=10, border=None):
             [x, y, x + w - 1, y + h - 1], r, outline=border, width=3)
 
 
-def build_sheet(rows, out_png, qc_results, *, width=1620):
+def build_sheet(rows, out_png, qc_results, *, width=1620, bank=None):
     """편 × 장면(question/pick/reveal) 비교 시트 + QC 수치."""
     keys = ["question", "pick", "reveal"]
     pad, gap = 36, 14
@@ -96,7 +96,8 @@ def build_sheet(rows, out_png, qc_results, *, width=1620):
     tile_h = int(col_w * 1920 / 1080)
     head_h = 300
     foot_h = 250 + 34 * len(qc_results)
-    height = head_h + len(rows) * (tile_h + 92) + foot_h + pad
+    bank_h = 0 if not bank else 120 + ((len(bank) + 6) // 7) * 300
+    height = head_h + len(rows) * (tile_h + 92) + foot_h + bank_h + pad
     canvas = PIL.Image.new("RGB", (width, height), (11, 11, 12))
     d = PIL.ImageDraw.Draw(canvas)
 
@@ -137,6 +138,18 @@ def build_sheet(rows, out_png, qc_results, *, width=1620):
     else:
         y_foot = y_strip + 70
 
+    y_bank = y_foot + 40 + 34 * len(qc_results) + 40
+    if bank:
+        d.text((pad, y_bank), f"POSE BANK · {len(bank)} DUELS (question frames)", font=pfont("black", 24),
+               fill=(245, 245, 246))
+        bw = (width - pad * 2 - 6 * 8) / 7
+        for i, (label, path) in enumerate(bank):
+            bx = pad + (i % 7) * (bw + 8)
+            by = y_bank + 40 + (i // 7) * 300
+            _paste(canvas, path, bx, by, bw, int(bw * 1920 / 1080), r=8, border=(44, 46, 51))
+            d.text((bx + 8, by + int(bw * 1920 / 1080) - 24), label, font=pfont("semi", 16),
+                   fill=(255, 168, 96))
+
     d.text((pad, y_foot), "QC GATES (duel_qc.py)", font=pfont("black", 24), fill=(245, 245, 246))
     y = y_foot + 40
     for q in qc_results:
@@ -159,6 +172,33 @@ def build_sheet(rows, out_png, qc_results, *, width=1620):
     return out_png
 
 
+def build_bank_sheet(bank, out_png, qc_results, *, width=1620, cols=7):
+    """포즈 뱅크 전체(편별 question 프레임) 한 장 — 어떤 대결이 준비돼 있는지 한눈에."""
+    pad, gap = 36, 12
+    tw = (width - pad * 2 - gap * (cols - 1)) / cols
+    th = int(tw * 1920 / 1080)
+    rows = (len(bank) + cols - 1) // cols
+    height = 230 + rows * (th + 56) + 80
+    canvas = PIL.Image.new("RGB", (width, height), (11, 11, 12))
+    d = PIL.ImageDraw.Draw(canvas)
+    passed = sum(1 for q in qc_results if q["ok"])
+    d.text((pad, 52), "POSE BANK · A vs B DUELS", font=pfont("display", 44),
+           fill=(245, 245, 246))
+    d.text((pad, 116), f"{len(bank)} duels · 2D procedural · 11.5s 30fps · "
+                       f"QC {passed}/{len(qc_results)} PASS", font=pfont("semi", 24),
+           fill=(255, 168, 96))
+    d.text((width - pad - 260, 60), "@formcheck.ink", font=pfont("semi", 24),
+           fill=(168, 172, 180))
+    for i, (label, path) in enumerate(bank):
+        x = pad + (i % cols) * (tw + gap)
+        y = 200 + (i // cols) * (th + 56)
+        _paste(canvas, path, x, y, tw, th, r=10, border=(44, 46, 51))
+        d.text((x + 4, y + th + 10), label, font=pfont("black", 19), fill=(245, 245, 246))
+    os.makedirs(os.path.dirname(os.path.abspath(out_png)) or ".", exist_ok=True)
+    canvas.save(out_png)
+    return out_png
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--queue", default=os.path.join(HERE, "duels.json"))
@@ -170,9 +210,13 @@ def main():
     ap.add_argument("--strip", default="", help="스트립 접두 경로 ({id} 치환)")
     ap.add_argument("--strip-step", type=float, default=0.5)
     ap.add_argument("--sheet", default="", help="비교 시트 PNG 경로")
+    ap.add_argument("--bank-sheet", default="", help="포즈 뱅크 전체 시트 PNG 경로")
     ap.add_argument("--copy-prefix", default="", help="ep01/ep02 MP4 를 이 접두로 복사")
     ap.add_argument("--json", default="", help="QC 보고 JSON 경로")
     ap.add_argument("--no-qc", action="store_true")
+    ap.add_argument("--qc-results", default="", help="이미 돌린 qc.json 을 재사용(재검사 생략)")
+    ap.add_argument("--sheet-only", action="store_true",
+                    help="렌더 없이 이미 있는 layout/still 로 시트만 다시 만든다")
     a = ap.parse_args()
 
     data = R.load_duels(a.queue)
@@ -186,6 +230,34 @@ def main():
         duels = duels[:a.limit]
     os.makedirs(a.out, exist_ok=True)
     bank_n = pose_bank.pose_count()
+
+    if a.sheet_only:
+        prev = {}
+        if a.qc_results and os.path.exists(a.qc_results):
+            prev = {r["id"]: r for r in json.load(open(a.qc_results))["results"]}
+        rows, results = [], []
+        for d in duels:
+            lp = os.path.join(a.out, f"avsb_{d['id']}.duel.layout.json")
+            if not os.path.exists(lp):
+                continue
+            lay = json.load(open(lp, encoding="utf-8"))
+            q = prev.get(d["id"]) or duel_qc.check(lp, queue=duels)
+            results.append(q)
+            strip = ""
+            if a.strip:
+                sp = a.strip.replace("{id}", d["id"]) if "{id}" in a.strip else a.strip
+                if os.path.exists(sp):
+                    strip = sp
+            rows.append((d, lay["stills"], strip))
+            print(("PASS " if q["ok"] else "FAIL ") + d["id"])
+        bank = [(d["id"], lay["stills"]["question"]) for d, lay, _ in
+                [(r[0], {"stills": r[1]}, None) for r in rows]] if False else None
+        bank = [(d["id"], lay_stills["question"]) for d, lay_stills, _ in rows]
+        if a.sheet:
+            print("SHEET", build_sheet(rows, a.sheet, results, bank=None))
+        if a.bank_sheet:
+            print("BANK", build_bank_sheet(bank, a.bank_sheet, results))
+        sys.exit(0 if all(q["ok"] for q in results) else 1)
 
     rows, results = [], []
     for i, d in enumerate(duels):
@@ -211,8 +283,8 @@ def main():
             print("   COPY ", ep)
 
     if a.sheet:
-        strip0 = rows[0][2] if rows else ""
-        print("SHEET", build_sheet(rows, a.sheet, results))
+        bank = [(r[0]["id"], r[1]["question"]) for r in rows]
+        print("SHEET", build_sheet(rows, a.sheet, results, bank=bank))
     if a.json:
         json.dump(dict(total=len(results), passed=sum(1 for q in results if q["ok"]),
                        results=results), open(a.json, "w", encoding="utf-8"),
