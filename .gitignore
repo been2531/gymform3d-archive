@@ -758,3 +758,7 @@ output/pilots/
 /results/rig3d/db_row/20261105_1017/qc.json
 /results/rig3d/db_row/20261105_1017/run.json
 /results/rig3d/db_row/20261105_1017/sheet.png
+
+# avsb (A vs B pose bank duel): renders, QC reports, review stills — never committed
+output/avsb/
+output/avsb_negative/
