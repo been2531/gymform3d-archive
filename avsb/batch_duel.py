@@ -103,7 +103,7 @@ def build_sheet(rows, out_png, qc_results, *, width=1620, bank=None):
 
     d.text((pad, 52), "FITNESS A vs B  ·  POSE BANK DUEL", font=pfont("display", 46),
            fill=(245, 245, 246))
-    d.text((pad, 116), "CC0 3D 해부 마네킹 뱅크 (Grab3D Human Muscles · grey clay) · 같은 인체·같은 카메라 · 결함만 다름",
+    d.text((pad, 116), "CC0 3D anatomy mannequin bank (Grab3D Human Muscles, grey clay) - same body, same camera, only the defect joint changes",
            font=pfont("semi", 22), fill=(168, 172, 180))
     d.text((pad, 156), f"pose bank {R.P3.pose_count() or pose_bank.pose_count()} poses · {len(rows)} duels · "
                        f"{R.W}x{R.H} 30fps 11.5s h264+AAC · -14 LUFS · safe-area leak 0",
@@ -184,7 +184,7 @@ def build_bank_sheet(bank, out_png, qc_results, *, width=1620, cols=7):
     passed = sum(1 for q in qc_results if q["ok"])
     d.text((pad, 52), "POSE BANK · A vs B DUELS", font=pfont("display", 44),
            fill=(245, 245, 246))
-    d.text((pad, 116), f"{len(bank)} duels · CC0 3D 해부 마네킹 뱅크 {R.P3.pose_count()} poses · "
+    d.text((pad, 116), f"{len(bank)} duels · CC0 3D anatomy mannequin bank · {R.P3.pose_count()} poses · "
                        f"11.5s 30fps · QC {passed}/{len(qc_results)} PASS", font=pfont("semi", 24),
            fill=(255, 168, 96))
     d.text((width - pad - 260, 60), "@formcheck.ink", font=pfont("semi", 24),

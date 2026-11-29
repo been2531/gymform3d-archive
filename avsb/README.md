@@ -7,12 +7,24 @@
 
 절차 스틱맨(`poses.py` + `pose_bank.py`)은 뱅크에 없는 포즈의 **폴백**으로 남아 있다.
 
+기구(바벨·덤벨·벤치·풀업바)와 결함 링은 **`anchors`** 에 붙는다. `anchors` 는 PNG 를 내보낸
+같은 브라우저 세션에서 읽은 관절 NDC 를 알파 bbox 비율로 바꾼 값이라, 손에 든 바벨이
+손에서 떠 보이거나 벤치가 등에서 어긋나는 일이 없다(예전에는 bbox 비율 상수로 찍었다).
+
+**포즈 저작 규칙** — `work/avsb/hq/` (0토큰 검수 도구)
+1. `pose_specs2.py` — 14편 × clean/결함의 **각도 사전**. 다리는 `pose_design.leg(drop=, fwd=)`(2본 IK),
+   팔은 `arm(up=, fwd=)` 로 **관절 목표점**에서 각도를 푼다. 손으로 각도를 찍지 않는다.
+2. `g3d_fk.py` — Grab3D 리그의 FK 를 파이썬으로 재현(관절 월드 좌표, 사이트와 0.5 mm 일치).
+   `pose_design.metrics()` 로 발 접지·몸통 기울기·무릎/팔꿈치 각을 수치로 검사한다.
+3. `export_payload.py` → Grab3D → 2048px 투명 PNG(`raw2/`).
+4. `build_pose_bank2.py` — 알파 크롭·520 px/m 재샘플·`anchors`·`ring` 계산 → `assets/poses3d/` + `poses3d.json`.
+
 ```
 avsb/
   duels.json             대결 주제 14편 (포즈 짝 · A/B 라벨 · 정답 · 한 줄 이유)
   pose_bank.py           동작 15종 × clean/결함 = 30 포즈 (관절 좌표 + 소품 + 결함 링)
   poses3d.py             3D 뱅크 합성기 (미터 단위 배치 · 기구/점선 링 2D 후처리 · 다크 카드)
-  poses3d.json           뱅크 메타 (28장: 파일·실측 w/h(m)·정렬 기준·링·기구·출처)
+  poses3d.json           뱅크 메타 (28장: 파일·실측 w/h(m)·정렬 기준·링·기구·**anchors**·출처)
   assets/poses3d/        28 투명 PNG (14편 × clean/결함, 520 px/m, CC0 1.0)
   poses.py               카드 그림 진입점 — 뱅크에 짝이 있으면 3D, 없으면 잉크 스틱맨
   avsb_lib.py            도화지·타이포·마크·잉크 박스 측정 (브랜드 팔레트)
