@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 import skia
 
 import avsb_lib as L
+import poses3d as P3
 
 HEIGHT_U = 1.80          # 기준 키 (몸 단위 1.0)
 
@@ -581,11 +582,34 @@ def draw_pose(canvas, name, variant="clean", *, box, pad=16, alpha=255, props=Tr
     return dict(scale=s, ground=ground, cx=cx)
 
 
+CARD_3D = (16, 17, 21)          # 3D 뱅크 카드 바탕(스튜디오 다크)
+
+
+def uses_bank(a, b=None):
+    """이 짝이 CC0 3D 뱅크에 있으면 True (없으면 절차 스틱맨 폴백)."""
+    if a is None:
+        return False
+    if b is None:
+        return P3.has(*a)
+    return P3.has(*a) and P3.has(*b)
+
+
+def card_fill(a=None, b=None):
+    """카드 바탕색 — 3D 뱅크는 다크, 스틱맨은 종이색."""
+    if a is not None and uses_bank(a, b):
+        return CARD_3D
+    return L.PAPER
+
+
 def draw_pair(canvas, a, b, *, box, gap=18, pad=16, alpha=255, props=True, order="AB"):
     """A/B 두 포즈를 상자 안에 좌우로 나눠 **같은 축척·같은 지면**으로 그린다.
 
     a, b = (pose_name, variant). order 로 좌우를 바꾼다. 반환: 각 칸의 (cx, scale, ground).
+    3D 뱅크에 짝이 있으면 `poses3d` 가 미터 단위로 그리고, 없으면 절차 스틱맨으로 그린다.
     """
+    if uses_bank(a, b):
+        P3.draw_pair(canvas, a, b, box=box, gap=gap, pad=pad, alpha=alpha)
+        return []
     from pose_bank import get_pose
     pa, pb = get_pose(*a), get_pose(*b)
     left, right = (pa, pb) if order == "AB" else (pb, pa)

@@ -34,6 +34,7 @@ sys.path.insert(0, HERE)
 import avsb_lib as L                                                # noqa: E402
 import poses                                                        # noqa: E402
 import pose_bank                                                    # noqa: E402
+import poses3d as P3                                               # noqa: E402
 from toolpaths import find_tool                                     # noqa: E402
 
 FFMPEG = find_tool("ffmpeg")
@@ -146,6 +147,8 @@ def build_plan(duel, handle, bank_n, *, drop_answer=False):
                              pose=duel["slots"][slot]["pose"],
                              variant=duel["slots"][slot]["variant"],
                              label=duel["slots"][slot]["label"],
+                             fill=list(poses.card_fill((duel["slots"][slot]["pose"],
+                                                        duel["slots"][slot]["variant"]))),
                              verdict=("v" if slot == ans else "x"))
 
     # ---- 모든 장면 공통
@@ -191,7 +194,7 @@ def build_plan(duel, handle, bank_n, *, drop_answer=False):
               font="black", size=FONT["pill"][1], color=L.ORANGE, align="center", tracking=0.6,
               container=[SAFE_UI[0], ANSWER_Y, SAFE_UI[0] + 34 + pw, ANSWER_Y + ANSWER_H],
               scene=sc, max_w=pw, min_size=20)
-        p.add("pick_or", "OR", SAFE_UI[0] + 34 + pw + 118, ANSWER_Y + ANSWER_H / 2 + 8,
+        p.add("pick_or", "OR", SAFE_UI[0] + 34 + pw + 96, ANSWER_Y + ANSWER_H / 2 + 8,
               font="black", size=24, color=L.DIM, align="center", tracking=1.0,
               container=[SAFE_UI[0], ANSWER_Y, SAFE_UI[2], ANSWER_Y + ANSWER_H], scene=sc,
               max_w=40, min_size=16)
@@ -294,7 +297,8 @@ def draw_card(c, plan, slot, t, phase, alpha=255, scale=1.0, border=None, border
     c.translate(cx, cy)
     c.scale(scale, scale)
     c.translate(-cx, -cy)
-    L.card(c, card["x"], card["y"], card["w"], card["h"], r=26, fill=L.PAPER, alpha=alpha)
+    L.card(c, card["x"], card["y"], card["w"], card["h"], r=26,
+           fill=tuple(card.get("fill", L.PAPER)), alpha=alpha)
     if border:
         L.typo.draw_round_rect(c, skia.Rect.MakeXYWH(card["x"], card["y"], card["w"], card["h"]),
                                26, stroke=border, stroke_w=border_w, alpha=alpha)
@@ -325,7 +329,7 @@ def draw_question(c, p, t):
                     fill=(238, 238, 240), r=12, alpha=int(255 * kb))
 
     a_kick = _env(t, (0.0, 4.5), 0.24, 0.20)
-    a_title = _env(t, (0.05, 4.5), 0.34, 0.18)
+    a_title = _env(t, (0.05, 4.78), 0.34, 0.10)     # 컷 순간까지 타이틀 유지(빈 프레임 0)
     for el in p.texts:
         if el["scene"] != "question":
             continue
@@ -407,8 +411,8 @@ def draw_pick(c, p, t):
         elif role == "bank":
             _text(c, el, t, alpha=int(150 * a))
         elif role == "pick_title":
-            k = ease(clamp((t - 4.52) / 0.26))
-            _text(c, el, t, dy=(1 - k) * -18, alpha=int(255 * k))
+            k = ease(clamp((t - 4.5) / 0.22))
+            _text(c, el, t, dy=(1 - k) * -18, alpha=255)      # 컷과 동시에 100% — 비는 프레임 없음
         elif role == "count":
             k = _env(t, tuple(el["vis"]), 0.10, 0.16)
             sc = ease_back(clamp((t - el["vis"][0]) / 0.18))
@@ -483,15 +487,15 @@ def draw_reveal(c, p, t):
         elif role == "bank":
             _text(c, el, t, alpha=int(150 * a))
         elif role == "title_top":
-            k = ease(clamp((t - 7.52) / 0.26))
-            _text(c, el, t, dy=(1 - k) * -16, alpha=int(255 * k * a))
+            k = ease(clamp((t - 7.5) / 0.24))
+            _text(c, el, t, dy=(1 - k) * -16, alpha=255)      # 컷과 동시에 100%
         elif role == "title_accent":
-            k = ease_back(clamp((t - 7.58) / 0.30))
+            k = ease_back(clamp((t - 7.5) / 0.30))
             c.save()
             c.translate(el["x"], ACCENT_Y - 26)
             c.scale(0.88 + 0.12 * k, 0.88 + 0.12 * k)
             c.translate(-el["x"], -(ACCENT_Y - 26))
-            _text(c, el, t, alpha=int(255 * clamp(k) * a))
+            _text(c, el, t, alpha=int(255 * clamp(k)))
             c.restore()
         elif role.startswith("chip"):
             _text(c, el, t, alpha=int(220 * a))
@@ -773,7 +777,7 @@ def render_duel(duel, out_mp4, *, handle=None, bank_n=None, workdir=None, seed=1
     stem = os.path.splitext(out_mp4)[0]
     data = load_duels()
     handle = handle or data["handle"]
-    bank_n = bank_n or pose_bank.pose_count()
+    bank_n = bank_n or (P3.pose_count() or pose_bank.pose_count())
     p = build_plan(duel, handle, bank_n)
 
     st, sr = synth(DUR)
@@ -844,7 +848,7 @@ def main():
     if a.limit:
         duels = duels[:a.limit]
     os.makedirs(a.out, exist_ok=True)
-    bank_n = pose_bank.pose_count()
+    bank_n = P3.pose_count() or pose_bank.pose_count()
     for d in duels:
         out = os.path.join(a.out, f"avsb_{d['id']}.mp4")
         t0 = __import__("time").time()

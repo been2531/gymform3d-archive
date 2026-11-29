@@ -1,0 +1,473 @@
+{
+ "figure": "Grab3D Human Muscles (grey clay)",
+ "license": "CC0 1.0",
+ "source": "https://grab3d.com/tools/3d-pose-maker/",
+ "ppm": 520,
+ "note": "A/B 는 같은 카메라 뷰·같은 조명·같은 인체, 결함 관절만 다름",
+ "poses": {
+  "squat_bottom__clean": {
+   "file": "assets/poses3d/squat_bottom__clean.png",
+   "w": 405,
+   "h": 623,
+   "ppm": 520,
+   "wm": 0.779,
+   "hm": 1.198,
+   "align": "feet",
+   "ring": null,
+   "props": [],
+   "src": "squat_bottom__clean.png",
+   "src_ppm": 2040.0
+  },
+  "squat_bottom__defect": {
+   "file": "assets/poses3d/squat_bottom__defect.png",
+   "w": 406,
+   "h": 663,
+   "ppm": 520,
+   "wm": 0.781,
+   "hm": 1.275,
+   "align": "feet",
+   "ring": [
+    0.555,
+    0.945,
+    0.075
+   ],
+   "props": [],
+   "src": "squat_bottom__defect.png",
+   "src_ppm": 1944.0
+  },
+  "squat_front__clean": {
+   "file": "assets/poses3d/squat_front__clean.png",
+   "w": 460,
+   "h": 839,
+   "ppm": 520,
+   "wm": 0.885,
+   "hm": 1.613,
+   "align": "feet",
+   "ring": null,
+   "props": [],
+   "src": "squat_front__clean.png",
+   "src_ppm": 1888.0
+  },
+  "squat_front__defect": {
+   "file": "assets/poses3d/squat_front__defect.png",
+   "w": 460,
+   "h": 855,
+   "ppm": 520,
+   "wm": 0.885,
+   "hm": 1.644,
+   "align": "feet",
+   "ring": [
+    0.36,
+    0.615,
+    0.115
+   ],
+   "props": [],
+   "src": "squat_front__defect.png",
+   "src_ppm": 1880.0
+  },
+  "deadlift_setup__clean": {
+   "file": "assets/poses3d/deadlift_setup__clean.png",
+   "w": 549,
+   "h": 767,
+   "ppm": 520,
+   "wm": 1.056,
+   "hm": 1.475,
+   "align": "feet",
+   "ring": null,
+   "props": [
+    "barbell_shin"
+   ],
+   "src": "deadlift_setup__clean.png",
+   "src_ppm": 1033.0
+  },
+  "deadlift_setup__defect": {
+   "file": "assets/poses3d/deadlift_setup__defect.png",
+   "w": 581,
+   "h": 655,
+   "ppm": 520,
+   "wm": 1.117,
+   "hm": 1.26,
+   "align": "feet",
+   "ring": [
+    0.5,
+    0.335,
+    0.155
+   ],
+   "props": [
+    "barbell_shin"
+   ],
+   "src": "deadlift_setup__defect.png",
+   "src_ppm": 1195.0
+  },
+  "bench_press__clean": {
+   "file": "assets/poses3d/bench_press__clean.png",
+   "w": 788,
+   "h": 737,
+   "ppm": 520,
+   "wm": 1.515,
+   "hm": 1.417,
+   "align": "back",
+   "ring": null,
+   "props": [
+    "bench"
+   ],
+   "src": "bench_press__clean.png",
+   "src_ppm": 2156.0
+  },
+  "bench_press__defect": {
+   "file": "assets/poses3d/bench_press__defect.png",
+   "w": 673,
+   "h": 861,
+   "ppm": 520,
+   "wm": 1.294,
+   "hm": 1.656,
+   "align": "back",
+   "ring": [
+    0.36,
+    0.6,
+    0.135
+   ],
+   "props": [
+    "bench"
+   ],
+   "src": "bench_press__defect.png",
+   "src_ppm": 1858.0
+  },
+  "overhead_press__clean": {
+   "file": "assets/poses3d/overhead_press__clean.png",
+   "w": 191,
+   "h": 1156,
+   "ppm": 520,
+   "wm": 0.367,
+   "hm": 2.223,
+   "align": "feet",
+   "ring": null,
+   "props": [
+    [
+     "barbell_head",
+     0.15
+    ]
+   ],
+   "src": "overhead_press__clean.png",
+   "src_ppm": 1416.0
+  },
+  "overhead_press__defect": {
+   "file": "assets/poses3d/overhead_press__defect.png",
+   "w": 373,
+   "h": 1110,
+   "ppm": 520,
+   "wm": 0.717,
+   "hm": 2.135,
+   "align": "feet",
+   "ring": [
+    0.48,
+    0.5,
+    0.15
+   ],
+   "props": [
+    [
+     "barbell_head",
+     0.105
+    ]
+   ],
+   "src": "overhead_press__defect.png",
+   "src_ppm": 1468.0
+  },
+  "pullup_top__clean": {
+   "file": "assets/poses3d/pullup_top__clean.png",
+   "w": 313,
+   "h": 1004,
+   "ppm": 520,
+   "wm": 0.602,
+   "hm": 1.931,
+   "align": "hands",
+   "ring": null,
+   "props": [
+    [
+     "pullup_bar",
+     0.105
+    ]
+   ],
+   "src": "pullup_top__clean.png",
+   "src_ppm": 794.0
+  },
+  "pullup_top__defect": {
+   "file": "assets/poses3d/pullup_top__defect.png",
+   "w": 260,
+   "h": 1174,
+   "ppm": 520,
+   "wm": 0.5,
+   "hm": 2.258,
+   "align": "hands",
+   "ring": [
+    0.52,
+    0.135,
+    0.115
+   ],
+   "props": [
+    [
+     "pullup_bar",
+     0.02
+    ]
+   ],
+   "src": "pullup_top__defect.png",
+   "src_ppm": 696.0
+  },
+  "plank_hold__clean": {
+   "file": "assets/poses3d/plank_hold__clean.png",
+   "w": 973,
+   "h": 406,
+   "ppm": 520,
+   "wm": 1.871,
+   "hm": 0.781,
+   "align": "feet",
+   "ring": null,
+   "props": [],
+   "src": "plank_hold__clean.png",
+   "src_ppm": 2808.0
+  },
+  "plank_hold__defect": {
+   "file": "assets/poses3d/plank_hold__defect.png",
+   "w": 1010,
+   "h": 567,
+   "ppm": 520,
+   "wm": 1.942,
+   "hm": 1.09,
+   "align": "feet",
+   "ring": [
+    0.42,
+    0.5,
+    0.145
+   ],
+   "props": [],
+   "src": "plank_hold__defect.png",
+   "src_ppm": 2672.0
+  },
+  "bent_row__clean": {
+   "file": "assets/poses3d/bent_row__clean.png",
+   "w": 548,
+   "h": 739,
+   "ppm": 520,
+   "wm": 1.054,
+   "hm": 1.421,
+   "align": "feet",
+   "ring": null,
+   "props": [
+    "dumbbell"
+   ],
+   "src": "bent_row__clean.png",
+   "src_ppm": 1075.0
+  },
+  "bent_row__defect": {
+   "file": "assets/poses3d/bent_row__defect.png",
+   "w": 445,
+   "h": 865,
+   "ppm": 520,
+   "wm": 0.856,
+   "hm": 1.663,
+   "align": "feet",
+   "ring": [
+    0.52,
+    0.36,
+    0.14
+   ],
+   "props": [
+    "dumbbell"
+   ],
+   "src": "bent_row__defect.png",
+   "src_ppm": 929.0
+  },
+  "curl_stand__clean": {
+   "file": "assets/poses3d/curl_stand__clean.png",
+   "w": 330,
+   "h": 964,
+   "ppm": 520,
+   "wm": 0.635,
+   "hm": 1.854,
+   "align": "feet",
+   "ring": null,
+   "props": [
+    "dumbbell"
+   ],
+   "src": "curl_stand__clean.png",
+   "src_ppm": 1666.0
+  },
+  "curl_stand__defect": {
+   "file": "assets/poses3d/curl_stand__defect.png",
+   "w": 332,
+   "h": 965,
+   "ppm": 520,
+   "wm": 0.638,
+   "hm": 1.856,
+   "align": "feet",
+   "ring": [
+    0.56,
+    0.4,
+    0.11
+   ],
+   "props": [
+    "dumbbell"
+   ],
+   "src": "curl_stand__defect.png",
+   "src_ppm": 1668.0
+  },
+  "rdl_hinge__clean": {
+   "file": "assets/poses3d/rdl_hinge__clean.png",
+   "w": 542,
+   "h": 706,
+   "ppm": 520,
+   "wm": 1.042,
+   "hm": 1.358,
+   "align": "feet",
+   "ring": null,
+   "props": [
+    "barbell_shin"
+   ],
+   "src": "rdl_hinge__clean.png",
+   "src_ppm": 1100.0
+  },
+  "rdl_hinge__defect": {
+   "file": "assets/poses3d/rdl_hinge__defect.png",
+   "w": 737,
+   "h": 581,
+   "ppm": 520,
+   "wm": 1.417,
+   "hm": 1.117,
+   "align": "feet",
+   "ring": [
+    0.4,
+    0.58,
+    0.13
+   ],
+   "props": [
+    "barbell_shin"
+   ],
+   "src": "rdl_hinge__defect.png",
+   "src_ppm": 1311.0
+  },
+  "lunge_step__clean": {
+   "file": "assets/poses3d/lunge_step__clean.png",
+   "w": 589,
+   "h": 864,
+   "ppm": 520,
+   "wm": 1.133,
+   "hm": 1.662,
+   "align": "feet",
+   "ring": null,
+   "props": [],
+   "src": "lunge_step__clean.png",
+   "src_ppm": 1798.0
+  },
+  "lunge_step__defect": {
+   "file": "assets/poses3d/lunge_step__defect.png",
+   "w": 561,
+   "h": 818,
+   "ppm": 520,
+   "wm": 1.079,
+   "hm": 1.573,
+   "align": "feet",
+   "ring": [
+    0.66,
+    0.6,
+    0.13
+   ],
+   "props": [],
+   "src": "lunge_step__defect.png",
+   "src_ppm": 1818.0
+  },
+  "pushup_rep__clean": {
+   "file": "assets/poses3d/pushup_rep__clean.png",
+   "w": 883,
+   "h": 508,
+   "ppm": 520,
+   "wm": 1.698,
+   "hm": 0.977,
+   "align": "feet",
+   "ring": null,
+   "props": [],
+   "src": "pushup_rep__clean.png",
+   "src_ppm": 2980.0
+  },
+  "pushup_rep__defect": {
+   "file": "assets/poses3d/pushup_rep__defect.png",
+   "w": 1041,
+   "h": 619,
+   "ppm": 520,
+   "wm": 2.002,
+   "hm": 1.19,
+   "align": "feet",
+   "ring": [
+    0.42,
+    0.52,
+    0.145
+   ],
+   "props": [],
+   "src": "pushup_rep__defect.png",
+   "src_ppm": 2448.0
+  },
+  "hip_thrust__clean": {
+   "file": "assets/poses3d/hip_thrust__clean.png",
+   "w": 791,
+   "h": 448,
+   "ppm": 520,
+   "wm": 1.521,
+   "hm": 0.862,
+   "align": "back",
+   "ring": null,
+   "props": [
+    "bench_shoulder"
+   ],
+   "src": "hip_thrust__clean.png",
+   "src_ppm": 1479.0
+  },
+  "hip_thrust__defect": {
+   "file": "assets/poses3d/hip_thrust__defect.png",
+   "w": 772,
+   "h": 587,
+   "ppm": 520,
+   "wm": 1.485,
+   "hm": 1.129,
+   "align": "back",
+   "ring": [
+    0.52,
+    0.4,
+    0.14
+   ],
+   "props": [
+    "bench_shoulder"
+   ],
+   "src": "hip_thrust__defect.png",
+   "src_ppm": 1225.0
+  },
+  "calf_raise__clean": {
+   "file": "assets/poses3d/calf_raise__clean.png",
+   "w": 172,
+   "h": 1007,
+   "ppm": 520,
+   "wm": 0.331,
+   "hm": 1.937,
+   "align": "feet",
+   "ring": null,
+   "props": [],
+   "src": "calf_raise__clean.png",
+   "src_ppm": 790.0
+  },
+  "calf_raise__defect": {
+   "file": "assets/poses3d/calf_raise__defect.png",
+   "w": 188,
+   "h": 973,
+   "ppm": 520,
+   "wm": 0.362,
+   "hm": 1.871,
+   "align": "feet",
+   "ring": [
+    0.44,
+    0.945,
+    0.085
+   ],
+   "props": [],
+   "src": "calf_raise__defect.png",
+   "src_ppm": 818.0
+  }
+ }
+}

@@ -215,7 +215,7 @@ def check_copy(layout, duel, fails):
         if first(sc, "kicker") != duel["kicker"]:
             fails.append(f"{sc} kicker {first(sc, 'kicker')!r} != {duel['kicker']!r}")
         bank = first(sc, "bank")
-        want_bank = f"POSE BANK · {pose_bank.pose_count()} POSES"
+        want_bank = f"POSE BANK · {layout.get('bank_n', pose_bank.pose_count())} POSES"
         if bank != want_bank:
             fails.append(f"{sc} bank {bank!r} != {want_bank!r}")
         if first(sc, "handle") != layout.get("handle", "@formcheck.ink"):
@@ -298,7 +298,7 @@ def check_cards(layout):
         crop = rgb[int(card["y"]) + 6:int(card["y"] + card["h"]) - 6,
                    int(card["x"]) + 6:int(card["x"] + card["w"]) - 6]
         crops.append(crop)
-        paper = np.array([243.0, 236.0, 223.0])
+        paper = np.array([float(v) for v in card.get("fill", [243.0, 236.0, 223.0])])
         frac = float((np.abs(crop - paper).max(axis=2) > 40).mean())
         if frac < 0.06:
             fails.append(f"card {slot}: pose ink only {frac:.1%} of card")

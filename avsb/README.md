@@ -1,14 +1,20 @@
 # avsb — A vs B 포즈 대결 양산 모듈 (`@formcheck.ink` 2D 포맷)
 
 `@formcheck.ink` 세 번째 포맷. **같은 동작의 두 그림(A/B) 중 어느 쪽이 맞는 폼인지**를 묻고,
-정답을 공개하는 11.5초 릴스다. 그림은 `skia` 벡터로 **100% 절차 생성**한다 —
-3D 없음, 이미지 생성 AI 없음, 외부 에셋 다운로드 없음. 주제 JSON 1개가 곧 릴스 1편이다.
+정답을 공개하는 11.5초 릴스다. 그림은 **CC0 3D 해부 마네킹 뱅크**(Grab3D `Human Muscles` · grey clay,
+`assets/poses3d/*.png`)를 미터 단위로 합성한다 — 같은 인체·같은 카메라·같은 조명에서 **결함 관절만**
+바꾼 짝이라 A/B가 공정하다. 이미지 생성 AI 없음. 주제 JSON 1개가 곧 릴스 1편이다.
+
+절차 스틱맨(`poses.py` + `pose_bank.py`)은 뱅크에 없는 포즈의 **폴백**으로 남아 있다.
 
 ```
 avsb/
   duels.json             대결 주제 14편 (포즈 짝 · A/B 라벨 · 정답 · 한 줄 이유)
   pose_bank.py           동작 15종 × clean/결함 = 30 포즈 (관절 좌표 + 소품 + 결함 링)
-  poses.py               잉크 스틱맨 렌더러 (관절 좌표 → 9:16 카드용 그림)
+  poses3d.py             3D 뱅크 합성기 (미터 단위 배치 · 기구/점선 링 2D 후처리 · 다크 카드)
+  poses3d.json           뱅크 메타 (28장: 파일·실측 w/h(m)·정렬 기준·링·기구·출처)
+  assets/poses3d/        28 투명 PNG (14편 × clean/결함, 520 px/m, CC0 1.0)
+  poses.py               카드 그림 진입점 — 뱅크에 짝이 있으면 3D, 없으면 잉크 스틱맨
   avsb_lib.py            도화지·타이포·마크·잉크 박스 측정 (브랜드 팔레트)
   typo.py                타이포 로더 — tierlist/typo.py 를 그대로 쓰고, 없으면 사본으로 폴백
   _typo_fallback.py      위 폴백 사본 (tierlist/typo.py 와 같은 글리프·자간·색)
@@ -82,6 +88,19 @@ python3 -m pytest avsb/tests -q
 * `pose`/`variant` 는 `pose_bank.POSES` 에 실제로 있어야 한다(없으면 렌더 전에 테스트가 잡는다).
 * 카피는 렌더 전에 폭을 재서 잘리지 않는지 확인한다(`tests/test_duels.py::test_copy_fits_the_reel`).
 
+## 3D 포즈 뱅크 (`assets/poses3d/` · `poses3d.json`)
+
+Grab3D 3D Pose Maker 의 `Human Muscles` (CC0 1.0) 를 **투명 PNG 2048~4096px · grey clay** 로 내보내
+`build_pose_bank.py` 가 알파 bbox 로 잘라 **1 m = 520 px** 로 다시 샘플링한다. 메타에 실측 크기
+(`wm × hm`, 미터)가 들어 있어 카드에 그릴 때 **두 장을 하나의 축척 S(px/m)** 로 그린다 → A는 언제나
+B와 같은 크기다. 수평 자세(플랭크·푸시업·힙쓰러스트)는 bbox 종횡비로 자동 줌해 카드 폭을 채운다.
+
+* 정렬: `feet`(bbox 아래=지면) · `back`(몸통 중심) · `hands`(풀업 — bbox 위=손)
+* 기구: 바벨(deadlift·rdl·ohp) · 덤벨(row·curl) · 벤치(bench·hip thrust) · 풀업바 — bbox 비율 좌표 2D 오버레이
+* 결함 링: 주황 점선 원 — bbox 비율 좌표(관절 위치)로 얹는다
+
+ⓒ Grab3D, CC0 1.0 (상업·수정·재배포 무표기). 28장 합계 5.0 MB.
+
 ## 포즈 뱅크 (`pose_bank.py`)
 
 좌표계는 **키 1.80 = 1.0** 인 몸 단위(발바닥 y=0):
@@ -117,7 +136,7 @@ python3 -m pytest avsb/tests -q
 | 장면 | question/pick/reveal 3개, 빈틈·겹침 0, 0.5초 비트 그리드, 각 2.5초 이상 |
 | 레이아웃 | 모든 잉크 박스 ⊂ 컨테이너 ⊂ 9:16 세이프(64,250,940,1648) ⊂ 3:4 크롭, 겹침 0, 말줄임 0 |
 | 카피 | kicker/라벨/`ANSWER x`/이유/핸들/`POSE BANK · n POSES` 가 데이터와 일치 |
-| 포즈 | 정답=clean·오답=결함, 두 카드에 잉크 존재, **두 카드 픽셀 차이 ≥ 0.8%** |
+| 포즈 | 정답=clean·오답=결함, 두 카드에 잉크 존재(카드 바탕색 대비), **두 카드 픽셀 차이 ≥ 0.8%** |
 | 세이프 실측 | 실제 프레임(0.25초 간격)에서 금지 띠 밝은 픽셀 **0** |
 | 음량 | EBU R128 -14 LUFS ±0.7 · 트루피크 **≤ -2.0 dBTP**(AAC 인코딩 후 실측) |
 | 움직임 | 이동 프레임 ≥ 35% · 멈춘 구간 ≤ 1.0초 |
