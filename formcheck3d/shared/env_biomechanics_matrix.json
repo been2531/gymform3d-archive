@@ -1,0 +1,2442 @@
+{
+  "schema": "env_biomechanics_matrix/v1",
+  "version": "v1.0.1 · 2026-12-01",
+  "title": "formcheck.ink · 환경·부하·가동범위 → 인간 자세 변화 매트릭스 (밸런스 IK 입력 스펙)",
+  "purpose": "같은 운동이라도 ① 외부 중량의 위치·크기 ② 지지면/접촉 ③ 관절 가동범위(ROM) 제약 ④ 자가 충돌·해부 한계가 바뀌면 실제 사람의 자세가 어떻게 달라지는지를 문헌 실측값으로 고정한 표. 02~14번을 '고정 각도 입력'이 아니라 '환경 제약 → 균형이 결정하는 자세'로 풀 때, 이 파일이 환경 입력과 솔버 목표값 사이를 잇는 기계 판독용 데이터가 된다. 수치의 신뢰도는 항목마다 confidence 로 구분한다.",
+  "reading_rules": [
+    "measured = 논문·실측표에서 인용한 값(표본수·SD 포함). 단위는 deg / mm / kg / %BW.",
+    "model_delta = 이 리포지토리의 CoM 모델(com_validator)로 계산한 '자세가 얼마나 움직여야 하는가'. 인용값이 아니라 계산값이다.",
+    "derived = 기하·정역학에서 닫힌 식으로 나오는 값(예: 2-link closure, 지지면 CoM 분배). 실측과 대조해 검증했다.",
+    "estimated = 문헌 근거가 약하거나 임상 통념뿐인 값. QC 게이트에서 hard limit 으로 쓰지 않는다.",
+    "같은 현상에 문헌이 어긋나면 'conflicts' 에 양쪽을 남긴다. 한쪽만 골라 쓰지 않는다."
+  ],
+  "conventions": {
+    "axes": "+X = 캐릭터 왼쪽, +Y = 뒤, +Z = 위 (m). AP 좌표 = -Y (클수록 앞). 각도는 도, 0° = 해부학적 중립.",
+    "joint_angles": {
+      "torso_incline_deg": "골반→어깨 선이 수직에서 앞으로 기운 각",
+      "hip_flexion_deg": "몸통 축과 넙다리 폄선 사이 각(0 = 선 자세)",
+      "knee_flexion_deg": "완전 신전 = 0, 직각 = 90",
+      "ankle_df_demand_deg": "정강이 앞기울기 = 체중부하 발목 배굴곡 요구량",
+      "heel_lift_mm": "뒤꿈치(종골 최하점)가 지면에서 뜬 높이"
+    },
+    "load_attach_rule": "외부 중량은 월드 좌표가 아니라 **뼈 로컬 프레임**에 붙인다(예: 상부승모·견봉선 뒤 5 cm, 견갑극 아래 2 cm). 몸통이 기울면 하중점도 같이 움직여야 하기 때문이다. 월드 좌표로 적으면 몸통을 세울수록 하중점이 몸에서 떨어져 CoM 계산이 틀어진다."
+  },
+  "coordinate_note": "기존 exercise_biomechanics_standard.json 의 rig_mapping 을 그대로 쓴다. 이 파일은 그 표를 대체하지 않고, 그 표의 각도가 '어떤 환경에서 나온 값인지'를 정의하는 상위 레이어다.",
+  "drivers": [
+    {
+      "id": "D1",
+      "name": "external_load.com_offset",
+      "unit": "m (뼈 로컬)",
+      "changes": "시스템 CoM 의 AP 위치",
+      "solver_effect": "지지면 위로 CoM 을 되돌리려면 몸통·골반 기울기가 바뀐다(감도: 몸통 1° ≈ 2.7 mm).",
+      "evidence": [
+        "SENS-LOAD"
+      ]
+    },
+    {
+      "id": "D2",
+      "name": "external_load.mass",
+      "unit": "kg",
+      "changes": "CoM 을 하중점 쪽으로 끌어당기는 비율",
+      "solver_effect": "같은 자세에서도 지지면 여유(margin)가 줄어 접지·ROM 제약이 더 빨리 걸린다.",
+      "evidence": [
+        "SENS-LOAD"
+      ]
+    },
+    {
+      "id": "D3",
+      "name": "support.patch_geometry",
+      "unit": "m²",
+      "changes": "CoM 이 설 수 있는 영역(볼록 껍질)",
+      "solver_effect": "패치가 줄면 허용 CoM 범위가 줄고, 같은 자세가 FAIL 로 뒤집힌다(뒤꿈치 들림이 대표).",
+      "evidence": [
+        "SUP-HEEL-01"
+      ]
+    },
+    {
+      "id": "D4",
+      "name": "support.count_and_kind",
+      "unit": "개 / plane|point|segment|suspension",
+      "changes": "균형 조건의 종류 자체(면 위 투영 / 선 위 / 매달림)",
+      "solver_effect": "4점 지지·벤치·매달림은 각각 다른 구속식이 된다(§3.5).",
+      "evidence": [
+        "SUP-PUSHUP-01",
+        "SUP-BENCH-01",
+        "SUP-HANG-01"
+      ]
+    },
+    {
+      "id": "D5",
+      "name": "rom.limit",
+      "unit": "deg",
+      "changes": "닫힌 사슬에서 그 관절이 낼 수 있는 각",
+      "solver_effect": "제약을 넘으면 다른 관절이 보상하거나 깊이·접지가 바뀐다(§compensation_map).",
+      "evidence": [
+        "ROM-ANKLE-01",
+        "ROM-HAM-01"
+      ]
+    },
+    {
+      "id": "D6",
+      "name": "prop.geometry",
+      "unit": "m",
+      "changes": "손·발이 닿을 수 있는 위치와 하중 방향",
+      "solver_effect": "그립 앵커가 손 IK 목표를, 바/벤치 높이가 지지면과 CoM 을 정한다(§3.6).",
+      "evidence": [
+        "PROP-BAR-01",
+        "PROP-BENCH-01",
+        "PROP-CABLE-01"
+      ]
+    }
+  ],
+  "sensitivity": {
+    "method": "com_validator._rig_pose + total_com 로 1° / 1 kg / 1 cm 씩 흔들어 전신 CoM AP 이동량을 측정(기준 자세 hip 88, knee 59, torso 40, 75 kg).",
+    "com_ap_mm_per_deg": {
+      "torso_incline": 2.74,
+      "thigh": 0.47,
+      "knee": 0.43,
+      "shoulder_flexion(양팔)": 0.2
+    },
+    "load_rule": "ΔCoM(mm) = m_load/(75+m_load) × (하중점 − CoM 의 AP 거리 mm). 위치 의존이므로 'mm per kg' 을 상수로 쓰면 틀린다.",
+    "squat_bar_60kg_com_shift_mm": {
+      "back": 24.0,
+      "front": 46.5,
+      "torso_deg": 40
+    },
+    "squat_bar_lever_mm": {
+      "back": 54.1,
+      "front": 104.7,
+      "torso_deg": 40
+    },
+    "com_ap_mm_per_cm_of_load_offset_at_60kg": 4.44,
+    "implication": [
+      "몸통 기울기가 균형 조절의 주 레버다(넙다리의 약 6배, 어깨 굴곡의 14배). 그래서 균형 IK 는 몸통으로 대부분을 해결하고, 몸통에는 반드시 ROM·자세 prior 페널티를 걸어야 한다.",
+      "하중 위치 1 cm 오차 = CoM 4.44 mm(60 kg). 허용 오차 ±30 mm 안에서 하중점을 손으로 적으면 안 되고, 소품 기하·뼈 로컬 프레임에서 계산해야 한다.",
+      "60 kg 바를 어깨에 얹으면: 백스쿼트(견봉선 뒤 5 cm, 레버 54.1 mm) CoM +24.0 mm, 프론트(앞 10 cm·10 cm 아래, 레버 104.7 mm) +46.5 mm. 프론트 바가 더 멀어서 CoM 을 더 앞으로 당기고, 그래서 같은 발 접지에서는 백스쿼트가 더 숙여야 한다."
+    ],
+    "mean_mm_per_kg_at_60kg": {
+      "back": 0.4,
+      "front": 0.775
+    }
+  },
+  "closure_tables": {
+    "squat": {
+      "model": "발 접지 고정 + 골반 높이 지정 → 넙다리·정강이 2-link 폐쇄(코사인 법칙). 넙다리=정강이=0.42 m(현 리그 치수).",
+      "note": "hip_back = 골반이 발목보다 뒤로 간 거리. ankle_df_demand = 그때 필요한 정강이 앞기울기(= 체중부하 배굴곡 요구량).",
+      "rows": [
+        {
+          "knee_flexion_deg": 90,
+          "hip_ankle_dist_m": 0.594,
+          "hip_back_10cm": {
+            "hip_height_m": 0.585,
+            "ankle_df_demand_deg": 35.3
+          },
+          "hip_back_15cm": {
+            "hip_height_m": 0.575,
+            "ankle_df_demand_deg": 30.4
+          },
+          "hip_back_20cm": {
+            "hip_height_m": 0.559,
+            "ankle_df_demand_deg": 25.3
+          }
+        },
+        {
+          "knee_flexion_deg": 110,
+          "hip_ankle_dist_m": 0.482,
+          "hip_back_10cm": {
+            "hip_height_m": 0.471,
+            "ankle_df_demand_deg": 43.0
+          },
+          "hip_back_15cm": {
+            "hip_height_m": 0.458,
+            "ankle_df_demand_deg": 36.9
+          },
+          "hip_back_20cm": {
+            "hip_height_m": 0.438,
+            "ankle_df_demand_deg": 30.5
+          }
+        },
+        {
+          "knee_flexion_deg": 125,
+          "hip_ankle_dist_m": 0.388,
+          "hip_back_10cm": {
+            "hip_height_m": 0.375,
+            "ankle_df_demand_deg": 47.6
+          },
+          "hip_back_15cm": {
+            "hip_height_m": 0.358,
+            "ankle_df_demand_deg": 39.7
+          },
+          "hip_back_20cm": {
+            "hip_height_m": 0.332,
+            "ankle_df_demand_deg": 31.5
+          }
+        },
+        {
+          "knee_flexion_deg": 135,
+          "hip_ankle_dist_m": 0.321,
+          "hip_back_10cm": {
+            "hip_height_m": 0.306,
+            "ankle_df_demand_deg": 49.4
+          },
+          "hip_back_15cm": {
+            "hip_height_m": 0.284,
+            "ankle_df_demand_deg": 39.7
+          },
+          "hip_back_20cm": {
+            "hip_height_m": 0.252,
+            "ankle_df_demand_deg": 29.0
+          }
+        }
+      ],
+      "check": [
+        "깊은 스쿼트(무릎 125°, hip_back 15 cm) 요구 배굴곡 39.7° vs 실측 평균 35.8°(Murofushi 2025) → 모델이 실측 범위 안.",
+        "hip_back 20 cm → 31.5°. 기존 표의 model 32° 와 일치한다. 즉 기존 스펙의 32° 는 '골반을 약 20 cm 뒤로 보낸 스쿼트'의 값에 해당한다(역산 추정 — 당시 저작 의도가 기록되어 있지 않으므로 확정 아님).",
+        "같은 깊이에서 골반을 10 cm 뒤로 보내면 요구 배굴곡이 47.6° → 39.7° 로 8° 줄어든다. '앉아서 하라(sit back)' 큐가 발목 요구량을 줄이는 이유가 이 식이다."
+      ]
+    },
+    "pushup_hand_load": {
+      "model": "정역학적으로 수직 반력 분배 = CoM 투영에서 각 접지까지의 거리 비. 두 접지(손/발)면 해가 유일하다.",
+      "formula": "hand_share = |CoM - feet| / |hands - feet|",
+      "check": "실측 64±4 %BW(Ebben 2011) 를 재현하려면 CoM 이 손-발 선의 64% 지점에 있어야 한다. 손-발 거리 1.20 m 면 CoM 은 발에서 0.77 m. 푸시업 자세에서 타당한 값이다.",
+      "use": "힘판 없이도 손/발 하중 분배를 QC 지표로 뽑을 수 있다."
+    },
+    "lunge_share": {
+      "model": "같은 거리 비 식을 앞발/뒷발에 적용.",
+      "formula": "front_share = |CoM - rear_foot| / |front_foot - rear_foot|",
+      "check": "앞발 0.60 m, 뒷발 -0.45 m, CoM 0.20 m(앞꿈치 쪽)이면 앞발 62%. 실측 밴드(55~75%) 안."
+    }
+  },
+  "cells": [
+    {
+      "id": "SQ-LOAD-00",
+      "group": "external_load",
+      "exercise": "squat (bilateral)",
+      "condition": "맨몸 스쿼트 (외부 중량 0)",
+      "driver": "D1+D2 — 하중이 없으면 팔이 반대편 추로 쓰인다",
+      "measured": [
+        {
+          "q": "shoulder_flexion",
+          "v": [
+            60,
+            90
+          ],
+          "unit": "deg",
+          "src": "exrx_bwsquat/ace_bwsquat",
+          "note": "ExRx: arms extended forward. ACE: chest height."
+        },
+        {
+          "q": "torso_incline",
+          "v": [
+            20,
+            35
+          ],
+          "unit": "deg",
+          "src": "ace_bwsquat"
+        }
+      ],
+      "model_delta": [
+        {
+          "joint": "shoulder_flexion",
+          "deg": "60~90 유지",
+          "why": "팔을 내리면 CoM 이 뒤로 가서 같은 깊이에서 지지면 여유가 줄어든다. 맨몸 스쿼트의 '팔 앞으로'는 미관이 아니라 균형 장치다."
+        },
+        {
+          "joint": "torso_incline",
+          "deg": "바벨 대비 -? (무게·위치에 비례)",
+          "why": "바 1 kg 당 CoM 1.17 mm 이므로 무게가 없으면 몸통 요구가 가장 작다."
+        }
+      ],
+      "confidence": "measured+derived",
+      "sources": [
+        "exrx_bwsquat",
+        "ace_bwsquat",
+        "sens_load"
+      ]
+    },
+    {
+      "id": "SQ-LOAD-01",
+      "group": "external_load",
+      "exercise": "squat (bilateral)",
+      "condition": "백스쿼트(하이바) vs 프론트스쿼트",
+      "driver": "D1 — 바 위치(견봉선 뒤 5 cm vs 앞 10 cm)가 시스템 CoM 을 12~16 mm 옮긴다",
+      "measured": [
+        {
+          "q": "trunk_flexion_at_parallel",
+          "v": [
+            35.9,
+            37.4
+          ],
+          "sd": [
+            6.0,
+            5.7
+          ],
+          "unit": "deg",
+          "src": "gorsic2020",
+          "note": "스트레이트바 백 35.9±6.0 vs 프론트 37.4±5.7 (내려가는 국면). 이 연구에서는 프론트가 더 숙여졌는데, 같은 연구의 '더 앞쪽 하중'(트랜스포머바) 조건은 33.7±6.2 로 가장 세웠다 → 자세를 정하는 것은 운동 이름이 아니라 하중의 CoM 위치다."
+        },
+        {
+          "q": "low_back_extension_moment",
+          "v": [
+            1.47,
+            1.58
+          ],
+          "unit": "Nm/(kg·m)",
+          "src": "gorsic2020",
+          "note": "백 1.47±0.30 vs 프론트 1.58±0.33. 앞쪽 하중이 허리 폄 모멘트를 키운다."
+        },
+        {
+          "q": "hip_extension_moment",
+          "v": [
+            0.9,
+            0.86
+          ],
+          "unit": "Nm/(kg·m)",
+          "src": "gorsic2020"
+        },
+        {
+          "q": "knee_extension_moment",
+          "v": [
+            -0.71,
+            -0.75
+          ],
+          "unit": "Nm/(kg·m)",
+          "src": "gorsic2020",
+          "note": "프론트가 무릎 모멘트 크고 고관절·발목은 작다."
+        },
+        {
+          "q": "trunk_lean_ratio_BS_over_FS",
+          "v": [
+            1.32,
+            1.38
+          ],
+          "unit": "x",
+          "src": "diggin",
+          "note": "백스쿼트가 전 국면에서 더 큰 몸통 기울기(최대 37.8% 차). 무릎 각은 차이 없음."
+        },
+        {
+          "q": "lumbar_lordosis",
+          "v": "FS > BS",
+          "unit": "-",
+          "src": "oshikawa2021",
+          "note": "같은 절대 무게에서 프론트가 요추 전만이 크다."
+        },
+        {
+          "q": "trunk_flexion_by_load_position",
+          "v": [
+            33.7,
+            46.0
+          ],
+          "unit": "deg",
+          "src": "gorsic2020",
+          "note": "가장 앞 하중 33.7 vs 가장 뒤 하중 46.0 (12.3° 차)."
+        }
+      ],
+      "model_delta": [
+        {
+          "joint": "torso_incline",
+          "deg": "+5.7~+10.6 (백스쿼트가 프론트보다; torso 40°에서 +8.2)",
+          "basis": "계산",
+          "why": "같은 60 kg·같은 몸통각에서 바를 견봉선 뒤 5 cm 에 두면 프론트(앞 10 cm·10 cm 아래)보다 CoM 이 22.5 mm 덜 앞으로 간다(백 +24.0, 프론트 +46.5 mm). 같은 발 접지를 유지하려면 백스쿼트 몸통을 8.2° 더 숙여야 한다. torso 35°에서 10.6°, 45°에서 5.7°."
+        },
+        {
+          "joint": "pelvis_anterior_tilt",
+          "deg": "- (백스쿼트가 큼)",
+          "basis": "measured",
+          "why": "gorsic2020: 백스쿼트·후방하중에서 골반 전방경사가 유의하게 크다."
+        }
+      ],
+      "check_vs_literature": "모델 5.7~10.6° vs 실측 1.5~6°(Goršič 스트레이트바 ~1.5°, Diggin 32~38% 상대차, Atkins 유의차) → **방향 일치, 크기는 1.5~2배 과대**. 실제로는 골반 경사·바의 실제 위치·깊이가 함께 재분배되므로, 모델값은 '어느 쪽이 더 숙이는가'의 방향·순서용으로만 쓰고 최종 자세는 실측 밴드(1.5~6°)로 클램프한다.",
+      "confidence": "measured",
+      "sources": [
+        "gorsic2020",
+        "diggin",
+        "atkins2016",
+        "oshikawa2021",
+        "sens_load"
+      ]
+    },
+    {
+      "id": "SQ-LOAD-02",
+      "group": "external_load",
+      "exercise": "squat (bilateral)",
+      "condition": "하이바 vs 로우바",
+      "driver": "D1 — 바가 견갑극 아래로 내려가고 몸통 뒤쪽에 붙는다(수직 오프셋은 작고, 몸통 기울기는 커진다)",
+      "measured": [
+        {
+          "q": "torso_angle_order",
+          "v": "로우바 > 하이바 > 세이프티바",
+          "unit": "-",
+          "src": "kristiansen2021",
+          "note": "모든 이벤트에서 유의. 로우바가 최대 중량을 들 수 있고 고관절 모멘트가 크다."
+        },
+        {
+          "q": "hip_flexion_at_bottom",
+          "v": "하이바 > 로우바",
+          "unit": "-",
+          "src": "vandentillaar2020b",
+          "note": "6RM에서 하이바가 무릎 굴곡 작고 고관절 굴곡 큼."
+        }
+      ],
+      "conflicts": [
+        {
+          "src": "vandentillaar2020a / larsen2024",
+          "claim": "무게·깊이·스탠스를 맞추면 하이바/로우바의 관절 운동학·관절 모멘트에 유의차 없음"
+        },
+        {
+          "src": "kristiansen2021",
+          "claim": "로우바가 몸통 기울기 최대, 고관절 모멘트 큼"
+        },
+        {
+          "resolution": "차이는 실재하지만 5° 이내이고, 스탠스·깊이를 통제하면 대부분 사라진다. 따라서 이 항목은 QC hard limit 이 아니라 WARN(±5°)으로만 쓴다."
+        }
+      ],
+      "model_delta": [
+        {
+          "joint": "torso_incline",
+          "deg": "0~+5 (로우바)",
+          "basis": "문헌 혼재"
+        }
+      ],
+      "confidence": "mixed",
+      "sources": [
+        "kristiansen2021",
+        "vandentillaar2020a",
+        "vandentillaar2020b",
+        "larsen2024"
+      ]
+    },
+    {
+      "id": "SQ-ENV-01",
+      "group": "support",
+      "exercise": "squat (bilateral)",
+      "condition": "평발 vs 뒤꿈치 들림 / 힐 웨지 5~50 mm / 웨이트리프팅 슈즈",
+      "driver": "D3 — 지지 패치가 발 전체(≈0.247 m)에서 발볼~발끝(≈0.130 m)으로 줄고, 동시에 발 pitch 가 바뀐다",
+      "measured": [
+        {
+          "q": "ankle_peak_dorsiflexion",
+          "v": "heel ↑ → ↓",
+          "unit": "-",
+          "src": "cai2026",
+          "note": "0~5 cm 6조건, 힐이 높을수록 최대 배굴곡 감소(p<0.001)."
+        },
+        {
+          "q": "trunk_forward_inclination",
+          "v": "heel ↑ → ↓",
+          "unit": "-",
+          "src": "cai2026"
+        },
+        {
+          "q": "knee_flexion_and_hip_flexion",
+          "v": "heel ↑ → ↑",
+          "unit": "-",
+          "src": "cai2026"
+        },
+        {
+          "q": "peak_knee_moment",
+          "v": "heel ↑ → ↑ (유의)",
+          "unit": "-",
+          "src": "cai2026",
+          "note": "발목·고관절 모멘트는 유의차 없음. 즉 뒤꿈치 들기는 부하를 없애는 게 아니라 무릎으로 옮긴다."
+        },
+        {
+          "q": "lumbar_von_mises",
+          "v": "heel ↑ → ↓ (L4 최대 감소)",
+          "unit": "-",
+          "src": "cai2026"
+        },
+        {
+          "q": "ankle_rom_change",
+          "v": 4.33,
+          "unit": "deg",
+          "src": "ghasemi2026",
+          "note": "메타 14편 n=177, g=0.370. 무릎 +4.94°(g=0.288). 고관절·몸통은 유의차 없음, 용량반응은 2.5 cm 초과에서만."
+        },
+        {
+          "q": "cop_deviation",
+          "v": "heel ↑ → ↓",
+          "unit": "-",
+          "src": "duan2025",
+          "note": "네트워크 메타: 25 mm 힐이 AP 안정성에 가장 유리."
+        },
+        {
+          "q": "horizontal_trunk_displacement",
+          "v": [
+            231,
+            207
+          ],
+          "sd": [
+            52,
+            43
+          ],
+          "unit": "mm",
+          "src": "fortenbaugh",
+          "note": "러닝화 231±52 → 웨이트리프팅 슈즈 207±43 (p=0.04). 정강이가 더 수직."
+        }
+      ],
+      "model_delta": [
+        {
+          "joint": "heel_lift",
+          "mm": "+45",
+          "basis": "A/B 카드 규격",
+          "why": "지지면 AP 길이 0.247 → 0.130 m(53%). CoM 허용 반폭 124 → 65 mm. 같은 자세가 PASS 에서 FAIL 로 뒤집히는 임계가 여기다."
+        },
+        {
+          "joint": "torso_incline",
+          "deg": "heel +45 mm → 몸통 -? (요구 배굴곡 감소분)",
+          "basis": "closure",
+          "why": "뒤꿈치를 들면 발 pitch 가 +32°가 되어 정강이 요구 배굴곡이 그만큼 줄고, 남는 균형 여유로 몸통을 세울 수 있다. 실측(Cai 2026)의 '몸통 덜 숙임'과 방향 일치."
+        }
+      ],
+      "confidence": "measured",
+      "sources": [
+        "cai2026",
+        "ghasemi2026",
+        "lu2022",
+        "duan2025",
+        "fortenbaugh",
+        "sayers2020"
+      ]
+    },
+    {
+      "id": "SUP-LUNGE-01",
+      "group": "support",
+      "exercise": "lunge / split squat (unilateral)",
+      "condition": "레벨 풋 런지 vs 리어풋 엘리베이티드(Bulgarian)",
+      "driver": "D4 — 접지가 2개 패치(split_stance)이고, 뒤발 높이·정강이 각이 하중 분배를 바꾼다",
+      "measured": [
+        {
+          "q": "rear_leg_load_share",
+          "v": [
+            25,
+            45
+          ],
+          "unit": "%",
+          "src": "deforest2014",
+          "note": "스플릿 스쿼트에서 뒷다리가 25~45% 를 지지(선행연구 인용). 즉 앞다리 55~75%."
+        },
+        {
+          "q": "front_leg_share_rfess",
+          "v": 84,
+          "sd": 4,
+          "unit": "%",
+          "src": "helme2022",
+          "note": "리어풋 엘리베이티드에서 앞발 84±4%."
+        },
+        {
+          "q": "bss_rear_leg_share",
+          "v": 15,
+          "unit": "%",
+          "src": "arakawa2025"
+        },
+        {
+          "q": "vgrf_forward_lunge",
+          "v": [
+            764.7,
+            742.6
+          ],
+          "sd": [
+            118.5,
+            111.6
+          ],
+          "unit": "N",
+          "src": "comfort2015",
+          "note": "80.1 kg 피험자, 90/90 레벨 풋 런지, 좌(앞) 764.7±118.5 / 우(뒤) 742.6±111.6 N = 0.97 : 0.95 BW. 즉 레벨 풋 런지는 거의 50:50."
+        },
+        {
+          "q": "tibia_angle_effect",
+          "v": "정강이 각이 하중 분배·관절 동역학을 크게 바꾼다",
+          "unit": "-",
+          "src": "shutz_via_palamarcukas"
+        }
+      ],
+      "model_delta": [
+        {
+          "joint": "load_share",
+          "value": "앞 65 / 뒤 35 (모델 기본), 범위 55~75",
+          "basis": "derived+measured",
+          "why": "브리프의 70:30 은 레벨 풋 스플릿의 앞다리 우세 끝단에 해당한다. 고정 상수로 쓰지 말고 CoM 위치에서 계산하라(front_share = |CoM-rear|/|front-rear|)."
+        },
+        {
+          "joint": "front_knee_flexion",
+          "deg": "85~95",
+          "basis": "nsca_lunge",
+          "why": "바닥까지 내려갈 때 양 무릎 ≈90°."
+        }
+      ],
+      "correction_to_brief": "런지 70:30 은 '측정된 고정값'이 아니다. 레벨 풋 런지 실측은 ≈50:50, 스플릿 스쿼트 55~75:25~45, RFESS 84:16. 카드에 수치를 쓸 때는 어느 변형인지 명시한다.",
+      "confidence": "measured",
+      "sources": [
+        "deforest2014",
+        "helme2022",
+        "arakawa2025",
+        "comfort2015",
+        "palamarcukas",
+        "nsca_lunge"
+      ]
+    },
+    {
+      "id": "SUP-PUSHUP-01",
+      "group": "support",
+      "exercise": "push-up / plank (four_point)",
+      "condition": "손·발 4점 지지, 발 높이·손 높이 변화",
+      "driver": "D4+D3 — 접지가 4점이고 손 하중 비율이 자세·높이에 따라 41~74 %BW",
+      "measured": [
+        {
+          "q": "hand_load_regular",
+          "v": 64,
+          "sd": 4,
+          "unit": "%BW",
+          "src": "ebben2011",
+          "note": "일반 푸시업 peak GRF 0.64±0.04."
+        },
+        {
+          "q": "hand_load_by_variation",
+          "v": {
+            "knee": 49,
+            "hands_elev_30cm": 55,
+            "hands_elev_61cm": 41,
+            "feet_elev_30cm": 70,
+            "feet_elev_61cm": 74
+          },
+          "unit": "%BW",
+          "src": "ebben2011"
+        },
+        {
+          "q": "hand_load_other",
+          "v": [
+            66,
+            53
+          ],
+          "unit": "%BW",
+          "src": "gouvali2005",
+          "note": "일반 66%, 무릎 53%. 손 간격 변화로 52.9~72.9%."
+        },
+        {
+          "q": "feet_force_change_during_rep",
+          "v": "하강 중 발 반력 감소, 평균 30 %BW",
+          "unit": "-",
+          "src": "sha2021"
+        }
+      ],
+      "model_delta": [
+        {
+          "joint": "hand_load_share",
+          "value": "|CoM-feet| / |hands-feet|",
+          "basis": "derived",
+          "why": "정역학적으로 유일해. QC 에서 힘판 없이 검증 가능한 지표(§3.5)."
+        },
+        {
+          "joint": "body_line",
+          "deg": "175~185 (플랭크·푸시업 공통)",
+          "basis": "nasm_plank"
+        }
+      ],
+      "confidence": "measured+derived",
+      "sources": [
+        "ebben2011",
+        "gouvali2005",
+        "sha2021",
+        "nasm_plank"
+      ]
+    },
+    {
+      "id": "SUP-BENCH-01",
+      "group": "support",
+      "exercise": "bench press",
+      "condition": "벤치 접지(머리·견갑·둔부) + 양발, 견갑 후인/중립/이완, 그립 1.0~2.0 BAW, 상완 45/70/90°",
+      "driver": "D4 — 지지가 '벤치 위 3점 + 바닥 2점'의 혼합면. 인체는 벤치 위에서 고정, 하중은 바",
+      "measured": [
+        {
+          "q": "contact_points",
+          "v": "머리 뒤통수 · 견갑/상흉추 · 둔부 · 좌발 · 우발 (5점)",
+          "unit": "-",
+          "src": "taylor_bp"
+        },
+        {
+          "q": "leg_drive_vertical_grf",
+          "v": [
+            3.82,
+            22.85
+          ],
+          "unit": "%BW",
+          "src": "gardner2019",
+          "note": "스탠다드 3.82 → 레그드라이브 22.85 %BW (차 +19.03 %BW). AP 성분 +8.85 %BW. 상지 EMG 차이는 없음."
+        },
+        {
+          "q": "hip_flexed_variant_emg",
+          "v": "발을 들고 고관절 90° 굴곡 시 측정 근육 전부 활성 ↑",
+          "unit": "-",
+          "src": "muyor2019"
+        },
+        {
+          "q": "acromioclavicular_compression",
+          "v": "그립 좁을수록 ↓",
+          "unit": "-",
+          "src": "noteboom2024"
+        },
+        {
+          "q": "glenohumeral_posterior_shear",
+          "v": "견갑 후인 + 그립 1.0 BAW 에서 ↓",
+          "unit": "-",
+          "src": "noteboom2024"
+        },
+        {
+          "q": "upper_arm_abduction",
+          "v": [
+            45,
+            70
+          ],
+          "unit": "deg",
+          "src": "exrx_bp"
+        }
+      ],
+      "model_delta": [
+        {
+          "joint": "hip_lift",
+          "deg": "0 접지 유지 (A: 12~16° 들어올림)",
+          "basis": "existing_standard"
+        },
+        {
+          "joint": "lumbar_extension",
+          "deg": "5~15 (개인차·파워리프팅 아치는 별개)",
+          "basis": "existing_standard"
+        },
+        {
+          "joint": "leg_drive",
+          "value": "발을 뒤로 당겨 무릎 폄 등척성 → 수직 반력 +19 %BW",
+          "basis": "measured",
+          "why": "소품 기하(발판 높이·위치)를 스펙에 넣어야 레그드라이브가 자세에 반영된다."
+        }
+      ],
+      "confidence": "measured",
+      "sources": [
+        "taylor_bp",
+        "gardner2019",
+        "muyor2019",
+        "noteboom2024",
+        "exrx_bp",
+        "sbs_bp"
+      ]
+    },
+    {
+      "id": "SUP-HANG-01",
+      "group": "support",
+      "exercise": "pull-up / chin-up",
+      "condition": "바에 매달림 — 지지면이 면이 아니라 선(축)이다",
+      "driver": "D4 — suspension. CoM 이 바 수직선 위에 있어야 하고, 지지면 볼록 껍질 판정은 성립하지 않는다",
+      "measured": [
+        {
+          "q": "dead_hang_elbow",
+          "v": [
+            0,
+            5
+          ],
+          "unit": "deg",
+          "src": "existing_standard"
+        },
+        {
+          "q": "top_elbow",
+          "v": [
+            80,
+            100
+          ],
+          "unit": "deg",
+          "src": "existing_standard"
+        }
+      ],
+      "model_delta": [
+        {
+          "joint": "balance_constraint",
+          "value": "|proj_xy(CoM) − proj_xy(bar_axis)| ≤ 10 mm",
+          "basis": "physics",
+          "why": "매달린 강체의 정적 평형. 좌우 그립이 대칭이면 이 조건은 자동으로 만족하지만, 한 팔 우세·비대칭 그립에서는 무게중심이 축에서 벗어나 몸이 기운다 → 카드에서 '기울어짐'이 결함인지 의도인지 판정하는 기준."
+        }
+      ],
+      "confidence": "derived",
+      "sources": [
+        "existing_standard",
+        "physics"
+      ]
+    },
+    {
+      "id": "ROM-ANKLE-01",
+      "group": "rom_compensation",
+      "exercise": "squat (bilateral)",
+      "condition": "발목 배굴곡 제한 (<30°) vs 정상 (>35°)",
+      "driver": "D5 — 발목 DF 가 깊이·정강이 각을 제한하면 몸통·골반·고관절이 보상한다",
+      "measured": [
+        {
+          "q": "trunk_forward_lean",
+          "v": "LAD 군에서 유의하게 큼 (p<0.001)",
+          "unit": "-",
+          "src": "zawadka2026"
+        },
+        {
+          "q": "pelvis_sagittal_rom",
+          "v": "LAD ↑ (p=.001)",
+          "unit": "-",
+          "src": "zawadka2026"
+        },
+        {
+          "q": "hip_and_lumbar_flexion_rom",
+          "v": "LAD ↑ (p=.002 / p=.01)",
+          "unit": "-",
+          "src": "zawadka2026"
+        },
+        {
+          "q": "correlation_df_trunk_in_lad",
+          "v": -0.49,
+          "unit": "r",
+          "src": "zawadka2026",
+          "note": "LAD 군에서 배굴곡이 클수록 몸통 기울기 작다. 정상군은 r=0.44 로 척추 가동성과 상관."
+        },
+        {
+          "q": "knee_flexion_during_squat",
+          "v": "WBL 배굴곡 큰 사람이 무릎 굴곡 변위·peak 무릎 굴곡 큼",
+          "unit": "-",
+          "src": "dill2014"
+        },
+        {
+          "q": "tibia_trunk_ratio_prediction",
+          "v": 0.63,
+          "unit": "R²",
+          "src": "esm_ankle",
+          "note": "오버헤드 딥 스쿼트에서 WBLT 최대 배굴곡이 정강이-몸통 비를 예측(R²=0.63), 무릎 굴곡 R²=0.70, FMS 점수 R²=0.77."
+        },
+        {
+          "q": "depth_dfrom_relation",
+          "v": "여러 관절 조합이 같은 깊이를 만들 수 있어 단일 관계식은 성립하지 않음",
+          "unit": "-",
+          "src": "flanagan2025",
+          "note": "시뮬레이션 연구. 'DFROM → 깊이'를 1:1 로 매핑하지 말라는 근거."
+        }
+      ],
+      "model_delta": [
+        {
+          "joint": "ankle_df_demand",
+          "deg": "closure 표로 계산",
+          "basis": "derived",
+          "why": "같은 깊이에서 골반을 10 cm 뒤로 보내면 요구량 47.6°→39.7°. 발목이 막히면 ① 깊이를 줄이거나 ② 골반을 뒤로 보내거나 ③ 뒤꿈치를 든다 — 셋뿐이다."
+        },
+        {
+          "joint": "torso_incline",
+          "deg": "+ (발목 제한분을 몸통으로 상환)",
+          "basis": "measured",
+          "why": "몸통 1° = CoM 2.7 mm 라서 가장 싼 상환 수단. 그래서 실제 사람이 이걸 먼저 쓴다."
+        }
+      ],
+      "compensation_order": [
+        "ankle_df",
+        "hip_flexion_rom",
+        "pelvis_rom",
+        "lumbar_flexion",
+        "trunk_lean",
+        "depth"
+      ],
+      "confidence": "measured",
+      "sources": [
+        "zawadka2026",
+        "dill2014",
+        "esm_ankle",
+        "flanagan2025",
+        "uksca_df",
+        "murofushi2025"
+      ]
+    },
+    {
+      "id": "ROM-HAM-01",
+      "group": "rom_compensation",
+      "exercise": "deadlift / RDL / stoop lift (hinge)",
+      "condition": "햄스트링 단축",
+      "driver": "D5 — 골반 전방회전이 막혀 힙 힌지가 요추 굴곡으로 대체된다",
+      "measured": [
+        {
+          "q": "pelvis_anterior_rotation_vs_ham_flex",
+          "v": 0.544,
+          "unit": "r",
+          "src": "patterson2025",
+          "note": "햄스트링 유연성 ↑ → 골반 전방회전 ↑ (r=.544, p<.001)."
+        },
+        {
+          "q": "mid_lumbar_flexion_vs_ham_flex",
+          "v": -0.538,
+          "unit": "r",
+          "src": "patterson2025",
+          "note": "유연성 ↑ → 요추 중간 굴곡 ↓. 즉 단축이면 요추로 대체."
+        },
+        {
+          "q": "lumbar_extensor_strength_vs_l4_l5_flexion",
+          "v": -0.288,
+          "unit": "r",
+          "src": "patterson2025"
+        },
+        {
+          "q": "lumbar_extension_delay_with_load",
+          "v": "부하 시 요추 폄 지연, 햄스트링 긴장과 상관",
+          "unit": "-",
+          "src": "iwasaki2014"
+        }
+      ],
+      "model_delta": [
+        {
+          "joint": "lumbar_flexion",
+          "deg": "+ (단축분 만큼)",
+          "basis": "measured",
+          "why": "힙 힌지 깊이를 요추가 대신 내준다 → 03번(데드리프트 말림)의 A 자세를 '사람이 왜 그렇게 되는지'로 설명하는 근거."
+        },
+        {
+          "joint": "pelvis_anterior_tilt",
+          "deg": "-",
+          "basis": "measured"
+        }
+      ],
+      "confidence": "measured",
+      "sources": [
+        "patterson2025",
+        "iwasaki2014",
+        "lopez2012"
+      ]
+    },
+    {
+      "id": "ROM-HIPEXT-01",
+      "group": "rom_compensation",
+      "exercise": "squat / hip thrust / lunge",
+      "condition": "고관절 굴곡근 단축(장요근·대퇴직근)",
+      "driver": "D5 — 고관절 신전이 막히면 골반 전방경사·요추 전만으로 대체",
+      "measured": [
+        {
+          "q": "normative_hip_extension",
+          "v": 18.1,
+          "unit": "deg",
+          "src": "cdc_rom",
+          "note": "CDC 평균(여 20~44세). AAOS 참고값 30°. 실사용 가능 범위는 17~18°."
+        }
+      ],
+      "model_delta": [
+        {
+          "joint": "pelvis_anterior_tilt",
+          "deg": "+",
+          "basis": "clinical",
+          "why": "임상 통념 수준. hard limit 으로 쓰지 말고 prior 로만."
+        }
+      ],
+      "confidence": "estimated",
+      "sources": [
+        "cdc_rom",
+        "aaos_rom"
+      ]
+    },
+    {
+      "id": "ROM-TSPINE-01",
+      "group": "rom_compensation",
+      "exercise": "overhead press / front squat / pull-up",
+      "condition": "흉추 신전 제한",
+      "driver": "D5 — 팔을 머리 위로 올리는 각을 흉추가 못 내주면 요추 신전(갈비 들림)으로 대체",
+      "measured": [
+        {
+          "q": "shoulder_flexion_norm",
+          "v": [
+            172,
+            169
+          ],
+          "unit": "deg",
+          "src": "cdc_rom",
+          "note": "여/남 평균. AAOS 180°."
+        }
+      ],
+      "model_delta": [
+        {
+          "joint": "lumbar_extension",
+          "deg": "+ (갈비 들림)",
+          "basis": "existing_standard",
+          "why": "05번·12번 A자세(RIBS FLARED)의 발생 기전. 흉추 제한을 입력하면 요추 신전이 자동으로 나와야 한다."
+        }
+      ],
+      "confidence": "estimated",
+      "sources": [
+        "existing_standard",
+        "oep_ohp",
+        "cdc_rom"
+      ]
+    },
+    {
+      "id": "LIMB-THIGH-ABD-01",
+      "group": "anatomical_limit",
+      "exercise": "deep squat / hip thrust / lunge",
+      "condition": "대퇴-복부 접촉",
+      "driver": "D5 hard — 연부조직이 물리적으로 막는다",
+      "measured": [
+        {
+          "q": "hip_flexion_aaos",
+          "v": 120,
+          "unit": "deg",
+          "src": "aaos_rom",
+          "note": "무릎 굽힌 상태 기준."
+        },
+        {
+          "q": "hip_flexion_cdc_mean",
+          "v": [
+            133.8,
+            130.4
+          ],
+          "unit": "deg",
+          "src": "cdc_rom",
+          "note": "여/남. 비체중부하 수동 가동범위라 실제 스쿼트보다 크다."
+        },
+        {
+          "q": "deep_squat_hip_flexion",
+          "v": [
+            100,
+            125
+          ],
+          "unit": "deg",
+          "src": "existing_standard"
+        }
+      ],
+      "model_delta": [
+        {
+          "joint": "hip_flexion",
+          "deg": "≤130 (경고), ≤135 (차단)",
+          "basis": "measured",
+          "why": "체형(복부·대퇴 둘레)에 따라 수 도 단축된다. 마네킹은 130° 를 hard, 120° 를 WARN 으로 두고, 체형 파라미터가 들어오면 그만큼 낮춘다."
+        }
+      ],
+      "confidence": "measured",
+      "sources": [
+        "aaos_rom",
+        "cdc_rom",
+        "existing_standard"
+      ]
+    },
+    {
+      "id": "LIMB-ELBOW-01",
+      "group": "anatomical_limit",
+      "exercise": "curl / row / pull-up / bench",
+      "condition": "전완-상완 접촉",
+      "driver": "D5 hard",
+      "measured": [
+        {
+          "q": "elbow_flexion_aaos",
+          "v": 150,
+          "unit": "deg",
+          "src": "aaos_rom"
+        },
+        {
+          "q": "elbow_flexion_cdc",
+          "v": [
+            150.0,
+            144.6
+          ],
+          "unit": "deg",
+          "src": "cdc_rom"
+        },
+        {
+          "q": "elbow_hyperextension",
+          "v": "0 (CDC 평균 여 4.7 / 남 0.8)",
+          "unit": "deg",
+          "src": "cdc_rom"
+        }
+      ],
+      "model_delta": [
+        {
+          "joint": "elbow_flexion",
+          "deg": "≤145 hard / 135 WARN",
+          "basis": "measured",
+          "why": "컬 끝 범위(135~145)를 그릴 때 150 을 넘기면 팔뚝이 상완을 뚫는다."
+        }
+      ],
+      "confidence": "measured",
+      "sources": [
+        "aaos_rom",
+        "cdc_rom"
+      ]
+    },
+    {
+      "id": "LIMB-KNEE-01",
+      "group": "anatomical_limit",
+      "exercise": "squat / lunge / calf raise",
+      "condition": "종아리-대퇴 접촉",
+      "driver": "D5 hard",
+      "measured": [
+        {
+          "q": "knee_flexion_aaos",
+          "v": 135,
+          "unit": "deg",
+          "src": "aaos_rom"
+        },
+        {
+          "q": "knee_flexion_cdc",
+          "v": [
+            141.9,
+            137.7
+          ],
+          "unit": "deg",
+          "src": "cdc_rom"
+        }
+      ],
+      "model_delta": [
+        {
+          "joint": "knee_flexion",
+          "deg": "≤140 hard / 130 WARN",
+          "basis": "measured",
+          "why": "깊은 스쿼트 실측은 110~135(Straub & Powers 2024)이므로 140 은 넘지 않는다."
+        }
+      ],
+      "confidence": "measured",
+      "sources": [
+        "aaos_rom",
+        "cdc_rom",
+        "straub2024"
+      ]
+    },
+    {
+      "id": "LIMB-SHOULDER-01",
+      "group": "anatomical_limit",
+      "exercise": "overhead press / bench / pull-up",
+      "condition": "어깨 신전·과신전 한계, 상완-몸통 접촉",
+      "driver": "D5 hard",
+      "measured": [
+        {
+          "q": "shoulder_extension_aaos",
+          "v": 60,
+          "unit": "deg",
+          "src": "aaos_rom"
+        },
+        {
+          "q": "shoulder_extension_cdc",
+          "v": [
+            18.1,
+            17.4
+          ],
+          "unit": "deg",
+          "src": "cdc_rom",
+          "note": "실측 평균은 AAOS 참고값의 절반 수준."
+        },
+        {
+          "q": "shoulder_abduction",
+          "v": [
+            177,
+            184
+          ],
+          "unit": "deg",
+          "src": "norkin_table"
+        }
+      ],
+      "model_delta": [
+        {
+          "joint": "shoulder_extension",
+          "deg": "≤18 으로 그리면 실제 사람 범위",
+          "basis": "measured",
+          "why": "벤치 셋업에서 팔을 뒤로 보내는 구도, 풀업 dead hang 에서 견갑을 올리는 구도가 여기에 걸린다. AAOS 60° 를 hard limit 으로 쓰면 실제 사람이 안 되는 자세를 통과시킨다."
+        }
+      ],
+      "confidence": "measured",
+      "sources": [
+        "aaos_rom",
+        "cdc_rom",
+        "norkin_table"
+      ]
+    },
+    {
+      "id": "PROP-BAR-01",
+      "group": "prop",
+      "exercise": "barbell 전체 (01~09, 12)",
+      "condition": "바 직경·너클 구역·그립 폭",
+      "driver": "D6 — 바 직경이 손가락 감김량을, 너클 구역이 그립 폭 하한을 정한다",
+      "measured": [
+        {
+          "q": "shaft_diameter",
+          "v": {
+            "women_IWF": 25,
+            "men_IWF": 28,
+            "multipurpose": 28.5,
+            "powerlifting": 29,
+            "press": 30,
+            "squat": 32
+          },
+          "unit": "mm",
+          "src": "tworepcave"
+        },
+        {
+          "q": "ipf_spec",
+          "v": "20 kg · 29 mm · sleeve 50 mm · 2.20 m",
+          "unit": "-",
+          "src": "barbend"
+        },
+        {
+          "q": "smooth_center_length",
+          "v": 0.42,
+          "unit": "m",
+          "src": "barbellmedicine",
+          "note": "16.5 in. 데드리프트 그립은 이 안쪽에 들어와야 한다."
+        }
+      ],
+      "model_delta": [
+        {
+          "joint": "finger_flexion",
+          "value": "바 반지름에 접하는 원주 감김",
+          "basis": "derived",
+          "why": "§3.6 손-소품 IK. 25 mm 와 32 mm 는 손가락 굽힘 요구가 다르므로 같은 '그립 자세'로 그리면 32 mm 에서 손이 떠 보인다."
+        }
+      ],
+      "confidence": "measured",
+      "sources": [
+        "tworepcave",
+        "barbend",
+        "barbellmedicine"
+      ]
+    },
+    {
+      "id": "PROP-BENCH-01",
+      "group": "prop",
+      "exercise": "bench press / hip thrust",
+      "condition": "벤치 높이·각도·발판",
+      "driver": "D6 — 벤치 면이 지지면이고, 높이가 발 접지 가능 여부를 정한다",
+      "measured": [
+        {
+          "q": "bench_height_standard",
+          "v": [
+            0.43,
+            0.45
+          ],
+          "unit": "m",
+          "src": "equipment_standard",
+          "note": "일반 플랫 벤치. 힙 쓰러스트는 견갑 하각 높이(0.30~0.40 m)를 쓴다."
+        },
+        {
+          "q": "hip_thrust_bench_height",
+          "v": [
+            0.3,
+            0.4
+          ],
+          "unit": "m",
+          "src": "existing_standard"
+        }
+      ],
+      "model_delta": [
+        {
+          "joint": "seat_contact",
+          "value": "벤치 상면을 평면 앵커로 등록",
+          "basis": "physics",
+          "why": "벤치가 지지면에 포함되므로 CoM 이 벤치 위로 나가도 PASS 가 될 수 있다. 힙 쓰러스트는 '어깨 지지 + 발'이라 판정식이 3점 지지로 바뀐다."
+        }
+      ],
+      "confidence": "estimated",
+      "sources": [
+        "equipment_standard",
+        "existing_standard",
+        "contreras_ht"
+      ]
+    },
+    {
+      "id": "PROP-CABLE-01",
+      "group": "prop",
+      "exercise": "cable (14번 계열)",
+      "condition": "도르래 높이·방향",
+      "driver": "D6 — 케이블은 질량점이 아니라 **힘 벡터**다",
+      "measured": [
+        {
+          "q": "force_direction",
+          "v": "손 → 도르래 방향 단위벡터 × 장력",
+          "unit": "-",
+          "src": "physics"
+        },
+        {
+          "q": "friction_mu_shoe_floor",
+          "v": [
+            0.5,
+            0.8
+          ],
+          "unit": "μ",
+          "src": "estimate",
+          "note": "고무창-실내 바닥 추정. 확정값 아님."
+        }
+      ],
+      "model_delta": [
+        {
+          "joint": "effective_com",
+          "value": "CoM_eff = (Σ m_i p_i + Σ F_vert 투영) / Σ",
+          "basis": "derived",
+          "why": "수직 성분만 CoM 처럼 다루고, 수평 성분은 마찰원뿔 안에 있어야 한다. 도르래가 낮으면 수평 성분이 커져 '당기는 자세'가 필요해진다."
+        }
+      ],
+      "confidence": "derived",
+      "sources": [
+        "physics"
+      ]
+    },
+    {
+      "id": "DL-LOAD-01",
+      "group": "external_load",
+      "exercise": "deadlift",
+      "condition": "1RM 대비 30~100%",
+      "driver": "D2 — 무게가 커지면 지지면 여유가 줄고, 사람은 흉추·요추 굴곡이나 골반 후방경사로 상환한다",
+      "measured": [
+        {
+          "q": "trunk_inclination_at_liftoff",
+          "v": [
+            47.4,
+            55.0
+          ],
+          "sd": [
+            6.0,
+            5.3
+          ],
+          "unit": "deg",
+          "src": "campitelli2018",
+          "note": "스모 데드리프트 30% → 90% 1RM. 무거울수록 몸통이 더 기운다(p=0.001)."
+        },
+        {
+          "q": "knee_angle_at_liftoff",
+          "v": [
+            118.9,
+            132.3
+          ],
+          "sd": [
+            6.8,
+            6.5
+          ],
+          "unit": "deg",
+          "src": "campitelli2018",
+          "note": "무거울수록 시작 시 무릎이 더 펴진(엉덩이가 높은) 자세."
+        },
+        {
+          "q": "lower_thoracic_flexion",
+          "v": "무게 ↑ → ↑",
+          "unit": "-",
+          "src": "shoji2025"
+        },
+        {
+          "q": "pelvis_posterior_tilt",
+          "v": "무게 ↑ → ↑ (90% vs 60%)",
+          "unit": "-",
+          "src": "shoji2025"
+        },
+        {
+          "q": "knee_flexion_mid_concentric",
+          "v": "100% > 70%",
+          "unit": "-",
+          "src": "gundersen2025"
+        }
+      ],
+      "conflicts": [
+        {
+          "src": "swinton2011",
+          "claim": "컨벤셔널 데드리프트에서 무게에 따른 몸통·고관절·무릎·발목 시작 자세 차이 없음"
+        },
+        {
+          "src": "schellenberg2013",
+          "claim": "25% vs 50% BW 에서 몸통 운동학 차이 없음, 고관절·L4/L5 모멘트만 증가"
+        },
+        {
+          "resolution": "무게의 자세 효과는 90% 1RM 이상에서, 그리고 스모에서 뚜렷하다. 낮은 무게 구간에서는 자세가 거의 변하지 않으므로 '무게 = 자세 변화'를 전 구간에 걸면 틀린다. 모델은 90% 이상에서만 몸통·골반 보정을 켠다."
+        }
+      ],
+      "model_delta": [
+        {
+          "joint": "torso_incline",
+          "deg": "+6~8 (90% 1RM)",
+          "basis": "measured"
+        },
+        {
+          "joint": "pelvis_posterior_tilt",
+          "deg": "+ (90% 1RM)",
+          "basis": "measured"
+        }
+      ],
+      "confidence": "measured(mixed across load range)",
+      "sources": [
+        "campitelli2018",
+        "shoji2025",
+        "gundersen2025",
+        "swinton2011",
+        "schellenberg2013"
+      ]
+    },
+    {
+      "id": "ROM-DL-BAR-01",
+      "group": "support",
+      "exercise": "deadlift / squat (바 경로)",
+      "condition": "바가 몸에서 떨어지는가",
+      "driver": "D1 — 바가 멀어지면 모멘트 팔이 길어져 CoM 이 앞으로 끌린다",
+      "measured": [
+        {
+          "q": "bar_ap_range_back_squat",
+          "v": 88.7,
+          "sd": 31.5,
+          "unit": "mm",
+          "src": "ecss2025",
+          "note": "80% 1RM 8회 스쿼트 234회. 바 AP 이동 범위 8.87±3.15 cm."
+        },
+        {
+          "q": "cop_ap_range",
+          "v": 79.2,
+          "sd": 25.7,
+          "unit": "mm",
+          "src": "ecss2025"
+        },
+        {
+          "q": "bar_ml_range",
+          "v": 18.3,
+          "sd": 9.7,
+          "unit": "mm",
+          "src": "ecss2025",
+          "note": "COP ML 은 65.2±28.5 mm — 바와 COP 의 좌우 움직임은 다르다."
+        }
+      ],
+      "model_delta": [
+        {
+          "joint": "bar_path",
+          "value": "AP ±30 mm 는 정상, 90 mm 까지도 실측 범위",
+          "basis": "measured",
+          "why": "QC 에서 '바가 수직이 아니면 불량'으로 잡으면 실제 사람 데이터를 전부 컷한다. 바 경로는 WARN 대상이지 FAIL 기준이 아니다."
+        }
+      ],
+      "confidence": "measured",
+      "sources": [
+        "ecss2025",
+        "fortenbaugh"
+      ]
+    }
+  ],
+  "compensation_map": {
+    "note": "부품 하나가 막히면 어디가 대신하는가. 순서는 '싼 것부터'(CoM 레버가 큰 것 = 몸통) 이고, 실측에서도 몸통이 먼저 나온다.",
+    "chains": [
+      {
+        "blocked": "ankle_dorsiflexion",
+        "limit_deg": 30,
+        "compensations": [
+          {
+            "joint": "trunk_incline",
+            "deg": "+8~12",
+            "src": "zawadka2026",
+            "note": "LAD 군 몸통 전방 기울기 유의 증가, 배굴곡과 r=-0.49"
+          },
+          {
+            "joint": "pelvis_sagittal_rom",
+            "deg": "+",
+            "src": "zawadka2026"
+          },
+          {
+            "joint": "hip_flexion_rom",
+            "deg": "+",
+            "src": "zawadka2026"
+          },
+          {
+            "joint": "lumbar_flexion",
+            "deg": "+",
+            "src": "zawadka2026"
+          },
+          {
+            "joint": "knee_flexion",
+            "deg": "-",
+            "src": "dill2014",
+            "note": "가동범위가 작은 사람은 스쿼트 중 무릎 굴곡 변위도 작다"
+          },
+          {
+            "joint": "depth",
+            "value": "-",
+            "src": "flanagan2025"
+          }
+        ],
+        "or": "뒤꿈치 들기(환경 변경) — heel +45 mm 면 요구 배굴곡이 발 pitch 만큼 상쇄된다"
+      },
+      {
+        "blocked": "hamstring_length",
+        "limit_deg": 70,
+        "compensations": [
+          {
+            "joint": "lumbar_flexion",
+            "deg": "+",
+            "src": "patterson2025",
+            "note": "r=-0.538"
+          },
+          {
+            "joint": "pelvis_anterior_rotation",
+            "deg": "-",
+            "src": "patterson2025",
+            "note": "r=0.544"
+          },
+          {
+            "joint": "knee_flexion",
+            "deg": "+ (힙 힌지가 스쿼트로 바뀜)",
+            "src": "existing_standard"
+          }
+        ]
+      },
+      {
+        "blocked": "thoracic_extension",
+        "limit_deg": 25,
+        "compensations": [
+          {
+            "joint": "lumbar_extension",
+            "deg": "+",
+            "src": "clinical",
+            "note": "05·12번 RIBS FLARED"
+          },
+          {
+            "joint": "rib_flare",
+            "value": "+",
+            "src": "oep_ohp"
+          }
+        ]
+      },
+      {
+        "blocked": "hip_extension",
+        "limit_deg": 18,
+        "compensations": [
+          {
+            "joint": "pelvis_anterior_tilt",
+            "deg": "+",
+            "src": "clinical"
+          },
+          {
+            "joint": "lumbar_lordosis",
+            "deg": "+",
+            "src": "clinical"
+          }
+        ]
+      }
+    ]
+  },
+  "rom_limits": {
+    "source_note": "AAOS(1965) 참고값은 Norkin & White 를 통해 인용. CDC(Soucie 2011) 평균은 실제 성인 측정값이며 대개 AAOS 참고값보다 작다(특히 발목 배굴곡·고관절 신전). 마네킹 hard limit 은 '실측 평균'에 가깝게 잡는다.",
+    "aaos_reference_deg": {
+      "shoulder_flexion": 180,
+      "shoulder_extension": 60,
+      "shoulder_abduction": 180,
+      "shoulder_ir": 70,
+      "shoulder_er": 90,
+      "elbow_flexion": 150,
+      "pronation": 80,
+      "supination": 80,
+      "wrist_flexion": 80,
+      "wrist_extension": 70,
+      "hip_flexion": 120,
+      "hip_extension": 30,
+      "hip_abduction": 45,
+      "hip_adduction": 30,
+      "hip_ir": 45,
+      "hip_er": 45,
+      "knee_flexion": 135,
+      "ankle_df": 20,
+      "ankle_pf": 50,
+      "ankle_inversion": 35,
+      "ankle_eversion": 15
+    },
+    "cdc_mean_deg_20_44_female_male": {
+      "shoulder_flexion": [
+        172.0,
+        168.8
+      ],
+      "elbow_flexion": [
+        150.0,
+        144.6
+      ],
+      "hip_flexion": [
+        133.8,
+        130.4
+      ],
+      "hip_extension": [
+        18.1,
+        17.4
+      ],
+      "knee_flexion": [
+        141.9,
+        137.7
+      ],
+      "ankle_df": [
+        13.8,
+        12.7
+      ],
+      "ankle_pf": [
+        62.1,
+        54.6
+      ]
+    },
+    "weight_bearing_df": {
+      "required_deep_squat": 35.8,
+      "other_estimates": [
+        35.4,
+        39
+      ],
+      "other_sd": 6,
+      "src": "murofushi2025/hemmerich",
+      "note": "비체중부하 각도계 값(13~20°)과 문자 그대로 비교하면 안 된다. 스쿼트 요구량은 체중부하 값이다."
+    },
+    "hard_limits_for_mannequin_deg": {
+      "hip_flexion_with_knee_flexed": 130,
+      "knee_flexion": 140,
+      "elbow_flexion": 145,
+      "shoulder_extension": 20,
+      "shoulder_flexion": 175,
+      "ankle_df": 45,
+      "ankle_pf": 55,
+      "wrist_extension": 70,
+      "spine_lumbar_extension": 20,
+      "spine_lumbar_flexion": 45
+    },
+    "warn_limits_deg": {
+      "hip_flexion_with_knee_flexed": 120,
+      "knee_flexion": 130,
+      "elbow_flexion": 135
+    },
+    "basis": "hard = 연부조직 접촉·실측 최대 범위에서 유도한 공학적 상한(AAOS/CDC + 접촉). warn = hard 의 약 92%. 척추(요추) 값만 임상 추정이며, 마네킹 체형 파라미터가 들어오면 체형별로 다시 좁힌다."
+  },
+  "load_share_rules": {
+    "principle": "접지 패치가 2개이고 반력이 수직뿐이면, 각 패치의 수직 반력 비는 CoM 투영에서 두 패치까지의 거리 비와 같다(정역학적 유일해). 3개 이상(4점 지지)이면 부정정이 되어 관절 모멘트·근육 배분에 따라 갈린다 → 그때는 범위로 판정한다.",
+    "two_patch": {
+      "formula": "share_A = |CoM - B| / |A - B|",
+      "verified_against": [
+        {
+          "case": "push-up regular",
+          "predicted_check": "CoM 이 손-발 선의 64% 지점",
+          "measured": 64,
+          "src": "ebben2011"
+        },
+        {
+          "case": "forward lunge level feet",
+          "measured": 50,
+          "src": "comfort2015"
+        }
+      ]
+    },
+    "four_point": {
+      "note": "푸시업에서 손 비율은 반복 중 64→(하강 시 상승)으로 변한다. 카드는 정지 자세이므로 '그 프레임의 정적 분배'만 본다.",
+      "range_by_variation": {
+        "regular": 64,
+        "knee": 49,
+        "feet_elevated": [
+          70,
+          74
+        ],
+        "hands_elevated": [
+          41,
+          55
+        ]
+      }
+    },
+    "reference_table": {
+      "lunge_front_share": [
+        55,
+        75
+      ],
+      "rfess_front_share": 84,
+      "bss_rear_share": 15,
+      "pushup_hand_share": 64,
+      "deadlift_two_hand_symmetric": 50
+    }
+  },
+  "calibration_targets": [
+    {
+      "exercise": "01 squat_heels",
+      "target": {
+        "torso_incline_deg": [
+          20,
+          35
+        ],
+        "hip_flexion_deg": [
+          100,
+          120
+        ],
+        "knee_flexion_deg": [
+          110,
+          135
+        ],
+        "ankle_df_demand_deg": [
+          30,
+          40
+        ],
+        "heel_contact_mm_B": [
+          0,
+          5
+        ],
+        "heel_lift_mm_A": [
+          45,
+          55
+        ]
+      },
+      "tol_deg": 5,
+      "src": [
+        "ace_bwsquat",
+        "straub2024",
+        "murofushi2025",
+        "existing_standard"
+      ]
+    },
+    {
+      "exercise": "03 deadlift_setup",
+      "target": {
+        "torso_incline_deg": [
+          40,
+          55
+        ],
+        "shin_incline_deg": [
+          -2,
+          5
+        ],
+        "hip_flexion_deg": [
+          100,
+          125
+        ],
+        "knee_flexion_deg": [
+          60,
+          80
+        ],
+        "bar_over_midfoot_mm": [
+          -30,
+          30
+        ]
+      },
+      "tol_deg": 5,
+      "src": [
+        "exrx_dl",
+        "iowa_dl",
+        "nsca_dl"
+      ]
+    },
+    {
+      "exercise": "04 bench_press",
+      "target": {
+        "upper_arm_abduction_deg": [
+          45,
+          70
+        ],
+        "elbow_flexion_bottom_deg": [
+          80,
+          100
+        ],
+        "grip_baw": [
+          1.5,
+          1.7
+        ],
+        "hip_lift_deg_B": [
+          0,
+          2
+        ],
+        "hip_lift_deg_A": [
+          12,
+          16
+        ]
+      },
+      "tol_deg": 5,
+      "src": [
+        "exrx_bp",
+        "noteboom2024"
+      ]
+    },
+    {
+      "exercise": "10 lunge_step",
+      "target": {
+        "front_knee_flexion_deg": [
+          85,
+          95
+        ],
+        "rear_knee_flexion_deg": [
+          85,
+          95
+        ],
+        "front_shin_incline_deg": [
+          -5,
+          10
+        ],
+        "front_load_share_pct": [
+          55,
+          75
+        ]
+      },
+      "tol_deg": 5,
+      "src": [
+        "nsca_lunge",
+        "comfort2015",
+        "deforest2014"
+      ]
+    },
+    {
+      "exercise": "11 pushup_rep",
+      "target": {
+        "body_line_deg": [
+          175,
+          185
+        ],
+        "elbow_flexion_bottom_deg": [
+          85,
+          95
+        ],
+        "hand_load_share_pct": [
+          58,
+          70
+        ]
+      },
+      "tol_deg": 5,
+      "src": [
+        "nasm_pushup",
+        "ebben2011"
+      ]
+    },
+    {
+      "exercise": "14 pullup_top",
+      "target": {
+        "top_elbow_deg": [
+          80,
+          100
+        ],
+        "chin_to_bar_mm_B": [
+          20,
+          60
+        ],
+        "com_axis_offset_mm": [
+          0,
+          10
+        ]
+      },
+      "tol_deg": 5,
+      "src": [
+        "nasm_pullup",
+        "seedman_pullup"
+      ]
+    }
+  ],
+  "validation": {
+    "reference_systems": [
+      {
+        "id": "opencap",
+        "what": "스마트폰 2대로 3D 관절각·GRF·모멘트",
+        "error": {
+          "joint_angle_mae_deg": 4.5,
+          "range_deg": [
+            1.7,
+            10.3
+          ],
+          "squat_mae_deg": 4.1,
+          "grf_mae_pctbw": 6.2,
+          "moment_mae_pctbwht": 1.2
+        },
+        "src": "uhlrich2023"
+      },
+      {
+        "id": "opencap_rts",
+        "what": "재활·복귀 과제 437시행",
+        "error": {
+          "mae_deg": 3.85,
+          "rmse_deg": 4.44,
+          "sagittal_cmc": 0.93,
+          "frontal_cmc": 0.61,
+          "transverse_cmc": 0.56
+        },
+        "src": "turner2025"
+      },
+      {
+        "id": "opencap_gait",
+        "what": "보행 4패턴",
+        "error": {
+          "rmse_deg": 5.8,
+          "peak_deg": 11.3
+        },
+        "src": "horsak2023"
+      },
+      {
+        "id": "sysreview2026",
+        "what": "마커리스 3D 시스템 체계적 고찰",
+        "error": {
+          "summary": "DeepLabCut·OpenCap 이 임상 허용(≤5°, 드물게 7° 초과)에 가장 일관되게 들어옴"
+        },
+        "src": "chougule2026"
+      }
+    ],
+    "error_budget_consequence": [
+      "QC 의 관절각 허용오차는 측정 시스템 오차(4~5° MAE)보다 작게 잡으면 안 된다. 5° 를 hard, 8° 를 WARN 으로 둔다.",
+      "OpenCap 은 영상 키포인트만 쓰면 요추 신전·골반 경사·고관절 굴곡에서 12.1~39.2° 오차가 난다. 따라서 '골반 경사·요추 각'을 영상 기반 데이터와 직접 대조하지 말고, 그 영향을 크게 받지 않는 양(무릎·발목 각, 접지 여부, CoM AP)으로 대조한다.",
+      "시상면만 CMC>0.93, 전두면 0.61, 횡단면 0.56 → 좌우 대칭·회전 판정은 실측 데이터로 검증하지 말고 기하 제약으로만 판정한다."
+    ],
+    "datasets_for_calibration": [
+      {
+        "id": "addbiomechanics",
+        "what": "물리 검증된 인체 운동 + 스케일된 골격·관성",
+        "access": "CC BY 4.0",
+        "url": "https://addbiomechanics.org/download_data.html"
+      },
+      {
+        "id": "streacker",
+        "what": "리스본 LBL, 14카메라 68마커, 16명, 스쿼트·런지 계열 10동작 761,234 프레임",
+        "access": "신청 폼",
+        "url": "https://lbl.tecnico.ulisboa.pt/StreackerDB.html"
+      },
+      {
+        "id": "zhao2023",
+        "what": "운동선수 183명 무브먼트 스크린 5,493 시행 (.c3d/.mat)",
+        "access": "Figshare",
+        "url": "https://www.nature.com/articles/s41597-023-02082-6"
+      },
+      {
+        "id": "sumedipose",
+        "what": "28명, 스쿼트·데드리프트·런지·푸시업, Vicon+6카메라, 2D/3D 키포인트",
+        "access": "Harvard Dataverse",
+        "url": "https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/GRRROM"
+      },
+      {
+        "id": "joint_quat",
+        "what": "데드리프트·벤치·스쿼트 Xsens+Kinect 관절 쿼터니언",
+        "access": "IEEE DataPort(로그인 필요)",
+        "url": "https://ieee-dataport.org/documents/joint-quaternions-dataset"
+      },
+      {
+        "id": "h36m_amass",
+        "what": "자세 데이터(지면 반력·접촉 없음)",
+        "access": "각 라이선스",
+        "note": "포즈 prior 로만 쓴다. 균형·접촉 검증에는 쓸 수 없다."
+      }
+    ],
+    "projection_correction": {
+      "finding": "현재 렌더 카메라는 ORTHO(fc01/render6.py:fit_camera)이므로 원근 왜곡이 없다. 이미지 평면에 평행한 평면 안의 직선 세그먼트는 거리·좌우 오프셋과 무관하게 각도가 보존되고, 오차는 카메라 yaw/pitch 에서만 생긴다(yaw 는 각도를 압축, pitch 는 소폭 확대).",
+      "table": [
+        {
+          "camera_yaw_deg": 0,
+          "error_deg_at_40_pitch5": 0.11,
+          "error_deg_at_60_pitch5": 0.09
+        },
+        {
+          "camera_yaw_deg": 5,
+          "error_deg_at_40_pitch5": -0.18,
+          "error_deg_at_60_pitch5": -0.33
+        },
+        {
+          "camera_yaw_deg": 8,
+          "error_deg_at_40_pitch5": -0.45,
+          "error_deg_at_60_pitch5": -0.67
+        },
+        {
+          "camera_yaw_deg": 10,
+          "error_deg_at_40_pitch5": -0.68,
+          "error_deg_at_60_pitch5": -0.94
+        },
+        {
+          "camera_yaw_deg": 15,
+          "error_deg_at_40_pitch5": -1.39,
+          "error_deg_at_60_pitch5": -1.75
+        },
+        {
+          "camera_yaw_deg": 20,
+          "error_deg_at_40_pitch5": -2.33,
+          "error_deg_at_60_pitch5": -2.77
+        },
+        {
+          "camera_yaw_deg": 30,
+          "error_deg_at_40_pitch5": -4.87,
+          "error_deg_at_60_pitch5": -5.54
+        }
+      ],
+      "measured_in_repo": {
+        "side_view_default": {
+          "yaw": 8.0,
+          "pitch": 5.0,
+          "note": "render6.py SIDE_YAW 기본 8.0 → 시상면 60° 가 59.33° 로 보인다(오차 -0.67°). 의도한 각도보다 약간 서 보이는 계통 편향."
+        },
+        "front_view": {
+          "yaw": 90.0,
+          "pitch": 11.0,
+          "note": "정면 20° 외전이 20.34° 로 보인다(+0.34°)."
+        },
+        "three_quarter": {
+          "yaw": 52.0,
+          "pitch": 10.0,
+          "note": "3/4 뷰는 시상면·전두면이 섞여 각도 판정에 쓰면 안 된다. 실루엣 검수용."
+        }
+      },
+      "rule": "yaw ≤10°(오차 ≤0.94° at 60°)를 강제한다. 20°면 -2.77°, 30°면 -5.54° 로 측정오차 예산을 통째로 먹는다. 각도 검수는 yaw 0°(또는 보정)로 하고, 8° 기본값을 쓰면 보정계수를 매니페스트에 남긴다."
+    }
+  },
+  "qc_thresholds": {
+    "verdict_levels": {
+      "FAIL": "렌더 금지(자동 컷)",
+      "WARN": "렌더 허용 + 매니페스트 기록 + 다음 개정에서 검토",
+      "PASS": "통과"
+    },
+    "physical": [
+      {
+        "check": "CoM 지지면 내부",
+        "limit": "margin ≥ 0 mm",
+        "level": "FAIL",
+        "evidence": "com_validator 기존 규칙"
+      },
+      {
+        "check": "CoM 지지면 여유",
+        "limit": "≥ 10 mm",
+        "level": "WARN",
+        "evidence": "카드 정지 자세는 여유가 있어야 '서 있는' 것으로 읽힌다"
+      },
+      {
+        "check": "CoM 기준점 오프셋",
+        "limit": "±30 mm",
+        "level": "WARN",
+        "evidence": "현행 com_tol_mm 기본값"
+      },
+      {
+        "check": "발·손 지면 관통",
+        "limit": "정점 z ≥ -1 mm",
+        "level": "FAIL"
+      },
+      {
+        "check": "접지 공백(발이 뜸)",
+        "limit": "의도한 패치 외 접지 공백 ≤ 2 mm",
+        "level": "FAIL"
+      },
+      {
+        "check": "자가 충돌",
+        "limit": "비인접 분절 최소거리 ≥ 5 mm",
+        "level": "FAIL",
+        "evidence": "대퇴-복부·전완-상완"
+      },
+      {
+        "check": "소품 관통",
+        "limit": "signed distance ≥ 0 (바 지름 반영)",
+        "level": "FAIL"
+      },
+      {
+        "check": "관절 ROM",
+        "limit": "hard limit 초과 0°(넘으면 FAIL)",
+        "level": "FAIL"
+      },
+      {
+        "check": "관절 ROM 경고",
+        "limit": "hard limit 5° 이내 접근 또는 warn limit 초과",
+        "level": "WARN"
+      }
+    ],
+    "measurement": [
+      {
+        "check": "해부 각도 vs 목표",
+        "limit": "±5°",
+        "level": "FAIL",
+        "evidence": "OpenCap MAE 3.85~4.5°"
+      },
+      {
+        "check": "해부 각도 vs 문헌 밴드",
+        "limit": "밴드 ±(tol 5° + 문헌 SD 반영)",
+        "level": "WARN"
+      },
+      {
+        "check": "투영각 vs 3D각",
+        "limit": "±3° (카메라 yaw ≤10° 조건)",
+        "level": "FAIL",
+        "evidence": "ORTHO 카메라, yaw 10° → 0.94°, 20° → 2.77° (60° 기준)"
+      },
+      {
+        "check": "하중 분배 vs 정역학 예측",
+        "limit": "±3 %",
+        "level": "FAIL",
+        "evidence": "2점 지지는 유일해"
+      },
+      {
+        "check": "바 경로 AP 이동",
+        "limit": "≤ 90 mm",
+        "level": "WARN",
+        "evidence": "실측 88.7±31.5 mm"
+      },
+      {
+        "check": "좌우 대칭",
+        "limit": "±15 mm(관절 x 오프셋)",
+        "level": "WARN",
+        "evidence": "실측 대칭 데이터의 신뢰도가 낮아 기하 기준만"
+      }
+    ],
+    "render_interlock": "이 게이트를 통과하지 못한 프레임은 렌더 큐에 들어가지 않는다. FAIL 은 자동 컷, WARN 은 매니페스트에 남기고 같은 편의 다른 컷과 함께 사람이 한 번 본다(자동 통과 금지)."
+  },
+  "unverified": [
+    "고관절 굴곡근 단축 → 골반 전방경사 보상은 임상 통념 수준이며, 이 리포지토리에서 인용할 만한 정량 연구를 아직 확인하지 못했다.",
+    "케이블 장력·마찰계수(μ 0.5~0.8)는 추정값이다.",
+    "벤치 높이 43~45 cm 표준은 장비 규격 표준이지 생체역학 연구값이 아니다.",
+    "자가 충돌 임계(대퇴-복부 130°)는 평균 체형 기준이며, 마네킹 체형 파라미터와 연결하려면 추가 실측이 필요하다.",
+    "front/back squat 몸통 기울기 차이는 문헌이 어긋난다(0°~38% 상대). 이 표는 '하중 위치가 구동 변수'라는 방향만 확정으로 둔다.",
+    "AMASS/Human3.6M 은 지면 반력이 없어 균형 검증에 직접 쓸 수 없다.",
+    "OpenCap 은 영상 키포인트 사용 시 골반 경사·요추에서 12~39° 오차 → 이 두 각도는 실측 대조 대상에서 제외한다."
+  ],
+  "sources": [
+    {
+      "id": "gorsic2020",
+      "title": "Goršič et al. 2020 — Biomechanical comparisons of back and front squats with a straight bar and four squats with a transformer bar",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8106690/"
+    },
+    {
+      "id": "diggin",
+      "title": "Diggin et al. — A biomechanical analysis of front versus back squat (ISBS)",
+      "url": "https://ojs.ub.uni-konstanz.de/cpa/article/download/4916/4559"
+    },
+    {
+      "id": "atkins2016",
+      "title": "Atkins et al. 2016 — Modelling muscle force distributions during the front and back squat",
+      "url": "https://doi.org/10.18276/cej.2016.2-02"
+    },
+    {
+      "id": "oshikawa2021",
+      "title": "Oshikawa et al. 2021 — Front squat increases lumbar lordosis compared to back squat",
+      "url": "https://www.jstage.jst.go.jp/article/ijshs/19/0/19_202020/_article"
+    },
+    {
+      "id": "kristiansen2021",
+      "title": "Kristiansen et al. 2021 — Safety-bar, high-bar and low-bar squat around the sticking region",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8392107/"
+    },
+    {
+      "id": "vandentillaar2020a",
+      "title": "van den Tillaar et al. 2020 — Barbell placement effects on kinematics and muscle activation",
+      "url": "https://www.frontiersin.org/journals/sports-and-active-living/articles/10.3389/fspor.2020.604177/full"
+    },
+    {
+      "id": "vandentillaar2020b",
+      "title": "van den Tillaar & Helms 2020 — 6-RM squat with low and high barbell placement",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7706642/"
+    },
+    {
+      "id": "larsen2024",
+      "title": "Larsen et al. 2024 — High vs low barbell placement: net joint moments, muscle forces",
+      "url": "https://doi.org/10.1519/jsc.0000000000004790"
+    },
+    {
+      "id": "cai2026",
+      "title": "Cai et al. 2026 — Dose-dependent effects of heel elevation on kinetic chain and lumbar stress in loaded squatting",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42551866/"
+    },
+    {
+      "id": "ghasemi2026",
+      "title": "Ghasemi et al. 2026 — Heel elevation increases ankle and knee ROM during squatting: systematic review & meta-analysis",
+      "url": "https://www.tandfonline.com/doi/full/10.1080/14763141.2026.2619893"
+    },
+    {
+      "id": "lu2022",
+      "title": "Lu et al. 2022 — Effect of heel lift insoles on lower extremity muscle activation and joint work",
+      "url": "https://doi.org/10.3390/bioengineering9070301"
+    },
+    {
+      "id": "duan2025",
+      "title": "Duan et al. 2025 — Influence of different heel heights on squatting stability: network meta-analysis",
+      "url": "https://www.mdpi.com/2076-3417/15/5/2471"
+    },
+    {
+      "id": "sayers2020",
+      "title": "Sayers et al. 2020 — Increasing heel height and lower limb symmetry in the back squat",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7382835/"
+    },
+    {
+      "id": "fortenbaugh",
+      "title": "Fortenbaugh et al. — Effects of weightlifting shoes on squat kinematics (ISBS)",
+      "url": "https://ojs.ub.uni-konstanz.de/cpa/article/download/4407/4098"
+    },
+    {
+      "id": "zawadka2026",
+      "title": "Zawadka 2026 — Effect of limited ankle dorsiflexion on lower limbs and trunk kinematics during squatting",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41196246/"
+    },
+    {
+      "id": "dill2014",
+      "title": "Dill et al. 2014 — Altered knee and ankle kinematics during squatting with limited weight-bearing ankle dorsiflexion",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4264643/"
+    },
+    {
+      "id": "esm_ankle",
+      "title": "Assessing the relationship between ankle mobility and movement quality (ACSM Exercise, Sport and Movement)",
+      "url": "https://www.ovid.com/jnls/acsm-esm/fulltext/10.1249/esm.0000000000000070~assessing-the-relationship-between-ankle-mobility-and"
+    },
+    {
+      "id": "flanagan2025",
+      "title": "Flanagan 2025 — Relationship between ankle dorsiflexion ROM and squat/landing depth: computer simulation",
+      "url": "https://www.mdpi.com/2673-7078/5/4/86"
+    },
+    {
+      "id": "uksca_df",
+      "title": "UKSCA — Restricted ankle dorsiflexion: methods to assess and improve joint function",
+      "url": "https://cdn.uksca.org.uk/assets/pdfs/UkscaIqPdfs/restricted-ankle-dorsiflexion-methods-to-assess-and-improve-joint-function-636825439980025761.pdf"
+    },
+    {
+      "id": "murofushi2025",
+      "title": "Murofushi et al. 2025 — Soleus shear modulus and deep squatting",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12336389/"
+    },
+    {
+      "id": "patterson2025",
+      "title": "Patterson et al. 2025 — Relative hamstring flexibility, lumbar extensor strength and stoop lift kinematics",
+      "url": "https://doi.org/10.1123/jab.2024-0191"
+    },
+    {
+      "id": "iwasaki2014",
+      "title": "Iwasaki et al. 2014 — Lumbar extension during stoop lifting is delayed by load and hamstring tightness",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3927042/"
+    },
+    {
+      "id": "lopez2012",
+      "title": "López-Miñarro et al. 2012 — Acute effects of hamstring stretching on sagittal spinal curvatures and pelvic tilt",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3588653/"
+    },
+    {
+      "id": "campitelli2018",
+      "title": "Campitelli et al. 2018 — Effect of load on kinematics of the sumo deadlift",
+      "url": "https://digitalcommons.wku.edu/ijesab/vol8/iss6/66"
+    },
+    {
+      "id": "shoji2025",
+      "title": "Shoji et al. 2025 — Load-dependent increase in lumbar kyphosis with posterior pelvic tilt during deadlift",
+      "url": "https://www.frontiersin.org/journals/sports-and-active-living/articles/10.3389/fspor.2025.1682991/full"
+    },
+    {
+      "id": "gundersen2025",
+      "title": "Gundersen et al. 2025 — Spinal and lower extremity biomechanics in maximal and sub-maximal deadlifts",
+      "url": "https://peerj.com/articles/20279/"
+    },
+    {
+      "id": "swinton2011",
+      "title": "Swinton 2011 — A biomechanical analysis of the deadlift (thesis)",
+      "url": "https://rgu-repository.worktribe.com/preview/295851/SWINTON%202011%20A%20biomechanical%20analysis.pdf"
+    },
+    {
+      "id": "schellenberg2013",
+      "title": "Schellenberg et al. 2013 — Kinetic and kinematic differences between deadlifts and goodmornings",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3878967/"
+    },
+    {
+      "id": "deforest2014",
+      "title": "DeForest et al. 2014 — Muscle activity in single- vs double-leg squats (RLESS/SS)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4831851/"
+    },
+    {
+      "id": "helme2022",
+      "title": "Helme et al. 2022 — lead-leg vGRF contribution in RFESS (via Palamarcukas scoping review)",
+      "url": "https://repository.nie.edu.sg/server/api/core/bitstreams/ebb672e7-fabb-4a13-9f50-0db0a4870ee8/content"
+    },
+    {
+      "id": "arakawa2025",
+      "title": "Arakawa et al. 2025 — Rear leg-derived moment contributes to resistance against hip extension in Bulgarian split squats",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12408075/"
+    },
+    {
+      "id": "comfort2015",
+      "title": "Comfort et al. 2015 — Joint kinetics and kinematics during common lower limb rehabilitation exercises",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4641539/"
+    },
+    {
+      "id": "palamarcukas",
+      "title": "Palamarcukas et al. — Biomechanics of the rear foot-elevated split squat: scoping review",
+      "url": "https://repository.nie.edu.sg/server/api/core/bitstreams/ebb672e7-fabb-4a13-9f50-0db0a4870ee8/content"
+    },
+    {
+      "id": "ebben2011",
+      "title": "Ebben et al. 2011 — Kinetic analysis of several variations of push-ups",
+      "url": "https://doi.org/10.1519/jsc.0b013e31820c8587"
+    },
+    {
+      "id": "gouvali2005",
+      "title": "Gouvali & Boudolos 2005 — push-up GRF (cited in Ebben 2011 / Contreras push-up review)",
+      "url": "https://bretcontreras.com/wp-content/uploads/The-Biomechanics-of-the-Push-up-Implications-for-Resistance-Training-Programs.pdf"
+    },
+    {
+      "id": "sha2021",
+      "title": "Sha & Dai 2021 — Validity of one force platform for plyometric push-up",
+      "url": "https://link.springer.com/article/10.1186/s13102-021-00330-z"
+    },
+    {
+      "id": "gardner2019",
+      "title": "Gardner et al. 2019 — Leg-drive does not affect upper extremity muscle activation during bench press",
+      "url": "https://doi.org/10.13189/saj.2019.070103"
+    },
+    {
+      "id": "muyor2019",
+      "title": "Muyor et al. 2019 — EMG in bench press with feet on ground vs active hip flexion",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6568408/"
+    },
+    {
+      "id": "noteboom2024",
+      "title": "Noteboom et al. 2024 — Effects of bench press technique variations on shoulder loads",
+      "url": "https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2024.1393235/full"
+    },
+    {
+      "id": "taylor_bp",
+      "title": "Taylor's Strength — The bench press: a bio-mechanical assessment (5-point contact)",
+      "url": "https://www.taylorsstrength.co.uk/the-bench-press-a-bio-mechanical-assessment/"
+    },
+    {
+      "id": "exrx_bp",
+      "title": "ExRx.net — Bench Press Analyses",
+      "url": "https://exrx.net/Kinesiology/BenchPress"
+    },
+    {
+      "id": "sbs_bp",
+      "title": "Stronger by Science — How to Bench Press",
+      "url": "https://www.strongerbyscience.com/how-to-bench/"
+    },
+    {
+      "id": "exrx_bwsquat",
+      "title": "ExRx.net — Squat (bodyweight)",
+      "url": "https://exrx.net/WeightExercises/GluteusMaximus/BWSquat"
+    },
+    {
+      "id": "ace_bwsquat",
+      "title": "ACE — Bodyweight Squat",
+      "url": "https://www.acefitness.org/resources/everyone/exercise-library/135/bodyweight-squat/"
+    },
+    {
+      "id": "exrx_dl",
+      "title": "ExRx.net — Deadlift Form",
+      "url": "https://exrx.net/Kinesiology/DeadliftForm"
+    },
+    {
+      "id": "iowa_dl",
+      "title": "Iowa State — Biomechanical effects of shod vs unshod deadlift",
+      "url": "https://dr.lib.iastate.edu/server/api/core/bitstreams/3f0bff8d-4d3c-4aeb-abf6-99ddc2ab06c2/content"
+    },
+    {
+      "id": "nsca_dl",
+      "title": "NSCA TSAC Report — The Deadlift and Its Application to Overall Performance",
+      "url": "https://www.nsca.com/education/articles/tsac-report/the-deadlift-and-its-application-to-overall-performance/"
+    },
+    {
+      "id": "nasm_plank",
+      "title": "NASM — Plank",
+      "url": "https://www.nasm.org/resource-center/exercise-library/plank"
+    },
+    {
+      "id": "nasm_pushup",
+      "title": "NASM — Push-Up",
+      "url": "https://www.nasm.org/resource-center/exercise-library/push-up"
+    },
+    {
+      "id": "nasm_pullup",
+      "title": "NASM — Pull-Up",
+      "url": "https://www.nasm.org/resource-center/exercise-library/pull-up"
+    },
+    {
+      "id": "seedman_pullup",
+      "title": "Seedman — Pullups & Pulldowns: The Right & Wrong Way",
+      "url": "https://www.advancedhumanperformance.com/blog/pullups-best-technique"
+    },
+    {
+      "id": "nsca_lunge",
+      "title": "NSCA PTQ 4.4 — The Undervalued Lunge",
+      "url": "https://www.nsca.com/contentassets/24dd7222ed1b4caeb8a0a46b81bd11f3/ptq-4.4.9-the-undervalued-lunge.pdf"
+    },
+    {
+      "id": "oep_ohp",
+      "title": "OpenExamPrep — NSCA CPT press & pull technique",
+      "url": "https://open-exam-prep.com/study-guides/nsca-cpt/resistance-technique/press-pull-technique"
+    },
+    {
+      "id": "contreras_ht",
+      "title": "Bret Contreras — Hip Thrust Wiki",
+      "url": "https://bretcontreras.com/hip-thrust-wiki-page/"
+    },
+    {
+      "id": "straub2024",
+      "title": "Straub & Powers 2024 — A biomechanical review of the squat exercise",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10987311/"
+    },
+    {
+      "id": "ecss2025",
+      "title": "Shorter et al. 2025 (ECSS) — Bar vs centre of pressure horizontal plane motion in the back squat",
+      "url": "https://www.ecss.mobi/DATA/EDSS/C30/30-1930.pdf"
+    },
+    {
+      "id": "aaos_rom",
+      "title": "AAOS (1965) — Joint Motion: Method of Measuring and Recording (values as tabulated)",
+      "url": "https://goniometer.io/range-of-motion"
+    },
+    {
+      "id": "norkin_table",
+      "title": "Norkin & White, Measurement of Joint Motion 6th ed. — Appendix A normative ROM",
+      "url": "https://fadavispt.mhmedical.com/content.aspx?bookid=3621&sectionid=303386712"
+    },
+    {
+      "id": "cdc_rom",
+      "title": "Soucie et al. 2011 — Range of motion measurements: reference values (CDC normal joint ROM study, values as tabulated)",
+      "url": "https://motionarc.ai/resources/normal-range-of-motion/"
+    },
+    {
+      "id": "tworepcave",
+      "title": "Two Rep Cave — Olympic bar diameter",
+      "url": "https://www.tworepcave.com/1024/olympic-bar-diameter-why-they-arent-all-the-same/"
+    },
+    {
+      "id": "barbend",
+      "title": "BarBend — Best powerlifting barbells (IPF spec)",
+      "url": "https://barbend.com/best-powerlifting-barbells/"
+    },
+    {
+      "id": "barbellmedicine",
+      "title": "Barbell Medicine — The Grip Problem",
+      "url": "https://www.barbellmedicine.com/blog/the-grip-problem/"
+    },
+    {
+      "id": "uhlrich2023",
+      "title": "Uhlrich et al. 2023 — OpenCap: Human movement dynamics from smartphone videos",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10586693/"
+    },
+    {
+      "id": "turner2025",
+      "title": "Turner et al. 2025 — Validation of OpenCap for return-to-sport tasks",
+      "url": "https://doi.org/10.17615/0fy3-1w06"
+    },
+    {
+      "id": "horsak2023",
+      "title": "Horsak et al. 2023 — Concurrent validity of smartphone-based markerless motion capture",
+      "url": "https://doi.org/10.1016/j.jbiomech.2023.111801"
+    },
+    {
+      "id": "chougule2026",
+      "title": "Chougule et al. 2026 — Accuracy and validity of 3D markerless motion capture: systematic review",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13306381/"
+    },
+    {
+      "id": "zhao2023",
+      "title": "Zhao et al. 2023 — 3D motion capture data of a movement screen from 183 athletes (Sci Data)",
+      "url": "https://www.nature.com/articles/s41597-023-02082-6"
+    },
+    {
+      "id": "sumedipose",
+      "title": "Schreuder et al. 2025 — SUMediPose 2D-3D pose estimation dataset",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12088771/"
+    },
+    {
+      "id": "addbiomechanics",
+      "title": "AddBiomechanics — datasets of physically validated human motion",
+      "url": "https://addbiomechanics.org/download_data.html"
+    },
+    {
+      "id": "streacker",
+      "title": "STREACKER Database — Lisbon Biomechanics Lab",
+      "url": "https://lbl.tecnico.ulisboa.pt/StreackerDB.html"
+    },
+    {
+      "id": "joint_quat",
+      "title": "Joint Quaternions Dataset (deadlift/benchpress/squat, Xsens+Kinect)",
+      "url": "https://ieee-dataport.org/documents/joint-quaternions-dataset"
+    },
+    {
+      "id": "existing_standard",
+      "title": "이 리포지토리 — exercise_biomechanics_standard.json v1.0",
+      "url": "work/avsb/shared/exercise_biomechanics_standard.json"
+    },
+    {
+      "id": "sens_load",
+      "title": "이 리포지토리 검산 — com_validator 로 측정한 CoM 감도",
+      "url": "work/avsb/shared/com_validator.py"
+    },
+    {
+      "id": "physics",
+      "title": "정역학(강체, 수직 반력, 두 접지) 직접 유도",
+      "url": "-"
+    },
+    {
+      "id": "clinical",
+      "title": "임상 통념(정량 연구 미확인)",
+      "url": "-"
+    },
+    {
+      "id": "equipment_standard",
+      "title": "상용 플랫 벤치 규격(43~45 cm) 표준값",
+      "url": "-"
+    },
+    {
+      "id": "estimate",
+      "title": "추정값",
+      "url": "-"
+    }
+  ]
+}
