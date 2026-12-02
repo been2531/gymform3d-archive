@@ -767,3 +767,7 @@ output/tierlist_reel_negative/
 output/tierlist_reel_nocut/
 output/tierlist_reel/.strip_*/
 output/tierlist_reel/.reelqc_*/
+
+# avsb (A vs B pose bank duel): renders, QC reports, review stills — never committed
+output/avsb/
+output/avsb_negative/
