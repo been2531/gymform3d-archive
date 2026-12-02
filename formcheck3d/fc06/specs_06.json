@@ -1,0 +1,568 @@
+{
+ "06B": {
+  "spec": {
+   "hip": -9.0,
+   "shin": 9.0,
+   "torso": 0.0,
+   "head": 8.0,
+   "arm_flex": 77.333984375,
+   "arm_abd": 8.0,
+   "elbow": 87.95674337652986,
+   "wrist": 0.0,
+   "ankle": -45.0,
+   "toe": 0.0,
+   "leg_out": 8.0,
+   "shin_out": 0.0,
+   "foot_yaw": 5.0,
+   "root_pitch": 77.333984375,
+   "palm": [
+    0.0,
+    -0.9756647717449078,
+    -0.21926753789824185
+   ],
+   "fingers": "floor_flat",
+   "body_mass_kg": 75.0,
+   "support_mode": "four_point",
+   "profile": "neutral",
+   "id": "06B",
+   "variant": "B",
+   "exercise": "plank_hold",
+   "hl": {
+    "red": [],
+    "green": [
+     "GLUTES",
+     "CORE",
+     "RECTUS_ABDOMINIS"
+    ]
+   },
+   "label": "STRAIGHT LINE",
+   "ground": "floor_flat",
+   "hand_roll": 14.0,
+   "finger_scale": {
+    "index": 1.7,
+    "middle": 1.35,
+    "ring": 1.2,
+    "pinky": 1.15,
+    "thumb": 1.0
+   },
+   "_shift": [
+    0.0,
+    0.0,
+    -0.7821160388215379
+   ]
+  },
+  "measured": {
+   "body_line_deg": 179.0,
+   "body_line_std": 181.1,
+   "rest_line_deg": 177.9,
+   "hip_offset_mm": -5.0,
+   "hip_height_mm": 199.3,
+   "knee_flexion": 7.9,
+   "elbow_flexion": 86.9,
+   "shoulder_flexion": 77.3,
+   "lumbar_flex_deg": -0.0,
+   "bow_mm": -0.0,
+   "forearm_up_deg": -2.0,
+   "humerus_vert_deg": 0.1,
+   "elbow_shoulder_dy_mm": -0.0,
+   "forearm_surface": {
+    "left": {
+     "min_m": 0.0020967348957399642,
+     "t_min": 0.0,
+     "r_mm": 52.0,
+     "gap_mm": 2.1,
+     "axis_len_mm": 258.3
+    },
+    "right": {
+     "min_m": -0.002096734895739867,
+     "t_min": 0.0,
+     "r_mm": 52.0,
+     "gap_mm": -2.1,
+     "axis_len_mm": 252.8
+    }
+   },
+   "contacts": {
+    "left_forearm": 2.1,
+    "left_forearm_axis": 4.5,
+    "left_toe": 1.3,
+    "right_forearm": -2.1,
+    "right_forearm_axis": 0.4,
+    "right_toe": -1.4
+   },
+   "n_in_contact": 4,
+   "root_pitch": 77.33,
+   "shoulder_height_mm": 333.5,
+   "elbow_y_mm": -420.0,
+   "wrist_z_mm": 45.0,
+   "com": {
+    "ap_mm": 45.9,
+    "margin_mm": 244.6
+   },
+   "hand": {
+    "palm_gap_mm": 2.58,
+    "finger_gap_mm": -2.25,
+    "thumb_gap_mm": 18.41,
+    "finger_penetration_mm": 2.25,
+    "palm_tilt_deg": 15.1,
+    "knuckle_tilt_deg": 8.4,
+    "per_finger": {
+     "pinky": -2.25,
+     "ring": -0.41,
+     "middle": 1.64,
+     "index": 12.98,
+     "thumb": 18.41
+    },
+    "palm_point_m": [
+     0.2715,
+     -0.7884,
+     0.0186
+    ],
+    "palm_normal": [
+     0.2507,
+     0.0715,
+     -0.9654
+    ]
+   },
+   "spine": {
+    "lumbar_flex_deg": -0.0,
+    "bow_mm": -0.0,
+    "thoracic_flex_deg": 0.12
+   }
+  },
+  "qc": {
+   "verdict": "PASS",
+   "fails": [],
+   "warnings": [],
+   "checks": [
+    {
+     "name": "몸통선(175~185°)",
+     "value": 181.1,
+     "limit": "[175,185]",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "°"
+    },
+    {
+     "name": "골반 오프셋(어깨-발끝 선)",
+     "value": -5.0,
+     "limit": "[-25,25]",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "mm"
+    },
+    {
+     "name": "골반 높이",
+     "value": 199.3,
+     "limit": ">= 90",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "mm"
+    },
+    {
+     "name": "CoM 지지면 내부",
+     "value": 244.6,
+     "limit": ">= 0",
+     "level": "PASS",
+     "ok": true,
+     "group": "물리",
+     "unit": "mm"
+    },
+    {
+     "name": "지지면 경계 여유",
+     "value": 244.6,
+     "limit": ">= 30",
+     "level": "PASS",
+     "ok": true,
+     "group": "물리",
+     "unit": "mm"
+    },
+    {
+     "name": "팔꿈치 굽힘(전완 접지)",
+     "value": 86.9,
+     "limit": "[70,95]",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "°"
+    },
+    {
+     "name": "전완 수평",
+     "value": -2.0,
+     "limit": "|≤4|",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "°"
+    },
+    {
+     "name": "상완 수직(어깨 아래 팔꿈치)",
+     "value": 0.1,
+     "limit": "≤18",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "°"
+    },
+    {
+     "name": "팔꿈치-어깨 앞뒤",
+     "value": -0.0,
+     "limit": "|≤80|",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "mm"
+    },
+    {
+     "name": "무릎 굴곡",
+     "value": 7.9,
+     "limit": "≤15",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "°"
+    },
+    {
+     "name": "요추 굴곡(의도: 중립)",
+     "value": -0.0,
+     "limit": "|≤8|",
+     "level": "PASS",
+     "ok": true,
+     "group": "척추",
+     "unit": "°"
+    },
+    {
+     "name": "요추 궁",
+     "value": 0.0,
+     "limit": "≤12",
+     "level": "PASS",
+     "ok": true,
+     "group": "척추",
+     "unit": "mm"
+    },
+    {
+     "name": "손바닥-바닥",
+     "value": 2.58,
+     "limit": "[-8,10]",
+     "level": "PASS",
+     "ok": true,
+     "group": "손 접지",
+     "unit": "mm"
+    },
+    {
+     "name": "손가락-바닥",
+     "value": -2.25,
+     "limit": "[-5,12]",
+     "level": "PASS",
+     "ok": true,
+     "group": "손 접지",
+     "unit": "mm"
+    },
+    {
+     "name": "손가락이 바닥을 뚫음",
+     "value": 2.25,
+     "limit": "≤ 8",
+     "level": "PASS",
+     "ok": true,
+     "group": "손 접지",
+     "unit": "mm"
+    },
+    {
+     "name": "손허리 수평(너클 선)",
+     "value": 8.4,
+     "limit": "|≤15|",
+     "level": "PASS",
+     "ok": true,
+     "group": "손 접지",
+     "unit": "°"
+    }
+   ]
+  }
+ },
+ "06A": {
+  "spec": {
+   "hip": -25.0,
+   "shin": 25.0,
+   "torso": 0.0,
+   "head": 8.0,
+   "arm_flex": 65.56640625,
+   "arm_abd": 8.0,
+   "elbow": 88.03692942577453,
+   "wrist": 0.0,
+   "ankle": -45.0,
+   "toe": 0.0,
+   "leg_out": 8.0,
+   "shin_out": 0.0,
+   "foot_yaw": 5.0,
+   "root_pitch": 65.56640625,
+   "palm": [
+    0.0,
+    -0.9104412922580671,
+    -0.41363831223843456
+   ],
+   "fingers": "floor_flat",
+   "body_mass_kg": 75.0,
+   "support_mode": "four_point",
+   "profile": "lumbar_extended",
+   "id": "06A",
+   "variant": "A",
+   "exercise": "plank_hold",
+   "hl": {
+    "red": [
+     "ERECTOR_SPINAE",
+     "RECTUS_ABDOMINIS"
+    ],
+    "green": []
+   },
+   "label": "HIP SAG",
+   "ground": "floor_flat",
+   "hand_roll": 14.0,
+   "finger_scale": {
+    "index": 1.7,
+    "middle": 1.35,
+    "ring": 1.2,
+    "pinky": 1.15,
+    "thumb": 1.0
+   },
+   "_shift": [
+    0.0,
+    0.0,
+    -0.8444185123082899
+   ]
+  },
+  "measured": {
+   "body_line_deg": 166.5,
+   "body_line_std": 168.6,
+   "rest_line_deg": 177.9,
+   "hip_offset_mm": -72.4,
+   "hip_height_mm": 130.9,
+   "knee_flexion": 7.9,
+   "elbow_flexion": 87.0,
+   "shoulder_flexion": 65.6,
+   "lumbar_flex_deg": -9.0,
+   "bow_mm": -11.08,
+   "forearm_up_deg": -1.9,
+   "humerus_vert_deg": 0.1,
+   "elbow_shoulder_dy_mm": 0.0,
+   "forearm_surface": {
+    "left": {
+     "min_m": 0.0016309400004649796,
+     "t_min": 0.0,
+     "r_mm": 52.0,
+     "gap_mm": 1.6,
+     "axis_len_mm": 258.3
+    },
+    "right": {
+     "min_m": -0.0016309400004647714,
+     "t_min": 0.0,
+     "r_mm": 52.0,
+     "gap_mm": -1.6,
+     "axis_len_mm": 252.8
+    }
+   },
+   "contacts": {
+    "left_forearm": 1.6,
+    "left_forearm_axis": 4.2,
+    "left_toe": 1.6,
+    "right_forearm": -1.6,
+    "right_forearm_axis": 1.1,
+    "right_toe": -1.9
+   },
+   "n_in_contact": 4,
+   "root_pitch": 65.57,
+   "shoulder_height_mm": 333.5,
+   "elbow_y_mm": -397.1,
+   "wrist_z_mm": 44.9,
+   "com": {
+    "ap_mm": 35.8,
+    "margin_mm": 244.4
+   },
+   "hand": {
+    "palm_gap_mm": 2.63,
+    "finger_gap_mm": -2.13,
+    "thumb_gap_mm": 18.42,
+    "finger_penetration_mm": 2.13,
+    "palm_tilt_deg": 15.1,
+    "knuckle_tilt_deg": 8.4,
+    "per_finger": {
+     "pinky": -2.13,
+     "ring": -0.26,
+     "middle": 1.8,
+     "index": 13.13,
+     "thumb": 18.42
+    },
+    "palm_point_m": [
+     0.2715,
+     -0.7655,
+     0.0186
+    ],
+    "palm_normal": [
+     0.2509,
+     0.0701,
+     -0.9655
+    ]
+   },
+   "spine": {
+    "lumbar_flex_deg": -9.0,
+    "bow_mm": -11.08,
+    "thoracic_flex_deg": -2.88
+   }
+  },
+  "qc": {
+   "verdict": "FAIL",
+   "fails": [
+    "몸통선(175~185°)",
+    "골반 오프셋(어깨-발끝 선)"
+   ],
+   "warnings": [],
+   "checks": [
+    {
+     "name": "몸통선(175~185°)",
+     "value": 168.6,
+     "limit": "[175,185]",
+     "level": "FAIL",
+     "ok": false,
+     "group": "해부",
+     "unit": "°"
+    },
+    {
+     "name": "골반 오프셋(어깨-발끝 선)",
+     "value": -72.4,
+     "limit": "[-25,25]",
+     "level": "FAIL",
+     "ok": false,
+     "group": "해부",
+     "unit": "mm"
+    },
+    {
+     "name": "골반 높이",
+     "value": 130.9,
+     "limit": ">= 90",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "mm"
+    },
+    {
+     "name": "CoM 지지면 내부",
+     "value": 244.4,
+     "limit": ">= 0",
+     "level": "PASS",
+     "ok": true,
+     "group": "물리",
+     "unit": "mm"
+    },
+    {
+     "name": "지지면 경계 여유",
+     "value": 244.4,
+     "limit": ">= 30",
+     "level": "PASS",
+     "ok": true,
+     "group": "물리",
+     "unit": "mm"
+    },
+    {
+     "name": "팔꿈치 굽힘(전완 접지)",
+     "value": 87.0,
+     "limit": "[70,95]",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "°"
+    },
+    {
+     "name": "전완 수평",
+     "value": -1.9,
+     "limit": "|≤4|",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "°"
+    },
+    {
+     "name": "상완 수직(어깨 아래 팔꿈치)",
+     "value": 0.1,
+     "limit": "≤18",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "°"
+    },
+    {
+     "name": "팔꿈치-어깨 앞뒤",
+     "value": 0.0,
+     "limit": "|≤80|",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "mm"
+    },
+    {
+     "name": "무릎 굴곡",
+     "value": 7.9,
+     "limit": "≤15",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "°"
+    },
+    {
+     "name": "요추 신전(의도: 처짐)",
+     "value": 9.0,
+     "limit": ">= 6",
+     "level": "PASS",
+     "ok": true,
+     "group": "척추",
+     "unit": "°"
+    },
+    {
+     "name": "요추 궁(참고)",
+     "value": 11.08,
+     "limit": "—",
+     "level": "PASS",
+     "ok": true,
+     "group": "척추",
+     "unit": "mm"
+    },
+    {
+     "name": "손바닥-바닥",
+     "value": 2.63,
+     "limit": "[-8,10]",
+     "level": "PASS",
+     "ok": true,
+     "group": "손 접지",
+     "unit": "mm"
+    },
+    {
+     "name": "손가락-바닥",
+     "value": -2.13,
+     "limit": "[-5,12]",
+     "level": "PASS",
+     "ok": true,
+     "group": "손 접지",
+     "unit": "mm"
+    },
+    {
+     "name": "손가락이 바닥을 뚫음",
+     "value": 2.13,
+     "limit": "≤ 8",
+     "level": "PASS",
+     "ok": true,
+     "group": "손 접지",
+     "unit": "mm"
+    },
+    {
+     "name": "손허리 수평(너클 선)",
+     "value": 8.4,
+     "limit": "|≤15|",
+     "level": "PASS",
+     "ok": true,
+     "group": "손 접지",
+     "unit": "°"
+    }
+   ]
+  }
+ }
+}

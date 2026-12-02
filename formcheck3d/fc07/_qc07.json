@@ -1,0 +1,2969 @@
+{
+ "qc": {
+  "07B_bottom": {
+   "variant": "07B",
+   "tags": "07B_bottom",
+   "label": "LOCKED HINGE · bottom",
+   "bar": [
+    0.0,
+    -0.2104,
+    0.5873
+   ],
+   "shoulder_bar_mm": 652.5,
+   "torso": 46.0,
+   "knee": 35.6,
+   "hipflex": 75.1,
+   "elbow": 4.0,
+   "arm_flex": 2.0,
+   "spine": {
+    "seg": {
+     "pelvis": 42.62958955573026,
+     "lumbar1": 45.229478353181875,
+     "lumbar2": 47.829478353181834,
+     "thoracic": 50.54795720974657
+    },
+    "joint": {
+     "at_Spine02": 2.5998887974516123,
+     "at_Spine01": 2.599999999999959,
+     "at_Spine": 2.7184788565647366
+    },
+    "lumbar_flex_deg": 5.199888797451571,
+    "thoracic_flex_deg": 2.7184788565647366,
+    "pelvis_deg": 42.62958955573026,
+    "bow_mm": 6.405506162996817,
+    "radius_m": 3.5003357704682636,
+    "chord_m": 0.4233287809321788,
+    "torso_incline": 52.0
+   },
+   "grip": {
+    "Left": {
+     "grip_contact_mm": -1.27,
+     "wrap_mean_deg": 109.4,
+     "bone_clear_mm": 17.57
+    },
+    "Right": {
+     "grip_contact_mm": 1.26,
+     "wrap_mean_deg": 115.6,
+     "bone_clear_mm": 14.9
+    }
+   },
+   "com": {
+    "ap_mm": 91.0,
+    "margin_mm": 28.9
+   },
+   "verdict": "PASS",
+   "fails": [],
+   "warnings": [],
+   "checks": [
+    {
+     "name": "CoM 지지면 내부",
+     "value": 28.91,
+     "limit": ">= 0",
+     "level": "PASS",
+     "ok": true,
+     "group": "물리",
+     "unit": ""
+    },
+    {
+     "name": "지지면 경계 여유",
+     "value": 28.91,
+     "limit": ">= 10",
+     "level": "PASS",
+     "ok": true,
+     "group": "물리",
+     "unit": ""
+    },
+    {
+     "name": "CoM 기준점 오프셋",
+     "value": 74.16,
+     "limit": "±110",
+     "level": "PASS",
+     "ok": true,
+     "group": "물리",
+     "unit": ""
+    },
+    {
+     "name": "knee_flexion 캘리브레이션",
+     "value": 35.6,
+     "limit": "[13,41]",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": ""
+    },
+    {
+     "name": "hip_flexion 캘리브레이션",
+     "value": 75.1,
+     "limit": "[50,100]",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": ""
+    },
+    {
+     "name": "torso_incline 캘리브레이션",
+     "value": 46.0,
+     "limit": "[38,59]",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": ""
+    },
+    {
+     "name": "ankle_df_demand 캘리브레이션",
+     "value": 6.3,
+     "limit": "[-5,35]",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": ""
+    },
+    {
+     "name": "ROM knee_flexion",
+     "value": 35.6,
+     "limit": "<= 140",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": ""
+    },
+    {
+     "name": "ROM elbow_flexion",
+     "value": 4.0,
+     "limit": "<= 145",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": ""
+    },
+    {
+     "name": "ROM shoulder_flexion",
+     "value": 2.0,
+     "limit": "<= 175",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": ""
+    },
+    {
+     "name": "카메라 yaw",
+     "value": 8.0,
+     "limit": "<= 10",
+     "level": "PASS",
+     "ok": true,
+     "group": "측정",
+     "unit": ""
+    },
+    {
+     "name": "투영 오차(몸통)",
+     "value": 0.19,
+     "limit": "<= 3.0",
+     "level": "PASS",
+     "ok": true,
+     "group": "측정",
+     "unit": ""
+    },
+    {
+     "name": "투영 오차(정강이)",
+     "value": 0.03,
+     "limit": "<= 3.0",
+     "level": "PASS",
+     "ok": true,
+     "group": "측정",
+     "unit": ""
+    },
+    {
+     "name": "무팔 CoM 지지면 여유",
+     "value": 41.26,
+     "limit": ">= 0",
+     "level": "PASS",
+     "ok": true,
+     "group": "물리",
+     "unit": ""
+    },
+    {
+     "name": "바 축 수평",
+     "value": 0.0,
+     "limit": "≤2.5",
+     "level": "PASS",
+     "ok": true,
+     "group": "기구",
+     "unit": ""
+    },
+    {
+     "name": "플레이트-바닥 여유",
+     "value": 424.84,
+     "limit": ">= 25",
+     "level": "PASS",
+     "ok": true,
+     "group": "기구",
+     "unit": ""
+    },
+    {
+     "name": "바-정강이 수평거리",
+     "value": 174.6,
+     "limit": "[-25,350]",
+     "level": "PASS",
+     "ok": true,
+     "group": "기구",
+     "unit": ""
+    },
+    {
+     "name": "바-몸통 여유(앞)",
+     "value": "골반 아래",
+     "limit": "—",
+     "level": "PASS",
+     "ok": true,
+     "group": "기구",
+     "unit": ""
+    },
+    {
+     "name": "바가 어깨 아래",
+     "value": 651.12,
+     "limit": "[0,820]",
+     "level": "PASS",
+     "ok": true,
+     "group": "기구",
+     "unit": ""
+    },
+    {
+     "name": "그립 접촉(grip_contact)",
+     "value": -1.27,
+     "limit": "[-6,4]",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "mm"
+    },
+    {
+     "name": "그립 손가락 뼈 여유",
+     "value": 17.57,
+     "limit": ">= 2",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "mm"
+    },
+    {
+     "name": "그립 감싼 각도(4지 평균)",
+     "value": 109.4,
+     "limit": ">= 100",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "°"
+    },
+    {
+     "name": "그립 감싼 각도(최소 지)",
+     "value": 91.0,
+     "limit": ">= 75",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "°"
+    },
+    {
+     "name": "요추 굴곡(의도: 중립)",
+     "value": 5.2,
+     "limit": "<= 10",
+     "level": "PASS",
+     "ok": true,
+     "group": "척추",
+     "unit": "°"
+    },
+    {
+     "name": "요추 곡률(궁 높이)",
+     "value": 6.4,
+     "limit": "<= 10",
+     "level": "PASS",
+     "ok": true,
+     "group": "척추",
+     "unit": "mm"
+    },
+    {
+     "name": "흉추 굴곡",
+     "value": 2.7,
+     "limit": "<= 25",
+     "level": "PASS",
+     "ok": true,
+     "group": "척추",
+     "unit": "°"
+    },
+    {
+     "name": "양발 접지 높이차",
+     "value": 0.0,
+     "limit": "<= 2.0",
+     "level": "PASS",
+     "ok": true,
+     "group": "접지",
+     "unit": "mm"
+    },
+    {
+     "name": "그립 잔차 L",
+     "value": 2.08,
+     "limit": "<= 5.0",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "mm"
+    },
+    {
+     "name": "그립 잔차 R",
+     "value": 2.08,
+     "limit": "<= 5.0",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "mm"
+    }
+   ],
+   "metrics": {
+    "com_ap_mm": 91.0,
+    "support_center_mm": 16.8,
+    "ref_mm": 16.8,
+    "span_mm": 239.8,
+    "margin_mm": 28.9,
+    "offset_mm": 74.2,
+    "offset_center_mm": 74.2,
+    "hip_back_mm": 140.9,
+    "hip_minus_knee_mm": 333.6,
+    "shin_torso_parallel": 39.7,
+    "knee_flexion": 35.6,
+    "hip_flexion": 75.1,
+    "torso": 46.0,
+    "shin": 6.3,
+    "arm_free_ap_mm": 78.6,
+    "arm_free_margin_mm": 41.3,
+    "com_body_ap_mm": 27.2,
+    "source": "model",
+    "bar": {
+     "axis_point": [
+      0.0,
+      -0.2104,
+      0.5873
+     ],
+     "axis_z_mm": 587.3,
+     "shaft_r_mm": 14.0,
+     "total_mass_kg": 40.0,
+     "plate_floor_gap_mm": 424.84,
+     "shin_gap_mm": 174.6,
+     "bar_over_midfoot_mm": 210.4,
+     "plates": [
+      10.0
+     ],
+     "grip": {
+      "grip_contact_mm": -1.27,
+      "bone_clear_mm": 17.57,
+      "wrap_mean_deg": 109.4,
+      "wrap_min_deg": 91.0,
+      "palm_gap_mm": -1.27
+     },
+     "spine": {
+      "lumbar_flex_deg": 5.2,
+      "thoracic_flex_deg": 2.7,
+      "pelvis_deg": 42.6,
+      "bow_mm": 6.4,
+      "radius_m": 3.5
+     }
+    }
+   }
+  },
+  "07B_top": {
+   "variant": "07B",
+   "tags": "07B_top",
+   "label": "LOCKED HINGE · top",
+   "bar": [
+    0.0,
+    -0.1258,
+    0.8899
+   ],
+   "shoulder_bar_mm": 355.2,
+   "torso": 46.0,
+   "knee": 35.6,
+   "hipflex": 75.1,
+   "elbow": 120.0,
+   "arm_flex": -80.0,
+   "spine": {
+    "seg": {
+     "pelvis": 42.62958955573026,
+     "lumbar1": 45.229478353181875,
+     "lumbar2": 47.829478353181834,
+     "thoracic": 50.54795720974657
+    },
+    "joint": {
+     "at_Spine02": 2.5998887974516123,
+     "at_Spine01": 2.599999999999959,
+     "at_Spine": 2.7184788565647366
+    },
+    "lumbar_flex_deg": 5.199888797451571,
+    "thoracic_flex_deg": 2.7184788565647366,
+    "pelvis_deg": 42.62958955573026,
+    "bow_mm": 6.405506162996817,
+    "radius_m": 3.5003357704682636,
+    "chord_m": 0.4233287809321788,
+    "torso_incline": 52.0
+   },
+   "grip": {
+    "Left": {
+     "grip_contact_mm": -0.85,
+     "wrap_mean_deg": 101.8,
+     "bone_clear_mm": 19.4
+    },
+    "Right": {
+     "grip_contact_mm": 0.89,
+     "wrap_mean_deg": 125.3,
+     "bone_clear_mm": 12.55
+    }
+   },
+   "com": {
+    "ap_mm": 51.0,
+    "margin_mm": 68.7
+   },
+   "verdict": "PASS",
+   "fails": [],
+   "warnings": [],
+   "checks": [
+    {
+     "name": "CoM 지지면 내부",
+     "value": 68.74,
+     "limit": ">= 0",
+     "level": "PASS",
+     "ok": true,
+     "group": "물리",
+     "unit": ""
+    },
+    {
+     "name": "지지면 경계 여유",
+     "value": 68.74,
+     "limit": ">= 10",
+     "level": "PASS",
+     "ok": true,
+     "group": "물리",
+     "unit": ""
+    },
+    {
+     "name": "CoM 기준점 오프셋",
+     "value": 34.16,
+     "limit": "±110",
+     "level": "PASS",
+     "ok": true,
+     "group": "물리",
+     "unit": ""
+    },
+    {
+     "name": "knee_flexion 캘리브레이션",
+     "value": 35.6,
+     "limit": "[13,41]",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": ""
+    },
+    {
+     "name": "hip_flexion 캘리브레이션",
+     "value": 75.1,
+     "limit": "[50,100]",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": ""
+    },
+    {
+     "name": "torso_incline 캘리브레이션",
+     "value": 46.0,
+     "limit": "[38,59]",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": ""
+    },
+    {
+     "name": "ankle_df_demand 캘리브레이션",
+     "value": 6.3,
+     "limit": "[-5,35]",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": ""
+    },
+    {
+     "name": "ROM knee_flexion",
+     "value": 35.6,
+     "limit": "<= 140",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": ""
+    },
+    {
+     "name": "ROM elbow_flexion",
+     "value": 120.0,
+     "limit": "<= 145",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": ""
+    },
+    {
+     "name": "ROM shoulder_flexion",
+     "value": -80.0,
+     "limit": "<= 175",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": ""
+    },
+    {
+     "name": "카메라 yaw",
+     "value": 8.0,
+     "limit": "<= 10",
+     "level": "PASS",
+     "ok": true,
+     "group": "측정",
+     "unit": ""
+    },
+    {
+     "name": "투영 오차(몸통)",
+     "value": 0.19,
+     "limit": "<= 3.0",
+     "level": "PASS",
+     "ok": true,
+     "group": "측정",
+     "unit": ""
+    },
+    {
+     "name": "투영 오차(정강이)",
+     "value": 0.03,
+     "limit": "<= 3.0",
+     "level": "PASS",
+     "ok": true,
+     "group": "측정",
+     "unit": ""
+    },
+    {
+     "name": "무팔 CoM 지지면 여유",
+     "value": 67.61,
+     "limit": ">= 0",
+     "level": "PASS",
+     "ok": true,
+     "group": "물리",
+     "unit": ""
+    },
+    {
+     "name": "바 축 수평",
+     "value": 0.0,
+     "limit": "≤2.5",
+     "level": "PASS",
+     "ok": true,
+     "group": "기구",
+     "unit": ""
+    },
+    {
+     "name": "플레이트-바닥 여유",
+     "value": 727.42,
+     "limit": ">= 25",
+     "level": "PASS",
+     "ok": true,
+     "group": "기구",
+     "unit": ""
+    },
+    {
+     "name": "바-정강이 수평거리",
+     "value": 56.58,
+     "limit": "[-25,350]",
+     "level": "PASS",
+     "ok": true,
+     "group": "기구",
+     "unit": ""
+    },
+    {
+     "name": "바-몸통 여유(앞)",
+     "value": "골반 아래",
+     "limit": "—",
+     "level": "PASS",
+     "ok": true,
+     "group": "기구",
+     "unit": ""
+    },
+    {
+     "name": "바가 어깨 아래",
+     "value": 348.54,
+     "limit": "[0,820]",
+     "level": "PASS",
+     "ok": true,
+     "group": "기구",
+     "unit": ""
+    },
+    {
+     "name": "그립 접촉(grip_contact)",
+     "value": -0.85,
+     "limit": "[-6,4]",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "mm"
+    },
+    {
+     "name": "그립 손가락 뼈 여유",
+     "value": 19.4,
+     "limit": ">= 2",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "mm"
+    },
+    {
+     "name": "그립 감싼 각도(4지 평균)",
+     "value": 101.8,
+     "limit": ">= 100",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "°"
+    },
+    {
+     "name": "그립 감싼 각도(최소 지)",
+     "value": 85.9,
+     "limit": ">= 75",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "°"
+    },
+    {
+     "name": "요추 굴곡(의도: 중립)",
+     "value": 5.2,
+     "limit": "<= 10",
+     "level": "PASS",
+     "ok": true,
+     "group": "척추",
+     "unit": "°"
+    },
+    {
+     "name": "요추 곡률(궁 높이)",
+     "value": 6.4,
+     "limit": "<= 10",
+     "level": "PASS",
+     "ok": true,
+     "group": "척추",
+     "unit": "mm"
+    },
+    {
+     "name": "흉추 굴곡",
+     "value": 2.7,
+     "limit": "<= 25",
+     "level": "PASS",
+     "ok": true,
+     "group": "척추",
+     "unit": "°"
+    },
+    {
+     "name": "양발 접지 높이차",
+     "value": 0.0,
+     "limit": "<= 2.0",
+     "level": "PASS",
+     "ok": true,
+     "group": "접지",
+     "unit": "mm"
+    },
+    {
+     "name": "그립 잔차 L",
+     "value": 4.0,
+     "limit": "<= 5.0",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "mm"
+    },
+    {
+     "name": "그립 잔차 R",
+     "value": 4.0,
+     "limit": "<= 5.0",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "mm"
+    }
+   ],
+   "metrics": {
+    "com_ap_mm": 51.0,
+    "support_center_mm": 16.8,
+    "ref_mm": 16.8,
+    "span_mm": 239.8,
+    "margin_mm": 68.7,
+    "offset_mm": 34.2,
+    "offset_center_mm": 34.2,
+    "hip_back_mm": 140.9,
+    "hip_minus_knee_mm": 333.6,
+    "shin_torso_parallel": 39.7,
+    "knee_flexion": 35.6,
+    "hip_flexion": 75.1,
+    "torso": 46.0,
+    "shin": 6.3,
+    "arm_free_ap_mm": 52.1,
+    "arm_free_margin_mm": 67.6,
+    "com_body_ap_mm": 11.1,
+    "source": "model",
+    "bar": {
+     "axis_point": [
+      0.0,
+      -0.1258,
+      0.8899
+     ],
+     "axis_z_mm": 889.9,
+     "shaft_r_mm": 14.0,
+     "total_mass_kg": 40.0,
+     "plate_floor_gap_mm": 727.42,
+     "shin_gap_mm": 56.6,
+     "bar_over_midfoot_mm": 125.8,
+     "plates": [
+      10.0
+     ],
+     "grip": {
+      "grip_contact_mm": -0.85,
+      "bone_clear_mm": 19.4,
+      "wrap_mean_deg": 101.8,
+      "wrap_min_deg": 85.9,
+      "palm_gap_mm": -0.85
+     },
+     "spine": {
+      "lumbar_flex_deg": 5.2,
+      "thoracic_flex_deg": 2.7,
+      "pelvis_deg": 42.6,
+      "bow_mm": 6.4,
+      "radius_m": 3.5
+     }
+    }
+   }
+  },
+  "07A_bottom": {
+   "variant": "07A",
+   "tags": "07A_bottom",
+   "label": "TORSO SWING · bottom",
+   "bar": [
+    0.0,
+    -0.2104,
+    0.5873
+   ],
+   "shoulder_bar_mm": 652.5,
+   "torso": 46.0,
+   "knee": 35.6,
+   "hipflex": 75.1,
+   "elbow": 4.0,
+   "arm_flex": 2.0,
+   "spine": {
+    "seg": {
+     "pelvis": 42.62958955573026,
+     "lumbar1": 45.229478353181875,
+     "lumbar2": 47.829478353181834,
+     "thoracic": 50.54795720974657
+    },
+    "joint": {
+     "at_Spine02": 2.5998887974516123,
+     "at_Spine01": 2.599999999999959,
+     "at_Spine": 2.7184788565647366
+    },
+    "lumbar_flex_deg": 5.199888797451571,
+    "thoracic_flex_deg": 2.7184788565647366,
+    "pelvis_deg": 42.62958955573026,
+    "bow_mm": 6.405506162996817,
+    "radius_m": 3.5003357704682636,
+    "chord_m": 0.4233287809321788,
+    "torso_incline": 52.0
+   },
+   "grip": {
+    "Left": {
+     "grip_contact_mm": -1.27,
+     "wrap_mean_deg": 109.4,
+     "bone_clear_mm": 17.57
+    },
+    "Right": {
+     "grip_contact_mm": 1.26,
+     "wrap_mean_deg": 115.6,
+     "bone_clear_mm": 14.9
+    }
+   },
+   "com": {
+    "ap_mm": 91.0,
+    "margin_mm": 28.9
+   },
+   "verdict": "PASS",
+   "fails": [],
+   "warnings": [],
+   "checks": [
+    {
+     "name": "CoM 지지면 내부",
+     "value": 28.91,
+     "limit": ">= 0",
+     "level": "PASS",
+     "ok": true,
+     "group": "물리",
+     "unit": ""
+    },
+    {
+     "name": "지지면 경계 여유",
+     "value": 28.91,
+     "limit": ">= 10",
+     "level": "PASS",
+     "ok": true,
+     "group": "물리",
+     "unit": ""
+    },
+    {
+     "name": "CoM 기준점 오프셋",
+     "value": 74.16,
+     "limit": "±110",
+     "level": "PASS",
+     "ok": true,
+     "group": "물리",
+     "unit": ""
+    },
+    {
+     "name": "knee_flexion 캘리브레이션",
+     "value": 35.6,
+     "limit": "[13,41]",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": ""
+    },
+    {
+     "name": "hip_flexion 캘리브레이션",
+     "value": 75.1,
+     "limit": "[50,100]",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": ""
+    },
+    {
+     "name": "torso_incline 캘리브레이션",
+     "value": 46.0,
+     "limit": "[38,59]",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": ""
+    },
+    {
+     "name": "ankle_df_demand 캘리브레이션",
+     "value": 6.3,
+     "limit": "[-5,35]",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": ""
+    },
+    {
+     "name": "ROM knee_flexion",
+     "value": 35.6,
+     "limit": "<= 140",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": ""
+    },
+    {
+     "name": "ROM elbow_flexion",
+     "value": 4.0,
+     "limit": "<= 145",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": ""
+    },
+    {
+     "name": "ROM shoulder_flexion",
+     "value": 2.0,
+     "limit": "<= 175",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": ""
+    },
+    {
+     "name": "카메라 yaw",
+     "value": 8.0,
+     "limit": "<= 10",
+     "level": "PASS",
+     "ok": true,
+     "group": "측정",
+     "unit": ""
+    },
+    {
+     "name": "투영 오차(몸통)",
+     "value": 0.19,
+     "limit": "<= 3.0",
+     "level": "PASS",
+     "ok": true,
+     "group": "측정",
+     "unit": ""
+    },
+    {
+     "name": "투영 오차(정강이)",
+     "value": 0.03,
+     "limit": "<= 3.0",
+     "level": "PASS",
+     "ok": true,
+     "group": "측정",
+     "unit": ""
+    },
+    {
+     "name": "무팔 CoM 지지면 여유",
+     "value": 41.26,
+     "limit": ">= 0",
+     "level": "PASS",
+     "ok": true,
+     "group": "물리",
+     "unit": ""
+    },
+    {
+     "name": "바 축 수평",
+     "value": 0.0,
+     "limit": "≤2.5",
+     "level": "PASS",
+     "ok": true,
+     "group": "기구",
+     "unit": ""
+    },
+    {
+     "name": "플레이트-바닥 여유",
+     "value": 424.84,
+     "limit": ">= 25",
+     "level": "PASS",
+     "ok": true,
+     "group": "기구",
+     "unit": ""
+    },
+    {
+     "name": "바-정강이 수평거리",
+     "value": 174.6,
+     "limit": "[-25,350]",
+     "level": "PASS",
+     "ok": true,
+     "group": "기구",
+     "unit": ""
+    },
+    {
+     "name": "바-몸통 여유(앞)",
+     "value": "골반 아래",
+     "limit": "—",
+     "level": "PASS",
+     "ok": true,
+     "group": "기구",
+     "unit": ""
+    },
+    {
+     "name": "바가 어깨 아래",
+     "value": 651.12,
+     "limit": "[0,820]",
+     "level": "PASS",
+     "ok": true,
+     "group": "기구",
+     "unit": ""
+    },
+    {
+     "name": "그립 접촉(grip_contact)",
+     "value": -1.27,
+     "limit": "[-6,4]",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "mm"
+    },
+    {
+     "name": "그립 손가락 뼈 여유",
+     "value": 17.57,
+     "limit": ">= 2",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "mm"
+    },
+    {
+     "name": "그립 감싼 각도(4지 평균)",
+     "value": 109.4,
+     "limit": ">= 100",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "°"
+    },
+    {
+     "name": "그립 감싼 각도(최소 지)",
+     "value": 91.0,
+     "limit": ">= 75",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "°"
+    },
+    {
+     "name": "요추 굴곡(의도: 중립)",
+     "value": 5.2,
+     "limit": "<= 10",
+     "level": "PASS",
+     "ok": true,
+     "group": "척추",
+     "unit": "°"
+    },
+    {
+     "name": "요추 곡률(궁 높이)",
+     "value": 6.4,
+     "limit": "<= 10",
+     "level": "PASS",
+     "ok": true,
+     "group": "척추",
+     "unit": "mm"
+    },
+    {
+     "name": "흉추 굴곡",
+     "value": 2.7,
+     "limit": "<= 25",
+     "level": "PASS",
+     "ok": true,
+     "group": "척추",
+     "unit": "°"
+    },
+    {
+     "name": "양발 접지 높이차",
+     "value": 0.0,
+     "limit": "<= 2.0",
+     "level": "PASS",
+     "ok": true,
+     "group": "접지",
+     "unit": "mm"
+    },
+    {
+     "name": "그립 잔차 L",
+     "value": 2.08,
+     "limit": "<= 5.0",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "mm"
+    },
+    {
+     "name": "그립 잔차 R",
+     "value": 2.08,
+     "limit": "<= 5.0",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "mm"
+    }
+   ],
+   "metrics": {
+    "com_ap_mm": 91.0,
+    "support_center_mm": 16.8,
+    "ref_mm": 16.8,
+    "span_mm": 239.8,
+    "margin_mm": 28.9,
+    "offset_mm": 74.2,
+    "offset_center_mm": 74.2,
+    "hip_back_mm": 140.9,
+    "hip_minus_knee_mm": 333.6,
+    "shin_torso_parallel": 39.7,
+    "knee_flexion": 35.6,
+    "hip_flexion": 75.1,
+    "torso": 46.0,
+    "shin": 6.3,
+    "arm_free_ap_mm": 78.6,
+    "arm_free_margin_mm": 41.3,
+    "com_body_ap_mm": 27.2,
+    "source": "model",
+    "bar": {
+     "axis_point": [
+      0.0,
+      -0.2104,
+      0.5873
+     ],
+     "axis_z_mm": 587.3,
+     "shaft_r_mm": 14.0,
+     "total_mass_kg": 40.0,
+     "plate_floor_gap_mm": 424.84,
+     "shin_gap_mm": 174.6,
+     "bar_over_midfoot_mm": 210.4,
+     "plates": [
+      10.0
+     ],
+     "grip": {
+      "grip_contact_mm": -1.27,
+      "bone_clear_mm": 17.57,
+      "wrap_mean_deg": 109.4,
+      "wrap_min_deg": 91.0,
+      "palm_gap_mm": -1.27
+     },
+     "spine": {
+      "lumbar_flex_deg": 5.2,
+      "thoracic_flex_deg": 2.7,
+      "pelvis_deg": 42.6,
+      "bow_mm": 6.4,
+      "radius_m": 3.5
+     }
+    }
+   }
+  },
+  "07A_top": {
+   "variant": "07A",
+   "tags": "07A_top",
+   "label": "TORSO SWING · top",
+   "bar": [
+    0.0,
+    -0.104,
+    0.6696
+   ],
+   "shoulder_bar_mm": 652.5,
+   "torso": 31.3,
+   "knee": 35.6,
+   "hipflex": 60.6,
+   "elbow": 4.0,
+   "arm_flex": 2.0,
+   "spine": {
+    "seg": {
+     "pelvis": 29.029589555730276,
+     "lumbar1": 30.82947835318187,
+     "lumbar2": 32.62947835318185,
+     "thoracic": 34.547957209746485
+    },
+    "joint": {
+     "at_Spine02": 1.7998887974515938,
+     "at_Spine01": 1.799999999999983,
+     "at_Spine": 1.918478856564633
+    },
+    "lumbar_flex_deg": 3.5998887974515767,
+    "thoracic_flex_deg": 1.918478856564633,
+    "pelvis_deg": 29.029589555730276,
+    "bow_mm": 4.4353175945957215,
+    "radius_m": 5.05640580472405,
+    "chord_m": 0.4234801493343088,
+    "torso_incline": 36.0
+   },
+   "grip": {
+    "Left": {
+     "grip_contact_mm": -1.01,
+     "wrap_mean_deg": 107.8,
+     "bone_clear_mm": 18.0
+    },
+    "Right": {
+     "grip_contact_mm": 0.99,
+     "wrap_mean_deg": 117.7,
+     "bone_clear_mm": 14.46
+    }
+   },
+   "com": {
+    "ap_mm": 21.5,
+    "margin_mm": 98.2
+   },
+   "verdict": "FAIL",
+   "fails": [
+    "torso_incline 캘리브레이션"
+   ],
+   "warnings": [],
+   "checks": [
+    {
+     "name": "CoM 지지면 내부",
+     "value": 98.19,
+     "limit": ">= 0",
+     "level": "PASS",
+     "ok": true,
+     "group": "물리",
+     "unit": ""
+    },
+    {
+     "name": "지지면 경계 여유",
+     "value": 98.19,
+     "limit": ">= 10",
+     "level": "PASS",
+     "ok": true,
+     "group": "물리",
+     "unit": ""
+    },
+    {
+     "name": "CoM 기준점 오프셋",
+     "value": 4.73,
+     "limit": "±110",
+     "level": "PASS",
+     "ok": true,
+     "group": "물리",
+     "unit": ""
+    },
+    {
+     "name": "knee_flexion 캘리브레이션",
+     "value": 35.6,
+     "limit": "[13,41]",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": ""
+    },
+    {
+     "name": "hip_flexion 캘리브레이션",
+     "value": 60.6,
+     "limit": "[50,100]",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": ""
+    },
+    {
+     "name": "torso_incline 캘리브레이션",
+     "value": 31.3,
+     "limit": "[38,59]",
+     "level": "FAIL",
+     "ok": false,
+     "group": "해부",
+     "unit": ""
+    },
+    {
+     "name": "ankle_df_demand 캘리브레이션",
+     "value": 6.3,
+     "limit": "[-5,35]",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": ""
+    },
+    {
+     "name": "ROM knee_flexion",
+     "value": 35.6,
+     "limit": "<= 140",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": ""
+    },
+    {
+     "name": "ROM elbow_flexion",
+     "value": 4.0,
+     "limit": "<= 145",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": ""
+    },
+    {
+     "name": "ROM shoulder_flexion",
+     "value": 2.0,
+     "limit": "<= 175",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": ""
+    },
+    {
+     "name": "카메라 yaw",
+     "value": 8.0,
+     "limit": "<= 10",
+     "level": "PASS",
+     "ok": true,
+     "group": "측정",
+     "unit": ""
+    },
+    {
+     "name": "투영 오차(몸통)",
+     "value": 0.04,
+     "limit": "<= 3.0",
+     "level": "PASS",
+     "ok": true,
+     "group": "측정",
+     "unit": ""
+    },
+    {
+     "name": "투영 오차(정강이)",
+     "value": 0.03,
+     "limit": "<= 3.0",
+     "level": "PASS",
+     "ok": true,
+     "group": "측정",
+     "unit": ""
+    },
+    {
+     "name": "무팔 CoM 지지면 여유",
+     "value": 106.44,
+     "limit": ">= 0",
+     "level": "PASS",
+     "ok": true,
+     "group": "물리",
+     "unit": ""
+    },
+    {
+     "name": "바 축 수평",
+     "value": 0.0,
+     "limit": "≤2.5",
+     "level": "PASS",
+     "ok": true,
+     "group": "기구",
+     "unit": ""
+    },
+    {
+     "name": "플레이트-바닥 여유",
+     "value": 507.13,
+     "limit": ">= 25",
+     "level": "PASS",
+     "ok": true,
+     "group": "기구",
+     "unit": ""
+    },
+    {
+     "name": "바-정강이 수평거리",
+     "value": 59.1,
+     "limit": "[-25,350]",
+     "level": "PASS",
+     "ok": true,
+     "group": "기구",
+     "unit": ""
+    },
+    {
+     "name": "바-몸통 여유(앞)",
+     "value": "골반 아래",
+     "limit": "—",
+     "level": "PASS",
+     "ok": true,
+     "group": "기구",
+     "unit": ""
+    },
+    {
+     "name": "바가 어깨 아래",
+     "value": 650.76,
+     "limit": "[0,820]",
+     "level": "PASS",
+     "ok": true,
+     "group": "기구",
+     "unit": ""
+    },
+    {
+     "name": "그립 접촉(grip_contact)",
+     "value": -1.01,
+     "limit": "[-6,4]",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "mm"
+    },
+    {
+     "name": "그립 손가락 뼈 여유",
+     "value": 18.0,
+     "limit": ">= 2",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "mm"
+    },
+    {
+     "name": "그립 감싼 각도(4지 평균)",
+     "value": 107.8,
+     "limit": ">= 100",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "°"
+    },
+    {
+     "name": "그립 감싼 각도(최소 지)",
+     "value": 89.9,
+     "limit": ">= 75",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "°"
+    },
+    {
+     "name": "요추 굴곡(의도: 중립)",
+     "value": 3.6,
+     "limit": "<= 10",
+     "level": "PASS",
+     "ok": true,
+     "group": "척추",
+     "unit": "°"
+    },
+    {
+     "name": "요추 곡률(궁 높이)",
+     "value": 4.4,
+     "limit": "<= 10",
+     "level": "PASS",
+     "ok": true,
+     "group": "척추",
+     "unit": "mm"
+    },
+    {
+     "name": "흉추 굴곡",
+     "value": 1.9,
+     "limit": "<= 25",
+     "level": "PASS",
+     "ok": true,
+     "group": "척추",
+     "unit": "°"
+    },
+    {
+     "name": "양발 접지 높이차",
+     "value": 0.0,
+     "limit": "<= 2.0",
+     "level": "PASS",
+     "ok": true,
+     "group": "접지",
+     "unit": "mm"
+    },
+    {
+     "name": "그립 잔차 L",
+     "value": 2.24,
+     "limit": "<= 5.0",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "mm"
+    },
+    {
+     "name": "그립 잔차 R",
+     "value": 2.24,
+     "limit": "<= 5.0",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "mm"
+    }
+   ],
+   "metrics": {
+    "com_ap_mm": 21.5,
+    "support_center_mm": 16.8,
+    "ref_mm": 16.8,
+    "span_mm": 239.8,
+    "margin_mm": 98.2,
+    "offset_mm": 4.7,
+    "offset_center_mm": 4.7,
+    "hip_back_mm": 140.9,
+    "hip_minus_knee_mm": 333.6,
+    "shin_torso_parallel": 25.0,
+    "knee_flexion": 35.6,
+    "hip_flexion": 60.6,
+    "torso": 31.3,
+    "shin": 6.3,
+    "arm_free_ap_mm": 13.3,
+    "arm_free_margin_mm": 106.4,
+    "com_body_ap_mm": -22.4,
+    "source": "model",
+    "bar": {
+     "axis_point": [
+      0.0,
+      -0.104,
+      0.6696
+     ],
+     "axis_z_mm": 669.6,
+     "shaft_r_mm": 14.0,
+     "total_mass_kg": 40.0,
+     "plate_floor_gap_mm": 507.13,
+     "shin_gap_mm": 59.1,
+     "bar_over_midfoot_mm": 104.0,
+     "plates": [
+      10.0
+     ],
+     "grip": {
+      "grip_contact_mm": -1.01,
+      "bone_clear_mm": 18.0,
+      "wrap_mean_deg": 107.8,
+      "wrap_min_deg": 89.9,
+      "palm_gap_mm": -1.01
+     },
+     "spine": {
+      "lumbar_flex_deg": 3.6,
+      "thoracic_flex_deg": 1.9,
+      "pelvis_deg": 29.0,
+      "bow_mm": 4.4,
+      "radius_m": 5.1
+     }
+    }
+   }
+  }
+ },
+ "phases": {
+  "A": {
+   "swing_deg": -14.7,
+   "bar_rise_mm": 82.3,
+   "shoulder_bar_change_mm": -0.0,
+   "bottom": {
+    "variant": "07A",
+    "tags": "07A_bottom",
+    "label": "TORSO SWING · bottom",
+    "bar": [
+     0.0,
+     -0.2104,
+     0.5873
+    ],
+    "shoulder_bar_mm": 652.5,
+    "torso": 46.0,
+    "knee": 35.6,
+    "hipflex": 75.1,
+    "elbow": 4.0,
+    "arm_flex": 2.0,
+    "spine": {
+     "seg": {
+      "pelvis": 42.62958955573026,
+      "lumbar1": 45.229478353181875,
+      "lumbar2": 47.829478353181834,
+      "thoracic": 50.54795720974657
+     },
+     "joint": {
+      "at_Spine02": 2.5998887974516123,
+      "at_Spine01": 2.599999999999959,
+      "at_Spine": 2.7184788565647366
+     },
+     "lumbar_flex_deg": 5.199888797451571,
+     "thoracic_flex_deg": 2.7184788565647366,
+     "pelvis_deg": 42.62958955573026,
+     "bow_mm": 6.405506162996817,
+     "radius_m": 3.5003357704682636,
+     "chord_m": 0.4233287809321788,
+     "torso_incline": 52.0
+    },
+    "grip": {
+     "Left": {
+      "grip_contact_mm": -1.27,
+      "wrap_mean_deg": 109.4,
+      "bone_clear_mm": 17.57
+     },
+     "Right": {
+      "grip_contact_mm": 1.26,
+      "wrap_mean_deg": 115.6,
+      "bone_clear_mm": 14.9
+     }
+    },
+    "com": {
+     "ap_mm": 91.0,
+     "margin_mm": 28.9
+    },
+    "verdict": "PASS",
+    "fails": [],
+    "warnings": [],
+    "checks": [
+     {
+      "name": "CoM 지지면 내부",
+      "value": 28.91,
+      "limit": ">= 0",
+      "level": "PASS",
+      "ok": true,
+      "group": "물리",
+      "unit": ""
+     },
+     {
+      "name": "지지면 경계 여유",
+      "value": 28.91,
+      "limit": ">= 10",
+      "level": "PASS",
+      "ok": true,
+      "group": "물리",
+      "unit": ""
+     },
+     {
+      "name": "CoM 기준점 오프셋",
+      "value": 74.16,
+      "limit": "±110",
+      "level": "PASS",
+      "ok": true,
+      "group": "물리",
+      "unit": ""
+     },
+     {
+      "name": "knee_flexion 캘리브레이션",
+      "value": 35.6,
+      "limit": "[13,41]",
+      "level": "PASS",
+      "ok": true,
+      "group": "해부",
+      "unit": ""
+     },
+     {
+      "name": "hip_flexion 캘리브레이션",
+      "value": 75.1,
+      "limit": "[50,100]",
+      "level": "PASS",
+      "ok": true,
+      "group": "해부",
+      "unit": ""
+     },
+     {
+      "name": "torso_incline 캘리브레이션",
+      "value": 46.0,
+      "limit": "[38,59]",
+      "level": "PASS",
+      "ok": true,
+      "group": "해부",
+      "unit": ""
+     },
+     {
+      "name": "ankle_df_demand 캘리브레이션",
+      "value": 6.3,
+      "limit": "[-5,35]",
+      "level": "PASS",
+      "ok": true,
+      "group": "해부",
+      "unit": ""
+     },
+     {
+      "name": "ROM knee_flexion",
+      "value": 35.6,
+      "limit": "<= 140",
+      "level": "PASS",
+      "ok": true,
+      "group": "해부",
+      "unit": ""
+     },
+     {
+      "name": "ROM elbow_flexion",
+      "value": 4.0,
+      "limit": "<= 145",
+      "level": "PASS",
+      "ok": true,
+      "group": "해부",
+      "unit": ""
+     },
+     {
+      "name": "ROM shoulder_flexion",
+      "value": 2.0,
+      "limit": "<= 175",
+      "level": "PASS",
+      "ok": true,
+      "group": "해부",
+      "unit": ""
+     },
+     {
+      "name": "카메라 yaw",
+      "value": 8.0,
+      "limit": "<= 10",
+      "level": "PASS",
+      "ok": true,
+      "group": "측정",
+      "unit": ""
+     },
+     {
+      "name": "투영 오차(몸통)",
+      "value": 0.19,
+      "limit": "<= 3.0",
+      "level": "PASS",
+      "ok": true,
+      "group": "측정",
+      "unit": ""
+     },
+     {
+      "name": "투영 오차(정강이)",
+      "value": 0.03,
+      "limit": "<= 3.0",
+      "level": "PASS",
+      "ok": true,
+      "group": "측정",
+      "unit": ""
+     },
+     {
+      "name": "무팔 CoM 지지면 여유",
+      "value": 41.26,
+      "limit": ">= 0",
+      "level": "PASS",
+      "ok": true,
+      "group": "물리",
+      "unit": ""
+     },
+     {
+      "name": "바 축 수평",
+      "value": 0.0,
+      "limit": "≤2.5",
+      "level": "PASS",
+      "ok": true,
+      "group": "기구",
+      "unit": ""
+     },
+     {
+      "name": "플레이트-바닥 여유",
+      "value": 424.84,
+      "limit": ">= 25",
+      "level": "PASS",
+      "ok": true,
+      "group": "기구",
+      "unit": ""
+     },
+     {
+      "name": "바-정강이 수평거리",
+      "value": 174.6,
+      "limit": "[-25,350]",
+      "level": "PASS",
+      "ok": true,
+      "group": "기구",
+      "unit": ""
+     },
+     {
+      "name": "바-몸통 여유(앞)",
+      "value": "골반 아래",
+      "limit": "—",
+      "level": "PASS",
+      "ok": true,
+      "group": "기구",
+      "unit": ""
+     },
+     {
+      "name": "바가 어깨 아래",
+      "value": 651.12,
+      "limit": "[0,820]",
+      "level": "PASS",
+      "ok": true,
+      "group": "기구",
+      "unit": ""
+     },
+     {
+      "name": "그립 접촉(grip_contact)",
+      "value": -1.27,
+      "limit": "[-6,4]",
+      "level": "PASS",
+      "ok": true,
+      "group": "그립",
+      "unit": "mm"
+     },
+     {
+      "name": "그립 손가락 뼈 여유",
+      "value": 17.57,
+      "limit": ">= 2",
+      "level": "PASS",
+      "ok": true,
+      "group": "그립",
+      "unit": "mm"
+     },
+     {
+      "name": "그립 감싼 각도(4지 평균)",
+      "value": 109.4,
+      "limit": ">= 100",
+      "level": "PASS",
+      "ok": true,
+      "group": "그립",
+      "unit": "°"
+     },
+     {
+      "name": "그립 감싼 각도(최소 지)",
+      "value": 91.0,
+      "limit": ">= 75",
+      "level": "PASS",
+      "ok": true,
+      "group": "그립",
+      "unit": "°"
+     },
+     {
+      "name": "요추 굴곡(의도: 중립)",
+      "value": 5.2,
+      "limit": "<= 10",
+      "level": "PASS",
+      "ok": true,
+      "group": "척추",
+      "unit": "°"
+     },
+     {
+      "name": "요추 곡률(궁 높이)",
+      "value": 6.4,
+      "limit": "<= 10",
+      "level": "PASS",
+      "ok": true,
+      "group": "척추",
+      "unit": "mm"
+     },
+     {
+      "name": "흉추 굴곡",
+      "value": 2.7,
+      "limit": "<= 25",
+      "level": "PASS",
+      "ok": true,
+      "group": "척추",
+      "unit": "°"
+     },
+     {
+      "name": "양발 접지 높이차",
+      "value": 0.0,
+      "limit": "<= 2.0",
+      "level": "PASS",
+      "ok": true,
+      "group": "접지",
+      "unit": "mm"
+     },
+     {
+      "name": "그립 잔차 L",
+      "value": 2.08,
+      "limit": "<= 5.0",
+      "level": "PASS",
+      "ok": true,
+      "group": "그립",
+      "unit": "mm"
+     },
+     {
+      "name": "그립 잔차 R",
+      "value": 2.08,
+      "limit": "<= 5.0",
+      "level": "PASS",
+      "ok": true,
+      "group": "그립",
+      "unit": "mm"
+     }
+    ],
+    "metrics": {
+     "com_ap_mm": 91.0,
+     "support_center_mm": 16.8,
+     "ref_mm": 16.8,
+     "span_mm": 239.8,
+     "margin_mm": 28.9,
+     "offset_mm": 74.2,
+     "offset_center_mm": 74.2,
+     "hip_back_mm": 140.9,
+     "hip_minus_knee_mm": 333.6,
+     "shin_torso_parallel": 39.7,
+     "knee_flexion": 35.6,
+     "hip_flexion": 75.1,
+     "torso": 46.0,
+     "shin": 6.3,
+     "arm_free_ap_mm": 78.6,
+     "arm_free_margin_mm": 41.3,
+     "com_body_ap_mm": 27.2,
+     "source": "model",
+     "bar": {
+      "axis_point": [
+       0.0,
+       -0.2104,
+       0.5873
+      ],
+      "axis_z_mm": 587.3,
+      "shaft_r_mm": 14.0,
+      "total_mass_kg": 40.0,
+      "plate_floor_gap_mm": 424.84,
+      "shin_gap_mm": 174.6,
+      "bar_over_midfoot_mm": 210.4,
+      "plates": [
+       10.0
+      ],
+      "grip": {
+       "grip_contact_mm": -1.27,
+       "bone_clear_mm": 17.57,
+       "wrap_mean_deg": 109.4,
+       "wrap_min_deg": 91.0,
+       "palm_gap_mm": -1.27
+      },
+      "spine": {
+       "lumbar_flex_deg": 5.2,
+       "thoracic_flex_deg": 2.7,
+       "pelvis_deg": 42.6,
+       "bow_mm": 6.4,
+       "radius_m": 3.5
+      }
+     }
+    }
+   },
+   "top": {
+    "variant": "07A",
+    "tags": "07A_top",
+    "label": "TORSO SWING · top",
+    "bar": [
+     0.0,
+     -0.104,
+     0.6696
+    ],
+    "shoulder_bar_mm": 652.5,
+    "torso": 31.3,
+    "knee": 35.6,
+    "hipflex": 60.6,
+    "elbow": 4.0,
+    "arm_flex": 2.0,
+    "spine": {
+     "seg": {
+      "pelvis": 29.029589555730276,
+      "lumbar1": 30.82947835318187,
+      "lumbar2": 32.62947835318185,
+      "thoracic": 34.547957209746485
+     },
+     "joint": {
+      "at_Spine02": 1.7998887974515938,
+      "at_Spine01": 1.799999999999983,
+      "at_Spine": 1.918478856564633
+     },
+     "lumbar_flex_deg": 3.5998887974515767,
+     "thoracic_flex_deg": 1.918478856564633,
+     "pelvis_deg": 29.029589555730276,
+     "bow_mm": 4.4353175945957215,
+     "radius_m": 5.05640580472405,
+     "chord_m": 0.4234801493343088,
+     "torso_incline": 36.0
+    },
+    "grip": {
+     "Left": {
+      "grip_contact_mm": -1.01,
+      "wrap_mean_deg": 107.8,
+      "bone_clear_mm": 18.0
+     },
+     "Right": {
+      "grip_contact_mm": 0.99,
+      "wrap_mean_deg": 117.7,
+      "bone_clear_mm": 14.46
+     }
+    },
+    "com": {
+     "ap_mm": 21.5,
+     "margin_mm": 98.2
+    },
+    "verdict": "FAIL",
+    "fails": [
+     "torso_incline 캘리브레이션"
+    ],
+    "warnings": [],
+    "checks": [
+     {
+      "name": "CoM 지지면 내부",
+      "value": 98.19,
+      "limit": ">= 0",
+      "level": "PASS",
+      "ok": true,
+      "group": "물리",
+      "unit": ""
+     },
+     {
+      "name": "지지면 경계 여유",
+      "value": 98.19,
+      "limit": ">= 10",
+      "level": "PASS",
+      "ok": true,
+      "group": "물리",
+      "unit": ""
+     },
+     {
+      "name": "CoM 기준점 오프셋",
+      "value": 4.73,
+      "limit": "±110",
+      "level": "PASS",
+      "ok": true,
+      "group": "물리",
+      "unit": ""
+     },
+     {
+      "name": "knee_flexion 캘리브레이션",
+      "value": 35.6,
+      "limit": "[13,41]",
+      "level": "PASS",
+      "ok": true,
+      "group": "해부",
+      "unit": ""
+     },
+     {
+      "name": "hip_flexion 캘리브레이션",
+      "value": 60.6,
+      "limit": "[50,100]",
+      "level": "PASS",
+      "ok": true,
+      "group": "해부",
+      "unit": ""
+     },
+     {
+      "name": "torso_incline 캘리브레이션",
+      "value": 31.3,
+      "limit": "[38,59]",
+      "level": "FAIL",
+      "ok": false,
+      "group": "해부",
+      "unit": ""
+     },
+     {
+      "name": "ankle_df_demand 캘리브레이션",
+      "value": 6.3,
+      "limit": "[-5,35]",
+      "level": "PASS",
+      "ok": true,
+      "group": "해부",
+      "unit": ""
+     },
+     {
+      "name": "ROM knee_flexion",
+      "value": 35.6,
+      "limit": "<= 140",
+      "level": "PASS",
+      "ok": true,
+      "group": "해부",
+      "unit": ""
+     },
+     {
+      "name": "ROM elbow_flexion",
+      "value": 4.0,
+      "limit": "<= 145",
+      "level": "PASS",
+      "ok": true,
+      "group": "해부",
+      "unit": ""
+     },
+     {
+      "name": "ROM shoulder_flexion",
+      "value": 2.0,
+      "limit": "<= 175",
+      "level": "PASS",
+      "ok": true,
+      "group": "해부",
+      "unit": ""
+     },
+     {
+      "name": "카메라 yaw",
+      "value": 8.0,
+      "limit": "<= 10",
+      "level": "PASS",
+      "ok": true,
+      "group": "측정",
+      "unit": ""
+     },
+     {
+      "name": "투영 오차(몸통)",
+      "value": 0.04,
+      "limit": "<= 3.0",
+      "level": "PASS",
+      "ok": true,
+      "group": "측정",
+      "unit": ""
+     },
+     {
+      "name": "투영 오차(정강이)",
+      "value": 0.03,
+      "limit": "<= 3.0",
+      "level": "PASS",
+      "ok": true,
+      "group": "측정",
+      "unit": ""
+     },
+     {
+      "name": "무팔 CoM 지지면 여유",
+      "value": 106.44,
+      "limit": ">= 0",
+      "level": "PASS",
+      "ok": true,
+      "group": "물리",
+      "unit": ""
+     },
+     {
+      "name": "바 축 수평",
+      "value": 0.0,
+      "limit": "≤2.5",
+      "level": "PASS",
+      "ok": true,
+      "group": "기구",
+      "unit": ""
+     },
+     {
+      "name": "플레이트-바닥 여유",
+      "value": 507.13,
+      "limit": ">= 25",
+      "level": "PASS",
+      "ok": true,
+      "group": "기구",
+      "unit": ""
+     },
+     {
+      "name": "바-정강이 수평거리",
+      "value": 59.1,
+      "limit": "[-25,350]",
+      "level": "PASS",
+      "ok": true,
+      "group": "기구",
+      "unit": ""
+     },
+     {
+      "name": "바-몸통 여유(앞)",
+      "value": "골반 아래",
+      "limit": "—",
+      "level": "PASS",
+      "ok": true,
+      "group": "기구",
+      "unit": ""
+     },
+     {
+      "name": "바가 어깨 아래",
+      "value": 650.76,
+      "limit": "[0,820]",
+      "level": "PASS",
+      "ok": true,
+      "group": "기구",
+      "unit": ""
+     },
+     {
+      "name": "그립 접촉(grip_contact)",
+      "value": -1.01,
+      "limit": "[-6,4]",
+      "level": "PASS",
+      "ok": true,
+      "group": "그립",
+      "unit": "mm"
+     },
+     {
+      "name": "그립 손가락 뼈 여유",
+      "value": 18.0,
+      "limit": ">= 2",
+      "level": "PASS",
+      "ok": true,
+      "group": "그립",
+      "unit": "mm"
+     },
+     {
+      "name": "그립 감싼 각도(4지 평균)",
+      "value": 107.8,
+      "limit": ">= 100",
+      "level": "PASS",
+      "ok": true,
+      "group": "그립",
+      "unit": "°"
+     },
+     {
+      "name": "그립 감싼 각도(최소 지)",
+      "value": 89.9,
+      "limit": ">= 75",
+      "level": "PASS",
+      "ok": true,
+      "group": "그립",
+      "unit": "°"
+     },
+     {
+      "name": "요추 굴곡(의도: 중립)",
+      "value": 3.6,
+      "limit": "<= 10",
+      "level": "PASS",
+      "ok": true,
+      "group": "척추",
+      "unit": "°"
+     },
+     {
+      "name": "요추 곡률(궁 높이)",
+      "value": 4.4,
+      "limit": "<= 10",
+      "level": "PASS",
+      "ok": true,
+      "group": "척추",
+      "unit": "mm"
+     },
+     {
+      "name": "흉추 굴곡",
+      "value": 1.9,
+      "limit": "<= 25",
+      "level": "PASS",
+      "ok": true,
+      "group": "척추",
+      "unit": "°"
+     },
+     {
+      "name": "양발 접지 높이차",
+      "value": 0.0,
+      "limit": "<= 2.0",
+      "level": "PASS",
+      "ok": true,
+      "group": "접지",
+      "unit": "mm"
+     },
+     {
+      "name": "그립 잔차 L",
+      "value": 2.24,
+      "limit": "<= 5.0",
+      "level": "PASS",
+      "ok": true,
+      "group": "그립",
+      "unit": "mm"
+     },
+     {
+      "name": "그립 잔차 R",
+      "value": 2.24,
+      "limit": "<= 5.0",
+      "level": "PASS",
+      "ok": true,
+      "group": "그립",
+      "unit": "mm"
+     }
+    ],
+    "metrics": {
+     "com_ap_mm": 21.5,
+     "support_center_mm": 16.8,
+     "ref_mm": 16.8,
+     "span_mm": 239.8,
+     "margin_mm": 98.2,
+     "offset_mm": 4.7,
+     "offset_center_mm": 4.7,
+     "hip_back_mm": 140.9,
+     "hip_minus_knee_mm": 333.6,
+     "shin_torso_parallel": 25.0,
+     "knee_flexion": 35.6,
+     "hip_flexion": 60.6,
+     "torso": 31.3,
+     "shin": 6.3,
+     "arm_free_ap_mm": 13.3,
+     "arm_free_margin_mm": 106.4,
+     "com_body_ap_mm": -22.4,
+     "source": "model",
+     "bar": {
+      "axis_point": [
+       0.0,
+       -0.104,
+       0.6696
+      ],
+      "axis_z_mm": 669.6,
+      "shaft_r_mm": 14.0,
+      "total_mass_kg": 40.0,
+      "plate_floor_gap_mm": 507.13,
+      "shin_gap_mm": 59.1,
+      "bar_over_midfoot_mm": 104.0,
+      "plates": [
+       10.0
+      ],
+      "grip": {
+       "grip_contact_mm": -1.01,
+       "bone_clear_mm": 18.0,
+       "wrap_mean_deg": 107.8,
+       "wrap_min_deg": 89.9,
+       "palm_gap_mm": -1.01
+      },
+      "spine": {
+       "lumbar_flex_deg": 3.6,
+       "thoracic_flex_deg": 1.9,
+       "pelvis_deg": 29.0,
+       "bow_mm": 4.4,
+       "radius_m": 5.1
+      }
+     }
+    }
+   }
+  },
+  "B": {
+   "swing_deg": 0.0,
+   "bar_rise_mm": 302.6,
+   "shoulder_bar_change_mm": -297.3,
+   "top_arm": {
+    "arm_flex": -80.0,
+    "elbow": 120.0,
+    "cost_mm": 133.16
+   },
+   "bottom": {
+    "variant": "07B",
+    "tags": "07B_bottom",
+    "label": "LOCKED HINGE · bottom",
+    "bar": [
+     0.0,
+     -0.2104,
+     0.5873
+    ],
+    "shoulder_bar_mm": 652.5,
+    "torso": 46.0,
+    "knee": 35.6,
+    "hipflex": 75.1,
+    "elbow": 4.0,
+    "arm_flex": 2.0,
+    "spine": {
+     "seg": {
+      "pelvis": 42.62958955573026,
+      "lumbar1": 45.229478353181875,
+      "lumbar2": 47.829478353181834,
+      "thoracic": 50.54795720974657
+     },
+     "joint": {
+      "at_Spine02": 2.5998887974516123,
+      "at_Spine01": 2.599999999999959,
+      "at_Spine": 2.7184788565647366
+     },
+     "lumbar_flex_deg": 5.199888797451571,
+     "thoracic_flex_deg": 2.7184788565647366,
+     "pelvis_deg": 42.62958955573026,
+     "bow_mm": 6.405506162996817,
+     "radius_m": 3.5003357704682636,
+     "chord_m": 0.4233287809321788,
+     "torso_incline": 52.0
+    },
+    "grip": {
+     "Left": {
+      "grip_contact_mm": -1.27,
+      "wrap_mean_deg": 109.4,
+      "bone_clear_mm": 17.57
+     },
+     "Right": {
+      "grip_contact_mm": 1.26,
+      "wrap_mean_deg": 115.6,
+      "bone_clear_mm": 14.9
+     }
+    },
+    "com": {
+     "ap_mm": 91.0,
+     "margin_mm": 28.9
+    },
+    "verdict": "PASS",
+    "fails": [],
+    "warnings": [],
+    "checks": [
+     {
+      "name": "CoM 지지면 내부",
+      "value": 28.91,
+      "limit": ">= 0",
+      "level": "PASS",
+      "ok": true,
+      "group": "물리",
+      "unit": ""
+     },
+     {
+      "name": "지지면 경계 여유",
+      "value": 28.91,
+      "limit": ">= 10",
+      "level": "PASS",
+      "ok": true,
+      "group": "물리",
+      "unit": ""
+     },
+     {
+      "name": "CoM 기준점 오프셋",
+      "value": 74.16,
+      "limit": "±110",
+      "level": "PASS",
+      "ok": true,
+      "group": "물리",
+      "unit": ""
+     },
+     {
+      "name": "knee_flexion 캘리브레이션",
+      "value": 35.6,
+      "limit": "[13,41]",
+      "level": "PASS",
+      "ok": true,
+      "group": "해부",
+      "unit": ""
+     },
+     {
+      "name": "hip_flexion 캘리브레이션",
+      "value": 75.1,
+      "limit": "[50,100]",
+      "level": "PASS",
+      "ok": true,
+      "group": "해부",
+      "unit": ""
+     },
+     {
+      "name": "torso_incline 캘리브레이션",
+      "value": 46.0,
+      "limit": "[38,59]",
+      "level": "PASS",
+      "ok": true,
+      "group": "해부",
+      "unit": ""
+     },
+     {
+      "name": "ankle_df_demand 캘리브레이션",
+      "value": 6.3,
+      "limit": "[-5,35]",
+      "level": "PASS",
+      "ok": true,
+      "group": "해부",
+      "unit": ""
+     },
+     {
+      "name": "ROM knee_flexion",
+      "value": 35.6,
+      "limit": "<= 140",
+      "level": "PASS",
+      "ok": true,
+      "group": "해부",
+      "unit": ""
+     },
+     {
+      "name": "ROM elbow_flexion",
+      "value": 4.0,
+      "limit": "<= 145",
+      "level": "PASS",
+      "ok": true,
+      "group": "해부",
+      "unit": ""
+     },
+     {
+      "name": "ROM shoulder_flexion",
+      "value": 2.0,
+      "limit": "<= 175",
+      "level": "PASS",
+      "ok": true,
+      "group": "해부",
+      "unit": ""
+     },
+     {
+      "name": "카메라 yaw",
+      "value": 8.0,
+      "limit": "<= 10",
+      "level": "PASS",
+      "ok": true,
+      "group": "측정",
+      "unit": ""
+     },
+     {
+      "name": "투영 오차(몸통)",
+      "value": 0.19,
+      "limit": "<= 3.0",
+      "level": "PASS",
+      "ok": true,
+      "group": "측정",
+      "unit": ""
+     },
+     {
+      "name": "투영 오차(정강이)",
+      "value": 0.03,
+      "limit": "<= 3.0",
+      "level": "PASS",
+      "ok": true,
+      "group": "측정",
+      "unit": ""
+     },
+     {
+      "name": "무팔 CoM 지지면 여유",
+      "value": 41.26,
+      "limit": ">= 0",
+      "level": "PASS",
+      "ok": true,
+      "group": "물리",
+      "unit": ""
+     },
+     {
+      "name": "바 축 수평",
+      "value": 0.0,
+      "limit": "≤2.5",
+      "level": "PASS",
+      "ok": true,
+      "group": "기구",
+      "unit": ""
+     },
+     {
+      "name": "플레이트-바닥 여유",
+      "value": 424.84,
+      "limit": ">= 25",
+      "level": "PASS",
+      "ok": true,
+      "group": "기구",
+      "unit": ""
+     },
+     {
+      "name": "바-정강이 수평거리",
+      "value": 174.6,
+      "limit": "[-25,350]",
+      "level": "PASS",
+      "ok": true,
+      "group": "기구",
+      "unit": ""
+     },
+     {
+      "name": "바-몸통 여유(앞)",
+      "value": "골반 아래",
+      "limit": "—",
+      "level": "PASS",
+      "ok": true,
+      "group": "기구",
+      "unit": ""
+     },
+     {
+      "name": "바가 어깨 아래",
+      "value": 651.12,
+      "limit": "[0,820]",
+      "level": "PASS",
+      "ok": true,
+      "group": "기구",
+      "unit": ""
+     },
+     {
+      "name": "그립 접촉(grip_contact)",
+      "value": -1.27,
+      "limit": "[-6,4]",
+      "level": "PASS",
+      "ok": true,
+      "group": "그립",
+      "unit": "mm"
+     },
+     {
+      "name": "그립 손가락 뼈 여유",
+      "value": 17.57,
+      "limit": ">= 2",
+      "level": "PASS",
+      "ok": true,
+      "group": "그립",
+      "unit": "mm"
+     },
+     {
+      "name": "그립 감싼 각도(4지 평균)",
+      "value": 109.4,
+      "limit": ">= 100",
+      "level": "PASS",
+      "ok": true,
+      "group": "그립",
+      "unit": "°"
+     },
+     {
+      "name": "그립 감싼 각도(최소 지)",
+      "value": 91.0,
+      "limit": ">= 75",
+      "level": "PASS",
+      "ok": true,
+      "group": "그립",
+      "unit": "°"
+     },
+     {
+      "name": "요추 굴곡(의도: 중립)",
+      "value": 5.2,
+      "limit": "<= 10",
+      "level": "PASS",
+      "ok": true,
+      "group": "척추",
+      "unit": "°"
+     },
+     {
+      "name": "요추 곡률(궁 높이)",
+      "value": 6.4,
+      "limit": "<= 10",
+      "level": "PASS",
+      "ok": true,
+      "group": "척추",
+      "unit": "mm"
+     },
+     {
+      "name": "흉추 굴곡",
+      "value": 2.7,
+      "limit": "<= 25",
+      "level": "PASS",
+      "ok": true,
+      "group": "척추",
+      "unit": "°"
+     },
+     {
+      "name": "양발 접지 높이차",
+      "value": 0.0,
+      "limit": "<= 2.0",
+      "level": "PASS",
+      "ok": true,
+      "group": "접지",
+      "unit": "mm"
+     },
+     {
+      "name": "그립 잔차 L",
+      "value": 2.08,
+      "limit": "<= 5.0",
+      "level": "PASS",
+      "ok": true,
+      "group": "그립",
+      "unit": "mm"
+     },
+     {
+      "name": "그립 잔차 R",
+      "value": 2.08,
+      "limit": "<= 5.0",
+      "level": "PASS",
+      "ok": true,
+      "group": "그립",
+      "unit": "mm"
+     }
+    ],
+    "metrics": {
+     "com_ap_mm": 91.0,
+     "support_center_mm": 16.8,
+     "ref_mm": 16.8,
+     "span_mm": 239.8,
+     "margin_mm": 28.9,
+     "offset_mm": 74.2,
+     "offset_center_mm": 74.2,
+     "hip_back_mm": 140.9,
+     "hip_minus_knee_mm": 333.6,
+     "shin_torso_parallel": 39.7,
+     "knee_flexion": 35.6,
+     "hip_flexion": 75.1,
+     "torso": 46.0,
+     "shin": 6.3,
+     "arm_free_ap_mm": 78.6,
+     "arm_free_margin_mm": 41.3,
+     "com_body_ap_mm": 27.2,
+     "source": "model",
+     "bar": {
+      "axis_point": [
+       0.0,
+       -0.2104,
+       0.5873
+      ],
+      "axis_z_mm": 587.3,
+      "shaft_r_mm": 14.0,
+      "total_mass_kg": 40.0,
+      "plate_floor_gap_mm": 424.84,
+      "shin_gap_mm": 174.6,
+      "bar_over_midfoot_mm": 210.4,
+      "plates": [
+       10.0
+      ],
+      "grip": {
+       "grip_contact_mm": -1.27,
+       "bone_clear_mm": 17.57,
+       "wrap_mean_deg": 109.4,
+       "wrap_min_deg": 91.0,
+       "palm_gap_mm": -1.27
+      },
+      "spine": {
+       "lumbar_flex_deg": 5.2,
+       "thoracic_flex_deg": 2.7,
+       "pelvis_deg": 42.6,
+       "bow_mm": 6.4,
+       "radius_m": 3.5
+      }
+     }
+    }
+   },
+   "top": {
+    "variant": "07B",
+    "tags": "07B_top",
+    "label": "LOCKED HINGE · top",
+    "bar": [
+     0.0,
+     -0.1258,
+     0.8899
+    ],
+    "shoulder_bar_mm": 355.2,
+    "torso": 46.0,
+    "knee": 35.6,
+    "hipflex": 75.1,
+    "elbow": 120.0,
+    "arm_flex": -80.0,
+    "spine": {
+     "seg": {
+      "pelvis": 42.62958955573026,
+      "lumbar1": 45.229478353181875,
+      "lumbar2": 47.829478353181834,
+      "thoracic": 50.54795720974657
+     },
+     "joint": {
+      "at_Spine02": 2.5998887974516123,
+      "at_Spine01": 2.599999999999959,
+      "at_Spine": 2.7184788565647366
+     },
+     "lumbar_flex_deg": 5.199888797451571,
+     "thoracic_flex_deg": 2.7184788565647366,
+     "pelvis_deg": 42.62958955573026,
+     "bow_mm": 6.405506162996817,
+     "radius_m": 3.5003357704682636,
+     "chord_m": 0.4233287809321788,
+     "torso_incline": 52.0
+    },
+    "grip": {
+     "Left": {
+      "grip_contact_mm": -0.85,
+      "wrap_mean_deg": 101.8,
+      "bone_clear_mm": 19.4
+     },
+     "Right": {
+      "grip_contact_mm": 0.89,
+      "wrap_mean_deg": 125.3,
+      "bone_clear_mm": 12.55
+     }
+    },
+    "com": {
+     "ap_mm": 51.0,
+     "margin_mm": 68.7
+    },
+    "verdict": "PASS",
+    "fails": [],
+    "warnings": [],
+    "checks": [
+     {
+      "name": "CoM 지지면 내부",
+      "value": 68.74,
+      "limit": ">= 0",
+      "level": "PASS",
+      "ok": true,
+      "group": "물리",
+      "unit": ""
+     },
+     {
+      "name": "지지면 경계 여유",
+      "value": 68.74,
+      "limit": ">= 10",
+      "level": "PASS",
+      "ok": true,
+      "group": "물리",
+      "unit": ""
+     },
+     {
+      "name": "CoM 기준점 오프셋",
+      "value": 34.16,
+      "limit": "±110",
+      "level": "PASS",
+      "ok": true,
+      "group": "물리",
+      "unit": ""
+     },
+     {
+      "name": "knee_flexion 캘리브레이션",
+      "value": 35.6,
+      "limit": "[13,41]",
+      "level": "PASS",
+      "ok": true,
+      "group": "해부",
+      "unit": ""
+     },
+     {
+      "name": "hip_flexion 캘리브레이션",
+      "value": 75.1,
+      "limit": "[50,100]",
+      "level": "PASS",
+      "ok": true,
+      "group": "해부",
+      "unit": ""
+     },
+     {
+      "name": "torso_incline 캘리브레이션",
+      "value": 46.0,
+      "limit": "[38,59]",
+      "level": "PASS",
+      "ok": true,
+      "group": "해부",
+      "unit": ""
+     },
+     {
+      "name": "ankle_df_demand 캘리브레이션",
+      "value": 6.3,
+      "limit": "[-5,35]",
+      "level": "PASS",
+      "ok": true,
+      "group": "해부",
+      "unit": ""
+     },
+     {
+      "name": "ROM knee_flexion",
+      "value": 35.6,
+      "limit": "<= 140",
+      "level": "PASS",
+      "ok": true,
+      "group": "해부",
+      "unit": ""
+     },
+     {
+      "name": "ROM elbow_flexion",
+      "value": 120.0,
+      "limit": "<= 145",
+      "level": "PASS",
+      "ok": true,
+      "group": "해부",
+      "unit": ""
+     },
+     {
+      "name": "ROM shoulder_flexion",
+      "value": -80.0,
+      "limit": "<= 175",
+      "level": "PASS",
+      "ok": true,
+      "group": "해부",
+      "unit": ""
+     },
+     {
+      "name": "카메라 yaw",
+      "value": 8.0,
+      "limit": "<= 10",
+      "level": "PASS",
+      "ok": true,
+      "group": "측정",
+      "unit": ""
+     },
+     {
+      "name": "투영 오차(몸통)",
+      "value": 0.19,
+      "limit": "<= 3.0",
+      "level": "PASS",
+      "ok": true,
+      "group": "측정",
+      "unit": ""
+     },
+     {
+      "name": "투영 오차(정강이)",
+      "value": 0.03,
+      "limit": "<= 3.0",
+      "level": "PASS",
+      "ok": true,
+      "group": "측정",
+      "unit": ""
+     },
+     {
+      "name": "무팔 CoM 지지면 여유",
+      "value": 67.61,
+      "limit": ">= 0",
+      "level": "PASS",
+      "ok": true,
+      "group": "물리",
+      "unit": ""
+     },
+     {
+      "name": "바 축 수평",
+      "value": 0.0,
+      "limit": "≤2.5",
+      "level": "PASS",
+      "ok": true,
+      "group": "기구",
+      "unit": ""
+     },
+     {
+      "name": "플레이트-바닥 여유",
+      "value": 727.42,
+      "limit": ">= 25",
+      "level": "PASS",
+      "ok": true,
+      "group": "기구",
+      "unit": ""
+     },
+     {
+      "name": "바-정강이 수평거리",
+      "value": 56.58,
+      "limit": "[-25,350]",
+      "level": "PASS",
+      "ok": true,
+      "group": "기구",
+      "unit": ""
+     },
+     {
+      "name": "바-몸통 여유(앞)",
+      "value": "골반 아래",
+      "limit": "—",
+      "level": "PASS",
+      "ok": true,
+      "group": "기구",
+      "unit": ""
+     },
+     {
+      "name": "바가 어깨 아래",
+      "value": 348.54,
+      "limit": "[0,820]",
+      "level": "PASS",
+      "ok": true,
+      "group": "기구",
+      "unit": ""
+     },
+     {
+      "name": "그립 접촉(grip_contact)",
+      "value": -0.85,
+      "limit": "[-6,4]",
+      "level": "PASS",
+      "ok": true,
+      "group": "그립",
+      "unit": "mm"
+     },
+     {
+      "name": "그립 손가락 뼈 여유",
+      "value": 19.4,
+      "limit": ">= 2",
+      "level": "PASS",
+      "ok": true,
+      "group": "그립",
+      "unit": "mm"
+     },
+     {
+      "name": "그립 감싼 각도(4지 평균)",
+      "value": 101.8,
+      "limit": ">= 100",
+      "level": "PASS",
+      "ok": true,
+      "group": "그립",
+      "unit": "°"
+     },
+     {
+      "name": "그립 감싼 각도(최소 지)",
+      "value": 85.9,
+      "limit": ">= 75",
+      "level": "PASS",
+      "ok": true,
+      "group": "그립",
+      "unit": "°"
+     },
+     {
+      "name": "요추 굴곡(의도: 중립)",
+      "value": 5.2,
+      "limit": "<= 10",
+      "level": "PASS",
+      "ok": true,
+      "group": "척추",
+      "unit": "°"
+     },
+     {
+      "name": "요추 곡률(궁 높이)",
+      "value": 6.4,
+      "limit": "<= 10",
+      "level": "PASS",
+      "ok": true,
+      "group": "척추",
+      "unit": "mm"
+     },
+     {
+      "name": "흉추 굴곡",
+      "value": 2.7,
+      "limit": "<= 25",
+      "level": "PASS",
+      "ok": true,
+      "group": "척추",
+      "unit": "°"
+     },
+     {
+      "name": "양발 접지 높이차",
+      "value": 0.0,
+      "limit": "<= 2.0",
+      "level": "PASS",
+      "ok": true,
+      "group": "접지",
+      "unit": "mm"
+     },
+     {
+      "name": "그립 잔차 L",
+      "value": 4.0,
+      "limit": "<= 5.0",
+      "level": "PASS",
+      "ok": true,
+      "group": "그립",
+      "unit": "mm"
+     },
+     {
+      "name": "그립 잔차 R",
+      "value": 4.0,
+      "limit": "<= 5.0",
+      "level": "PASS",
+      "ok": true,
+      "group": "그립",
+      "unit": "mm"
+     }
+    ],
+    "metrics": {
+     "com_ap_mm": 51.0,
+     "support_center_mm": 16.8,
+     "ref_mm": 16.8,
+     "span_mm": 239.8,
+     "margin_mm": 68.7,
+     "offset_mm": 34.2,
+     "offset_center_mm": 34.2,
+     "hip_back_mm": 140.9,
+     "hip_minus_knee_mm": 333.6,
+     "shin_torso_parallel": 39.7,
+     "knee_flexion": 35.6,
+     "hip_flexion": 75.1,
+     "torso": 46.0,
+     "shin": 6.3,
+     "arm_free_ap_mm": 52.1,
+     "arm_free_margin_mm": 67.6,
+     "com_body_ap_mm": 11.1,
+     "source": "model",
+     "bar": {
+      "axis_point": [
+       0.0,
+       -0.1258,
+       0.8899
+      ],
+      "axis_z_mm": 889.9,
+      "shaft_r_mm": 14.0,
+      "total_mass_kg": 40.0,
+      "plate_floor_gap_mm": 727.42,
+      "shin_gap_mm": 56.6,
+      "bar_over_midfoot_mm": 125.8,
+      "plates": [
+       10.0
+      ],
+      "grip": {
+       "grip_contact_mm": -0.85,
+       "bone_clear_mm": 19.4,
+       "wrap_mean_deg": 101.8,
+       "wrap_min_deg": 85.9,
+       "palm_gap_mm": -0.85
+      },
+      "spine": {
+       "lumbar_flex_deg": 5.2,
+       "thoracic_flex_deg": 2.7,
+       "pelvis_deg": 42.6,
+       "bow_mm": 6.4,
+       "radius_m": 3.5
+      }
+     }
+    }
+   }
+  }
+ }
+}

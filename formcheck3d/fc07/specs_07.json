@@ -1,0 +1,234 @@
+{
+ "07B_bottom": {
+  "hip": 29.0103685196836,
+  "shin": 6.290338273664742,
+  "torso": 52.0,
+  "head": -28.6,
+  "arm_flex": 2.0,
+  "arm_abd": 6.0,
+  "elbow": 4.0,
+  "wrist": 0.0,
+  "ankle": 0.0,
+  "toe": 0.0,
+  "pelvis": 0.0,
+  "leg_out": 8.0,
+  "shin_out": 2.0,
+  "foot_yaw": 6.0,
+  "fingers": "bar_grip",
+  "palm": [
+   0.0,
+   0.62,
+   -0.78
+  ],
+  "profile": "neutral",
+  "id": "07B_bottom",
+  "variant": "B",
+  "support_mode": "dual_foot",
+  "body_mass_kg": 75.0,
+  "bar_kind": "olympic",
+  "plates_kg": [
+   10.0
+  ],
+  "bar_mode": "hold",
+  "bar_y_m": -0.21042,
+  "bar_z_m": 0.58734,
+  "grip_points": {
+   "Left": [
+    0.25915,
+    -0.21042,
+    0.58734
+   ],
+   "Right": [
+    -0.26657,
+    -0.21042,
+    0.58734
+   ]
+  },
+  "hl": {
+   "red": [],
+   "green": [
+    "LeftArm",
+    "RightArm",
+    "LeftForeArm",
+    "RightForeArm"
+   ]
+  },
+  "com_tol_mm": 110.0,
+  "com_min_margin_mm": 10.0,
+  "label": "LOCKED HINGE · bottom"
+ },
+ "07B_top": {
+  "hip": 29.0103685196836,
+  "shin": 6.290338273664742,
+  "torso": 52.0,
+  "head": -28.6,
+  "arm_flex": -80.0,
+  "arm_abd": 6.0,
+  "elbow": 120.0,
+  "wrist": 0.0,
+  "ankle": 0.0,
+  "toe": 0.0,
+  "pelvis": 0.0,
+  "leg_out": 8.0,
+  "shin_out": 2.0,
+  "foot_yaw": 6.0,
+  "fingers": "bar_grip",
+  "palm": [
+   0.0,
+   0.62,
+   -0.78
+  ],
+  "profile": "neutral",
+  "ankle_R": -2.0,
+  "shin_R": 6.290338273664742,
+  "level_gap_mm": 0.21,
+  "bar_y_m": -0.12576,
+  "bar_z_m": 0.88992,
+  "grip_points": {
+   "Left": [
+    0.25844,
+    -0.12576,
+    0.88992
+   ],
+   "Right": [
+    -0.26659,
+    -0.12576,
+    0.88992
+   ]
+  },
+  "hand_roll": 5.0,
+  "id": "07B_top",
+  "variant": "B",
+  "support_mode": "dual_foot",
+  "body_mass_kg": 75.0,
+  "bar_kind": "olympic",
+  "plates_kg": [
+   10.0
+  ],
+  "bar_mode": "hold",
+  "hl": {
+   "red": [],
+   "green": [
+    "LeftArm",
+    "RightArm",
+    "LeftForeArm",
+    "RightForeArm"
+   ]
+  },
+  "com_tol_mm": 110.0,
+  "com_min_margin_mm": 10.0,
+  "label": "LOCKED HINGE · top"
+ },
+ "07A_bottom": {
+  "hip": 29.0103685196836,
+  "shin": 6.290338273664742,
+  "torso": 52.0,
+  "head": -28.6,
+  "arm_flex": 2.0,
+  "arm_abd": 6.0,
+  "elbow": 4.0,
+  "wrist": 0.0,
+  "ankle": 0.0,
+  "toe": 0.0,
+  "pelvis": 0.0,
+  "leg_out": 8.0,
+  "shin_out": 2.0,
+  "foot_yaw": 6.0,
+  "fingers": "bar_grip",
+  "palm": [
+   0.0,
+   0.62,
+   -0.78
+  ],
+  "profile": "neutral",
+  "id": "07A_bottom",
+  "variant": "A",
+  "support_mode": "dual_foot",
+  "body_mass_kg": 75.0,
+  "bar_kind": "olympic",
+  "plates_kg": [
+   10.0
+  ],
+  "bar_mode": "hold",
+  "bar_y_m": -0.21042,
+  "bar_z_m": 0.58734,
+  "grip_points": {
+   "Left": [
+    0.25915,
+    -0.21042,
+    0.58734
+   ],
+   "Right": [
+    -0.26657,
+    -0.21042,
+    0.58734
+   ]
+  },
+  "hl": {
+   "red": [
+    "ERECTOR_SPINAE",
+    "GLUTES"
+   ],
+   "green": []
+  },
+  "com_tol_mm": 110.0,
+  "com_min_margin_mm": 10.0,
+  "label": "TORSO SWING · bottom"
+ },
+ "07A_top": {
+  "hip": 29.0103685196836,
+  "shin": 6.290338273664742,
+  "torso": 36.0,
+  "head": -19.8,
+  "arm_flex": 2.0,
+  "arm_abd": 6.0,
+  "elbow": 4.0,
+  "wrist": 0.0,
+  "ankle": 0.0,
+  "toe": 0.0,
+  "pelvis": 0.0,
+  "leg_out": 8.0,
+  "shin_out": 2.0,
+  "foot_yaw": 6.0,
+  "fingers": "bar_grip",
+  "palm": [
+   0.0,
+   0.62,
+   -0.78
+  ],
+  "profile": "neutral",
+  "id": "07A_top",
+  "variant": "A",
+  "support_mode": "dual_foot",
+  "body_mass_kg": 75.0,
+  "bar_kind": "olympic",
+  "plates_kg": [
+   10.0
+  ],
+  "bar_mode": "hold",
+  "bar_y_m": -0.10398,
+  "bar_z_m": 0.66963,
+  "grip_points": {
+   "Left": [
+    0.25915,
+    -0.10398,
+    0.66963
+   ],
+   "Right": [
+    -0.26657,
+    -0.10398,
+    0.66963
+   ]
+  },
+  "hl": {
+   "red": [
+    "ERECTOR_SPINAE",
+    "GLUTES"
+   ],
+   "green": []
+  },
+  "com_tol_mm": 110.0,
+  "com_min_margin_mm": 10.0,
+  "label": "TORSO SWING · top"
+ }
+}
