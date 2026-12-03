@@ -42,7 +42,7 @@
     },
     {
      "name": "발끝 접지(±3mm)",
-     "value": 1.3,
+     "value": 1.2,
      "limit": "±3",
      "level": "PASS",
      "ok": true,
@@ -111,7 +111,7 @@
     },
     {
      "name": "발끝 접지(±3mm)",
-     "value": -0.5,
+     "value": -0.6,
      "limit": "±3",
      "level": "PASS",
      "ok": true,

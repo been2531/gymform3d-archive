@@ -21,13 +21,18 @@ HERE = f"{AVSB}/fc11"
 
 BASE = dict(
     hip=-9.0, shin=9.0, torso=0.0, head=-6.0,
-    arm_flex=18.0, arm_abd=10.0, elbow=95.0, wrist=0.0,
-    ankle=-45.0, toe=0.0, leg_out=8.0, shin_out=0.0, foot_yaw=5.0,
-    palm=[0.0, -0.98, -0.16], fingers="floor_flat", body_mass_kg=75.0,
+    arm_flex=18.0, arm_abd=10.0, elbow=95.0,
+    ankle=-45.0, leg_out=8.0, shin_out=0.0, foot_yaw=5.0,
+    fingers="floor_flat", body_mass_kg=75.0,
     support_mode="four_point", profile="neutral", ground="floor_flat",
-    exercise="pushup_rep", hand_roll=14.0,
-    finger_scale={"index": 1.7, "middle": 1.35, "ring": 1.2, "pinky": 1.15, "thumb": 1.0},
+    exercise="pushup_rep", hand_roll=14.0, hand_roll_R=-14.0,
+    finger_scale={"index": 2.0, "middle": 1.65, "ring": 1.5, "pinky": 1.45, "thumb": 1.0},
 )
+# hand_roll 은 손 축이 변마다 좌우 반전이라 같은 +14 가 두 손을 반대로 기울인다(오른손 너클 36°·
+# 새끼 29 mm 관통) → 오른손은 −14 로 따로 준다. finger_scale 은 손가락 끝이 매트에 닿는 값
+# (06 플랭크 프리셋 1.35/1.2/1.15 에서 푸시업 손목 52° 폄 시 끝이 8 mm 떴다 — 메시 실측).
+# wrist · toe · palm 은 PushupGeometry.place 가 root_pitch 에 맞춰 푼다(손 축 수평 · 발가락 평평):
+#   wrist = 90 + root_pitch − flex − elbow, toe = −root_pitch, palm = 월드 −Z 를 몸통 좌표로.
 
 SPECS = {
     "11B": dict(BASE, id="11B", variant="B", label="STRAIGHT LINE", hip=-9.0, shin=9.0,

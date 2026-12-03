@@ -262,6 +262,10 @@ def fit_camera(pts, yaw, pitch, W, H, margin=0.06, dist=8.0, center=None):
 
 
 RES = {"side": (1240, 760), "rib": (1000, 720), "three": (980, 860), "front": (860, 760)}
+_side_res = os.environ.get("FC_RES_SIDE", "")     # "WxH" — 이 환경의 data limit(2 GB)에서
+if "x" in _side_res:                              # OIDN 이 OOM 나면 960x560 으로 낮춰 쓴다
+    _w, _h = (int(x) for x in _side_res.lower().split("x"))
+    RES["side"] = (_w, _h)
 pts = [p for p in co[::9]]
 for _o in bpy.data.objects:
     if _o.type != "MESH" or _o is mesh or _o.name.startswith(("mat_floor", "bench_", "bar_")):

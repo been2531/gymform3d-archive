@@ -1,13 +1,16 @@
-"""compose11 — 11번 pushup 검수 시트 + 카드.
+"""compose11 — 11번 pushup 검수 시트 + 카드 (v2: 손·발목·발끝 1:1 증거 포함).
 
     python3 compose11.py
-    → /workspace/downloads/formcheck_11_pushup.png        4400×2600
+    → /workspace/downloads/formcheck_11_pushup.png        4400×2600 (시트)
+    → /workspace/downloads/formcheck_11_pushup_sheet.png  (같은 파일 복사)
     → /workspace/downloads/formcheck_11_pushup_card.png   1080×1920
 
-수치는 specs_11.json(솔버 실측) · 렌더 매니페스트(_manifest_11*.jsonl)에서만 읽는다.
+수치는 specs_11.json(솔버)과 **렌더 매니페스트**(_manifest_11*.jsonl, 메시 실측·QC)에서만 읽는다.
+v1 은 specs 의 솔버 QC 를 찍어서, 메시가 손가락을 143 mm 뚫고 있는데도 카드에 PASS 가 나왔다.
 """
 import json
 import os
+import shutil
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -27,6 +30,7 @@ RED = (238, 96, 80)
 CYAN = (80, 210, 235)
 
 OUT_SHEET = "/workspace/downloads/formcheck_11_pushup.png"
+OUT_SHEET_ALIAS = "/workspace/downloads/formcheck_11_pushup_sheet.png"
 OUT_CARD = "/workspace/downloads/formcheck_11_pushup_card.png"
 
 
@@ -64,16 +68,67 @@ def put(canvas, path, box, fill=False, margin=4, ybias=0.5, crop=None):
     canvas.alpha_composite(im, (int(x0 + (x1 - x0 - im.width) / 2), int(y0 + (y1 - y0 - im.height) / 2)))
 
 
+def last(tag, variant):
+    """매니페스트의 마지막 항목 — 렌더가 실제로 잰 값(메시 실측 · QC)."""
+    path = f"{HERE}/_manifest_{variant}.jsonl"
+    hit = None
+    if os.path.exists(path):
+        for line in open(path):
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                r = json.loads(line)
+            except Exception:
+                continue
+            if r.get("tag") == tag:
+                hit = r
+    return hit
+
+
 SPECS = json.load(open(f"{HERE}/specs_11.json"))
 QA = SPECS["11A"]["measured"]
 QB = SPECS["11B"]["measured"]
-QCA = SPECS["11A"]["qc"]
-QCB = SPECS["11B"]["qc"]
+RA = last("side", "11A")
+RB = last("side", "11B")
+HA = last("hand", "11B") or RB
+FA = last("foot", "11B") or RB
 
-LUMBAR_CROP = (470, 110, 1010, 460)          # 같은 카메라 → 같은 픽셀 영역
+
+def hand_of(rec):
+    return ((rec or {}).get("mesh") or {}).get("hand", {}).get("Left", {}) or {}
+
+
+def foot_of(rec):
+    return ((rec or {}).get("mesh") or {}).get("foot", {}).get("Left", {}) or {}
+
+
+def qc_of(rec):
+    return (rec or {}).get("qc") or {}
+
+
+HB, FB_ = hand_of(HB_R := RB), foot_of(RB)
+HL, FL = hand_of(RA), foot_of(RA)
+QCB, QCA = qc_of(RB), qc_of(RA)
+WRIST = QB.get("wrist_extension_deg", (RB or {}).get("spec", {}).get("wrist", 0.0))
+WRIST_A = QA.get("wrist_extension_deg", (RA or {}).get("spec", {}).get("wrist", 0.0))
+EYE_B = 0.5 * ((HB.get("palm_gap_mm") or 0.0) + (HB.get("finger_gap_mm") or 0.0))
+
+# 허리 확대 크롭 — 카메라가 같으므로 **상대 좌표**로 잡는다(렌더 해상도가 바뀌어도 같은 자리).
+#   (280,150)-(620,400) / 960x560 기준 — 요추(빨강)·골반·몸통선이 한 화면에
+LUMBAR_CROP_REL = (280 / 960.0, 150 / 560.0, 620 / 960.0, 400 / 560.0)
+
+
+def lumbar_crop(path):
+    im = Image.open(path)
+    w, h = im.size
+    return tuple(int(v * (w if i % 2 == 0 else h)) for i, v in enumerate(LUMBAR_CROP_REL))
+
+
+LUMBAR_CROP = {}
 
 # ================================================================== 시트
-W, H = 4400, 2360
+W, H = 4400, 2600
 canvas = Image.new("RGBA", (W, H), BG + (255,))
 d = ImageDraw.Draw(canvas)
 
@@ -84,7 +139,7 @@ text(d, (64, 168), "손·발·팔꿈치·카메라를 같게 두고 **몸통선*
 rrect(d, (3500, 38, 4336, 104), 14, fill=(22, 38, 28), outline=(48, 96, 66), width=2)
 text(d, (3920, 71), "11 · A/B 단일변수", 29, GREEN, True, "mm")
 text(d, (4336, 128), "@formcheck.ink · A vs B 해부 마네킹", 23, DIM, False, "ra")
-text(d, (4336, 162), "2026-12-03 · 맨몸 푸시업 (하단 자세 · 손바닥·발끝 4점)", 21, DIM, False, "ra")
+text(d, (4336, 162), "2026-12-03 · v2 (손바닥·발가락 평평 접지 · 손목 폄 · 발목 배굴곡)", 21, DIM, False, "ra")
 
 PW, PHh = 1032, 940
 PANELS = [
@@ -97,7 +152,10 @@ for i, tag, crop, cap, sub, col in PANELS:
     x = 64 + i * (PW + 24)
     y = 228
     rrect(d, (x - 6, y - 6, x + PW + 6, y + PHh + 6), 16, fill=PANEL)
-    put(canvas, f"{HERE}/shots/{tag}.png", (x, y, x + PW, y + PHh - 92), fill=bool(crop), crop=crop)
+    src = f"{HERE}/shots/{tag}.png"
+    if crop:
+        crop = LUMBAR_CROP.get(tag) or LUMBAR_CROP.setdefault(tag, lumbar_crop(src))
+    put(canvas, src, (x, y, x + PW, y + PHh - 92), fill=bool(crop), crop=crop)
     text(d, (x + 12, y + PHh - 84), cap, 30, col)
     text(d, (x + 12, y + PHh - 48), sub, 20, GRAY, False)
 
@@ -130,54 +188,70 @@ y = rows(C1, y, CW, [
      "%+.0f mm — A 는 골반이 처져 허리(요추)가 신전된다" % (QA["hip_height_mm"] - QB["hip_height_mm"])),
     ("팔꿈치 굴곡", "A %.1f°   ·   B %.1f°" % (QA["elbow_flexion"], QB["elbow_flexion"]), WHITE,
      "카탈로그 85~95°(하단) — 두 편 같은 깊이(고정)"),
-    ("어깨 굴곡(참고)", "A %.1f°   ·   B %.1f°" % (QA["shoulder_flexion"], QB["shoulder_flexion"]), DIM,
-     "리그 팔은 시상면 1자유도 — 팔꿈치를 접으면 손이 어깨 앞으로 나간다(카탈로그 75~90°는 플랭크 기준)"),
+    ("손목 폄 · 손-어깨", "A %.0f°   ·   B %.0f°" % (WRIST_A, WRIST), CYAN,
+     "손바닥이 눕는 각(손 축 = 월드 수평) — 손이 매트에 평평하게 놓인다"),
 ], rh=44, fs=22, vs=25)
 
 C2 = 2232
-y2 = section(C2, RY, W - 64 - C2, "접지 · CoM · QC", CYAN)
+y2 = section(C2, RY, W - 64 - C2, "접지 · 손·발 1:1 · QC", CYAN)
 y2 = rows(C2, y2, W - 64 - C2, [
-    ("손바닥 접지", "A %+.1f · %+.1f mm" % (QA["contacts"]["left_hand"], QA["contacts"]["right_hand"]), GREEN,
-     "손목 − 손바닥 두께(30 mm) — 네 손가락·엄지 바닥"),
-    ("발끝 접지", "A %+.1f · %+.1f mm" % (QA["contacts"]["left_toe"], QA["contacts"]["right_toe"]), GREEN,
-     "ToeBase 관절 22 mm 기준 · 두 발 같은 평면"),
-    ("CoM 지지면 여유", "A %.0f · B %.0f mm" % (QA["margin_mm"], QB["margin_mm"]), GREEN,
-     "손 2점 + 발 2점 볼록껍질 안 — 처져도 지지면 안(무너지는 건 몸통선)"),
-    ("QC", "A %s · B %s" % (QCA["verdict"], QCB["verdict"]), GREEN,
-     "몸통선·팔꿈치·손바닥·발끝·CoM %d항목" % len(QCA["checks"])),
+    ("손바닥 · 손가락", "B %+.1f · %+.1f mm" % (HB.get("palm_gap_mm", 0), HB.get("finger_gap_mm", 0)), GREEN,
+     "손목 75 mm 이내 손바닥 / 손가락 살 — v1 은 손가락이 −143 mm(관통)"),
+    ("발가락 · 발볼", "B %+.1f · %+.1f mm" % (FB_.get("toe_gap_mm", 0), FB_.get("ball_gap_mm", 0)), GREEN,
+     "발가락이 바닥에 평평(toe = −root_pitch) · 뒤꿈치 %+.0f mm 들림" % FB_.get("heel_lift_mm", 0)),
+    ("발 기울기 · 손허리", "B %.0f° · %.1f°" % (FB_.get("foot_pitch_deg", 0), HB.get("knuckle_tilt_deg", 0)), GREEN,
+     "발목-발볼 선이 바닥과 %.0f°(발목 배굴곡) · 너클 선 수평" % FB_.get("foot_pitch_deg", 0)),
+    ("QC", "A %s · B %s" % (QCA.get("verdict", "?"), QCB.get("verdict", "?")), GREEN,
+     "렌더 메시 실측 %d항목(qc.pushup_checks) — 몸통선·팔꿈치·손목·손·발·CoM" % len(QCB.get("checks", []))),
 ], rh=44, fs=22, vs=25)
 
-text(d, (64, 1630), "스펙 근거 — 왜 '일직선'인가", 24, WHITE)
-text(d, (64, 1666), "· NASM (push-up): 머리–골반–발목이 한 줄, 팔꿈치는 몸통 45°, 견갑 안정 — 골반 처짐은 대표 결함.", 19, DIM, False)
-text(d, (64, 1692), "· HSS: 팔꿈치는 45° 이하로 몸 가까이, 코어를 조여 몸통선을 유지한다.", 19, DIM, False)
-text(d, (64, 1718), "· 골반이 처지면 요추 신전 + 견갑 전인으로 어깨 앞이 무너진다 — 코어가 아니라 허리로 버티는 자세.", 19, DIM, False)
-text(d, (64, 1780), "※ 팔 각도는 두 편 동일(어깨 18°, 팔꿈치 93°) — 리그 팔은 시상면 1자유도라 손이 어깨 앞으로 나간다. "
-                    "몸통선·골반 높이만 변수로 남겼다.", 18, DIM, False)
+# ---------- 1:1 클로즈업 (손 · 발) — 사용자가 지적한 바로 그 자리
+CLY = 1660
+for i, (tag, cap, sub, col) in enumerate((
+        ("hand", "손 1:1 — 손목 52° 폄 · 손바닥 전체로 민다",
+         "손바닥 %+.1f · 손가락 %+.1f · 엄지 %+.1f mm · 손허리 %.1f°" % (
+             HB.get("palm_gap_mm", 0), HB.get("finger_gap_mm", 0),
+             HB.get("thumb_min_mm", 0), HB.get("knuckle_tilt_deg", 0)), GREEN),
+        ("foot", "발 1:1 — 발가락 평평 · 발볼로 딛고 뒤꿈치가 선다",
+         "발가락 %+.1f · 발볼 %+.1f mm · 뒤꿈치 들림 %+.0f mm · 발 기울기 %.0f°" % (
+             FB_.get("toe_gap_mm", 0), FB_.get("ball_gap_mm", 0),
+             FB_.get("heel_lift_mm", 0), FB_.get("foot_pitch_deg", 0)), GREEN))):
+    x = C2 + i * 1052
+    rrect(d, (x - 6, CLY - 6, x + 1006, CLY + 764), 16, fill=PANEL)
+    put(canvas, f"{HERE}/shots/11B_{tag}.png", (x, CLY, x + 1000, CLY + 690), fill=False, margin=0)
+    text(d, (x + 10, CLY + 698), cap, 24, col)
+    text(d, (x + 10, CLY + 732), sub, 18, GRAY, False)
 
-BY = 1856
+text(d, (64, 1690), "스펙 근거 — 왜 '일직선'인가", 24, WHITE)
+text(d, (64, 1726), "· NASM (push-up): 머리–골반–발목이 한 줄, 팔꿈치는 몸통 45°, 견갑 안정 — 골반 처짐은 대표 결함.", 19, DIM, False)
+text(d, (64, 1752), "· HSS: 팔꿈치는 45° 이하로 몸 가까이, 코어를 조여 몸통선을 유지한다.", 19, DIM, False)
+text(d, (64, 1778), "· 골반이 처지면 요추 신전 + 견갑 전인으로 어깨 앞이 무너진다 — 코어가 아니라 허리로 버티는 자세.", 19, DIM, False)
+text(d, (64, 1808), "· 손목 폄 · 발목 배굴곡: 손바닥은 매트에 평평하게, 발가락은 펴서 발볼로 바닥을 민다(뒤꿈치는 선다).", 19, DIM, False)
+
+BY = 1874
 text(d, (64, BY), "체크 — 이 자세에서 실제로 볼 것", 30, WHITE)
 d.line([(64, BY + 42), (2164, BY + 42)], fill=LINE, width=2)
 CHECKS = [
     "손은 어깨보다 살짝 넓게, 손가락 벌려 손바닥 전체로 바닥을 민다",
+    "손목을 펴 손등이 손목보다 높게 — 손바닥이 매트에 평평하게 붙는다",
     "팔꿈치는 몸통 45° — 옆으로 벌어지지 않게",
     "머리–골반–발목이 한 줄 — 골반이 처지면 허리가 꺾인다",
-    "갈비를 내리고 복압을 잡아 허리 대신 코어로 버틴다",
-    "발끝으로 바닥을 밀어 몸을 통째로 올린다(엉덩이 먼저 들지 않게)",
+    "발가락은 펴서 발볼로 바닥을 밀고, 뒤꿈치가 선다(발목 배굴곡)",
 ]
 for i, s in enumerate(CHECKS):
     text(d, (68, BY + 62 + i * 34), "· " + s, 21, GRAY, False)
 
-OX = 2232
-text(d, (OX, BY), "몸통선 — 어떻게 쟀나", 30, WHITE)
-d.line([(OX, BY + 42), (4336, BY + 42)], fill=LINE, width=2)
-text(d, (OX, BY + 62), "어깨(양 Arm) 중점 · 골반(양 UpLeg) 중점 · 발끝(양 ToeBase) 중점이 이루는 각.", 21, GRAY, False)
-text(d, (OX, BY + 96), "일직선 = 180° (이 리그 선 자세 기준 보정)", 21, DIM, False)
-text(d, (OX, BY + 130), "A %.1f° — 골반이 %.0f mm 낮다" % (QA["body_line_deg"], QA["hip_height_mm"]), 23, RED)
-text(d, (OX, BY + 166), "B %.1f° — 기준선" % QB["body_line_deg"], 23, GREEN)
+OX = 64
+text(d, (OX, 2124), "몸통선 — 어떻게 쟀나", 26, WHITE)
+d.line([(OX, 2162), (2164, 2162)], fill=LINE, width=2)
+text(d, (OX, 2178), "어깨(양 Arm) 중점 · 골반(양 UpLeg) 중점 · 발끝(양 ToeBase) 중점이 이루는 각. 일직선 = 180°(리그 선 자세 보정).", 19, GRAY, False)
+text(d, (OX, 2210), "A %.1f° — 골반이 %.0f mm 낮다    ·    B %.1f° — 기준선" % (
+    QA["body_line_deg"], QA["hip_height_mm"], QB["body_line_deg"]), 21, GREEN)
 
-text(d, (4336, 2300), "formcheck.ink · 11 · 공용 모듈(PushupGeometry · mannequin_gear · lighting)", 19, DIM, False, "ra")
+text(d, (4336, 2300), "formcheck.ink · 11 · 공용 모듈(PushupGeometry v2 · grip.ground_preset · qc.pushup_checks)", 19, DIM, False, "ra")
 canvas.convert("RGB").save(OUT_SHEET, quality=95)
-print("SAVED", OUT_SHEET)
+shutil.copyfile(OUT_SHEET, OUT_SHEET_ALIAS)
+print("SAVED", OUT_SHEET, OUT_SHEET_ALIAS)
 
 # ================================================================== 카드
 CW_, CH_ = 1080, 1920
@@ -187,38 +261,45 @@ text(c, (48, 44), "PUSH-UP", 62, WHITE)
 text(c, (48, 120), "허리 처짐  vs  일직선", 30, GRAY, False)
 text(c, (1032, 62), "11/14", 30, DIM, False, "ra")
 
-# 푸시업은 가로로 긴 자세 — 카드는 **위아래 두 칸**(각 1000×330)으로 쌓는다.
 for i, (tag, lab, col) in enumerate((("11A_side", "A · HIP SAG", RED), ("11B_side", "B · STRAIGHT LINE", GREEN))):
-    y0 = 196 + i * 392
-    put(card, f"{HERE}/shots/{tag}.png", (40, y0, 1040, y0 + 360), fill=False)
-    text(c, (48, y0 + 366), lab, 26, col)
+    y0 = 182 + i * 372
+    put(card, f"{HERE}/shots/{tag}.png", (40, y0, 1040, y0 + 330), fill=False)
+    text(c, (48, y0 + 336), lab, 26, col)
 
-rrect(c, (40, 990, 1040, 1250), 16, fill=(15, 17, 21), outline=LINE, width=2)
-text(c, (64, 1010), "같은 손·발, 다른 몸통선", 27, WHITE)
-text(c, (64, 1060), "몸통선", 22, GRAY, False)
-text(c, (1016, 1058), "A %.1f°   ·   B %.1f°" % (QA["body_line_deg"], QB["body_line_deg"]), 25, GREEN, True, "ra")
-text(c, (64, 1106), "골반 높이", 22, GRAY, False)
-text(c, (1016, 1104), "A %.0f mm   ·   B %.0f mm" % (QA["hip_height_mm"], QB["hip_height_mm"]), 25, WHITE, True, "ra")
-text(c, (64, 1152), "팔꿈치 굴곡", 22, GRAY, False)
-text(c, (1016, 1150), "A %.1f°   ·   B %.1f°" % (QA["elbow_flexion"], QB["elbow_flexion"]), 25, WHITE, True, "ra")
-text(c, (64, 1204), "QC  A %s · B %s" % (QCA["verdict"], QCB["verdict"]), 22, GREEN)
+# 1:1 손·발 (사용자가 지적한 자리 — 손목·발목·발끝)
+for i, (tag, cap, col) in enumerate((("hand", "손 1:1 · 손바닥 %+.1f 손가락 %+.1f mm" % (HB.get("palm_gap_mm", 0), HB.get("finger_gap_mm", 0)), GREEN),
+                                    ("foot", "발 1:1 · 발가락 %+.1f 발볼 %+.1f mm" % (FB_.get("toe_gap_mm", 0), FB_.get("ball_gap_mm", 0)), GREEN))):
+    x0 = 40 + i * 512
+    put(card, f"{HERE}/shots/11B_{tag}.png", (x0, 926, x0 + 488, 1246), fill=True,
+        ybias=0.92 if tag == "hand" else 0.78)
+    text(c, (x0 + 4, 1248), cap, 17, col, False)
 
-text(c, (48, 1282), "체크", 30, WHITE)
+rrect(c, (40, 1284, 1040, 1504), 16, fill=(15, 17, 21), outline=LINE, width=2)
+text(c, (64, 1300), "같은 손·발, 다른 몸통선", 27, WHITE)
+text(c, (64, 1346), "몸통선", 22, GRAY, False)
+text(c, (1016, 1344), "A %.1f°   ·   B %.1f°" % (QA["body_line_deg"], QB["body_line_deg"]), 25, GREEN, True, "ra")
+text(c, (64, 1390), "골반 높이", 22, GRAY, False)
+text(c, (1016, 1388), "A %.0f mm   ·   B %.0f mm" % (QA["hip_height_mm"], QB["hip_height_mm"]), 25, WHITE, True, "ra")
+text(c, (64, 1434), "팔꿈치 · 손목 폄", 22, GRAY, False)
+text(c, (1016, 1432), "A %.0f°/%.0f°  ·  B %.0f°/%.0f°" % (QA["elbow_flexion"], WRIST_A, QB["elbow_flexion"], WRIST),
+     24, WHITE, True, "ra")
+text(c, (64, 1470), "QC  A %s · B %s" % (QCA.get("verdict", "?"), QCB.get("verdict", "?")), 22, GREEN)
+
+text(c, (48, 1520), "체크", 28, WHITE)
 for i, s in enumerate([
-    "손은 어깨보다 살짝 넓게, 손가락 벌려",
+    "손바닥 전체로 바닥을 민다 · 손목을 펴 손등이 위로",
+    "발가락은 펴서 발볼로, 뒤꿈치가 선다(발목 배굴곡)",
     "팔꿈치는 몸통 45°",
-    "머리–골반–발목 한 줄",
-    "갈비 내리고 복압 — 허리로 버티지 않는다",
-    "발끝으로 바닥을 밀어 통째로 올린다",
+    "머리–골반–발목 한 줄 · 갈비 내리고 복압",
 ]):
-    text(c, (52, 1340 + i * 46), "· " + s, 23, GRAY, False)
+    text(c, (52, 1558 + i * 34), "· " + s, 21, GRAY, False)
 
-rrect(c, (40, 1586, 1040, 1730), 16, fill=(18, 40, 30), outline=(48, 106, 72), width=2)
-text(c, (64, 1608), "정답은 B — 골반을 몸통선에 둔다", 30, GREEN)
-text(c, (64, 1660), "골반이 처지면 요추가 꺾이고\n어깨 앞이 무너진다", 22, GRAY, False)
+rrect(c, (40, 1706, 1040, 1826), 16, fill=(18, 40, 30), outline=(48, 106, 72), width=2)
+text(c, (64, 1724), "정답은 B — 골반을 몸통선에 둔다", 29, GREEN)
+text(c, (64, 1772), "골반이 처지면 요추가 꺾이고 어깨 앞이 무너진다", 21, GRAY, False)
 
 for i, (lab, col) in enumerate((("A  허리 처짐 — 빨강: 요추·코어", RED), ("B  일직선 — 초록: 삼두·어깨", GREEN))):
-    text(c, (48, 1752 + i * 34), lab, 20, col, False)
-text(c, (1032, 1872), "formcheck.ink · 11 · 맨몸 푸시업", 17, DIM, False, "ra")
+    text(c, (48, 1836 + i * 26), lab, 18, col, False)
+text(c, (1032, 1890), "formcheck.ink · 11 · 맨몸 푸시업", 16, DIM, False, "ra")
 card.convert("RGB").save(OUT_CARD, quality=95)
 print("SAVED", OUT_CARD)

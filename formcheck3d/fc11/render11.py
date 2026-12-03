@@ -113,7 +113,7 @@ def pose_of(sp):
     rig2 = P4.make_rig(arm)
     D = P4.solve(rig2, sp)
     D = SP.apply(D, sp["torso"], profile=sp.get("profile", "neutral"))
-    D = P4.apply_root(D, float(sp["root_pitch"]))
+    D = P4.apply_root(D, float(sp["root_pitch"]), toe_follow=not bool(sp.get("toe_flat", False)))
     sh = np.asarray(sp.get("_shift", [0, 0, 0]), float)
     rig2.apply(D, root_shift=sh)
     bpy.context.view_layer.update()
@@ -204,6 +204,27 @@ for s in ("Left", "Right"):
     HAND[s]["knuckle_tilt_deg"] = round(float(np.degrees(np.arcsin((float(a[2]) - float(b2[2])) / w))), 1)
     HAND[s]["palm_gap_mm"] = HAND[s]["palm_min_mm"]
 
+# ---- 발: 메시로 접지 실측 — 발가락(ToeBase)·발날(Foot)·뒤꿈치(발목 뒤)를 따로 잰다.
+#      v2 부터 발가락이 바닥에 평평하게 눕는다(종전에는 발등이 꺾여 발끝이 53 mm 파묻혔다).
+FOOT = {}
+for s in ("Left", "Right"):
+    fid = vgroup([f"{s}Foot", f"{s}ToeBase"], thr=0.3)
+    tid = vgroup([f"{s}ToeBase"], thr=0.3)
+    P = co[fid]
+    ank = np.asarray(POS[f"{s}Foot"], float)
+    toe = np.asarray(POS[f"{s}ToeBase"], float)
+    heel = P[P[:, 1] > ank[1] + 0.040]          # 발목 뒤 40 mm = 뒤꿈치
+    sole = P[P[:, 2] < np.percentile(P[:, 2], 6)]
+    fy = float(sole[:, 1].mean())
+    heel_v = heel[:, 2].min() * 1000.0 if len(heel) else None
+    FOOT[s] = dict(toe_gap_mm=round(float(co[tid][:, 2].min()) * 1000, 1) if tid else None,
+                   ball_gap_mm=round(float(P[P[:, 1] < ank[1] + 0.02][:, 2].min()) * 1000, 1),
+                   heel_lift_mm=round(float(heel_v), 1) if heel_v is not None else None,
+                   foot_pitch_deg=round(float(np.degrees(np.arctan2(ank[2] - toe[2],
+                                                                   abs(float(ank[1] - toe[1])) + 1e-9))), 1),
+                   ankle_z_mm=round(float(ank[2]) * 1000, 1), toe_z_mm=round(float(toe[2]) * 1000, 1),
+                   sole_y_mm=round(fy * 1000, 1))
+
 # ---- QC(메시 기준) — solve 의 모델 게이트를 렌더 실측으로 다시 태운다
 SPM = SP.measure(POS, spec["torso"])
 S_ = 0.5 * (POS["LeftArm"] + POS["RightArm"])
@@ -214,28 +235,29 @@ uu = (bb - aa) / np.linalg.norm(bb - aa)
 nn = np.array([-uu[1], uu[0]])
 if nn[1] < 0:
     nn = -nn
-hum = 0.5 * (POS["LeftForeArm"] + POS["RightForeArm"]) - S_
-fore = POS["LeftHand"] - POS["LeftForeArm"]
+# 손목 폄 = 사슬이 준 손목 각(손 축을 월드 수평에 놓는 값) — PushupGeometry 가 pitch 로 푼다
+wrist_ext = round(float(spec.get("wrist", 0.0)), 1)
 MEAS = dict(
     body_line_std=body_std, hip_offset_mm=round(float((hh - aa) @ nn) * 1000.0, 1),
     hip_height_mm=MESH["hip_height_mm"], contacts={"gaps_mm": c["gaps_mm"]},
     n_in_contact=c["n_in_contact"],
     elbow_flexion=round(float(P4.measure(rig, D, spec)["Left"]["elbow_flexion"]), 1),
-    forearm_up_deg=round(float(np.degrees(np.arcsin((POS["LeftHand"][2] - POS["LeftForeArm"][2])
-                                                   / (np.linalg.norm(fore) + 1e-12)))), 1),
-    humerus_vert_deg=round(float(np.degrees(np.arccos(abs(hum[2]) / (np.linalg.norm(hum) + 1e-12)))), 1),
-    elbow_shoulder_dy_mm=round(float(hum[1]) * 1000.0, 1),
+    wrist_extension_deg=wrist_ext,
+    hand_shoulder_dy_mm=round(float(POS["LeftHand"][1] - S_[1]) * 1000.0, 1),
     knee_flexion=float(SP_.get(variant, {}).get("measured", {}).get("knee_flexion", 0.0)),
     spine=SPM,
     hand=dict(palm_gap_mm=HAND["Left"]["palm_gap_mm"], finger_gap_mm=HAND["Left"]["finger_gap_mm"],
               finger_penetration_mm=HAND["Left"]["finger_penetration_mm"],
               knuckle_tilt_deg=HAND["Left"]["knuckle_tilt_deg"],
               thumb_gap_mm=HAND["Left"]["thumb_min_mm"]),
+    foot=dict(toe_gap_mm=FOOT["Left"]["toe_gap_mm"], ball_gap_mm=FOOT["Left"]["ball_gap_mm"],
+              heel_lift_mm=FOOT["Left"]["heel_lift_mm"], foot_pitch_deg=FOOT["Left"]["foot_pitch_deg"]),
     com=dict(margin_mm=float(geo.evaluate(spec)["margin_mm"])),
 )
-QCM = QC.prone_checks(MEAS, spec=spec, intent=("hip_sag" if variant.endswith("A") else "straight"))
+QCM = QC.pushup_checks(MEAS, spec=spec, intent=("hip_sag" if variant.endswith("A") else "straight"))
 QV, QF, QW = QC.prone_verdict(QCM)
 MESH["hand"] = HAND
+MESH["foot"] = FOOT
 MESH["qc"] = dict(verdict=QV, fails=QF, warnings=QW,
                   checks=[{k: ch[k] for k in ("name", "value", "limit", "level", "group")} for ch in QCM])
 
@@ -289,7 +311,11 @@ def fit_camera(pts, yaw, pitch, W, H, margin=0.06, dist=8.0, center=None):
 
 
 RES = {"side": (1240, 720), "three": (940, 860), "front": (820, 760), "hip": (960, 700),
-       "hand": (900, 620)}
+       "hand": (900, 620), "foot": (900, 620)}
+_side_res = os.environ.get("FC_RES_SIDE", "")     # "WxH" — 이 환경의 data limit(2 GB)에서
+if "x" in _side_res:                              # OIDN 이 OOM 나면 1080x630 으로 낮춰 쓴다
+    _w, _h = (int(x) for x in _side_res.lower().split("x"))
+    RES["side"] = (_w, _h)
 pts = [p for p in co[::9]]
 # 복장(민무늬 두부·비니)은 char1 과 다른 오브젝트 — 바운딩 박스를 프레임에 넣지 않으면
 # 머리·비니가 잘린다(플랭크 리그에서 실측).
@@ -327,6 +353,13 @@ elif tag == "hand":
     pts2 = list(P[::2]) + [wrist - u * 0.12, wrist - u * 0.26]
     pts2 += [np.array([p[0], p[1], 0.0]) for p in pts2[:30]]
     fit_camera(pts2, 52.0, 22.0, W, H, margin=0.06)
+elif tag == "foot":
+    # 1:1 증거 — 발볼·발가락이 바닥에, 뒤꿈치가 서는 자리(왼발). 옆에서 정확히 본다.
+    W, H = RES[tag]
+    fid = vgroup(["LeftFoot", "LeftToeBase"])
+    P = co[fid]
+    pts2 = list(P) + [np.array([p[0], p[1], 0.0]) for p in P[::6]]
+    fit_camera(pts2, 0.0, 6.0, W, H, margin=0.10)
 else:
     raise SystemExit("unknown tag " + tag)
 

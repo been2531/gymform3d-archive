@@ -137,7 +137,10 @@ def solve(rig, spec):
                 Df = PB.q_mul(PB.rq(math.degrees(ang) * share, _n(f_t)), Df)
         # hand_roll — 손바닥 법선 정렬 뒤 **추가 트위스트**(도). 손허리(너클 선) 기울기를 맞출 때 쓴다:
         # 바닥에 놓인 손(플랭크)에서 손바닥은 평평한데 손가락 줄이 기울어 있으면 이 값으로 돌린다.
-        roll_extra = g("hand_roll")
+        # 회전축 h_t 가 변마다 좌우 반전(lat = sg·sin)이라 같은 +값은 두 손을 **반대로** 기울인다
+        # (실측: 플랭크 오른손 너클 기울기 36.5°·새끼 −28.7 mm 관통). 그래서 변별 값 `hand_roll_L/R`
+        # 을 받는다 — 없으면 종전처럼 공통값(기존 스펙 완전 불변).
+        roll_extra = float(spec.get(f"hand_roll_{sfx}", spec.get("hand_roll", 0.0)))
         if abs(roll_extra) > 1e-9:
             Dh = PB.q_mul(PB.rq(roll_extra, ax), Dh)
         D[f"{s}ForeArm"] = Df

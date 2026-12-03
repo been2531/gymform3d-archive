@@ -93,17 +93,31 @@ text(d, (4336, 128), "@formcheck.ink · A vs B 해부 마네킹", 23, DIM, False
 text(d, (4336, 162), "2026-12-03 · 힙 쓰러스트 (바 20 kg + 5 kg×2 · 패드 %.0f mm)" % PAD, 21, DIM, False, "ra")
 
 PW, PHh = 1032, 940
+# 크롭은 **상대 좌표** — 렌더 해상도가 바뀌어도 같은 자리를 자른다
+CROP_REL = (450 / 960.0, 100 / 560.0, 860 / 960.0, 437 / 560.0)   # 늑골·골반·벤치 끝이 한 화면
+CROP = {}
+
+
+def rel_crop(path):
+    im = Image.open(path)
+    w, h = im.size
+    return tuple(int(v * (w if i % 2 == 0 else h)) for i, v in enumerate(CROP_REL))
+
+
 PANELS = [
     (0, "12A_side", None, "A · RIBS FLARED — 측면", "몸통 %+.1f° · 골반 %.0f mm" % (TA, HA), RED),
-    (1, "12A_side", (560, 140, 1090, 460), "A · 늑골·허리 확대", "갈비가 벌어지고 요추가 젖혀진다", RED),
+    (1, "12A_side", True, "A · 늑골·허리 확대", "갈비가 벌어지고 요추가 젖혀진다", RED),
     (2, "12B_side", None, "B · RIBS DOWN — 측면", "몸통 %+.1f° · 골반 %.0f mm" % (TB, HB), GREEN),
-    (3, "12B_side", (560, 140, 1090, 460), "B · 늑골·허리 확대", "갈비 내림 — 골반 완전 신전", GREEN),
+    (3, "12B_side", True, "B · 늑골·허리 확대", "갈비 내림 — 골반 완전 신전", GREEN),
 ]
 for i, tag, crop, cap, sub, col in PANELS:
     x = 64 + i * (PW + 24)
     y = 228
     rrect(d, (x - 6, y - 6, x + PW + 6, y + PHh + 6), 16, fill=PANEL)
-    put(canvas, f"{HERE}/shots/{tag}.png", (x, y, x + PW, y + PHh - 92), fill=bool(crop), crop=crop)
+    src = f"{HERE}/shots/{tag}.png"
+    if crop:
+        crop = CROP.get(tag) or CROP.setdefault(tag, rel_crop(src))
+    put(canvas, src, (x, y, x + PW, y + PHh - 92), fill=bool(crop), crop=crop)
     text(d, (x + 12, y + PHh - 84), cap, 30, col)
     text(d, (x + 12, y + PHh - 48), sub, 20, GRAY, False)
 
