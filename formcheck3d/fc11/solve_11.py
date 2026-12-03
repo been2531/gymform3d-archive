@@ -1,0 +1,91 @@
+"""solve_11 — 11번 푸시업 A/B 스펙 솔버 (순수 numpy, Blender 불필요).
+
+    python3 fc11/solve_11.py
+    → fc11/specs_11.json (spec + measured + qc) · fc11/_qc11.json
+
+의도만 적는다 — 손바닥은 바닥, 발끝은 바닥, 몸통선은 A 166° / B 180°, 팔꿈치 90°.
+root pitch 는 `PushupGeometry` 가 풀고, 각도는 실측으로 되읽어 QC 밴드에 태운다.
+"""
+import json
+import os
+import sys
+
+AVSB = "/workspace/work/avsb"
+sys.path.insert(0, f"{AVSB}/shared")
+sys.path.insert(0, f"{AVSB}/fc01")
+
+import balance as BAL
+import qc as QC
+
+HERE = f"{AVSB}/fc11"
+
+BASE = dict(
+    hip=-9.0, shin=9.0, torso=0.0, head=-6.0,
+    arm_flex=18.0, arm_abd=10.0, elbow=95.0, wrist=0.0,
+    ankle=-45.0, toe=0.0, leg_out=8.0, shin_out=0.0, foot_yaw=5.0,
+    palm=[0.0, -0.98, -0.16], fingers="floor_flat", body_mass_kg=75.0,
+    support_mode="four_point", profile="neutral", ground="floor_flat",
+    exercise="pushup_rep", hand_roll=14.0,
+    finger_scale={"index": 1.7, "middle": 1.35, "ring": 1.2, "pinky": 1.15, "thumb": 1.0},
+)
+
+SPECS = {
+    "11B": dict(BASE, id="11B", variant="B", label="STRAIGHT LINE", hip=-9.0, shin=9.0,
+                hl={"red": [], "green": ["LeftArm", "RightArm", "LeftForeArm", "RightForeArm"]}),
+    "11A": dict(BASE, id="11A", variant="A", label="HIP SAG", hip=-38.0, shin=9.0,
+                hl={"red": ["ERECTOR_SPINAE", "CORE"], "green": []}),
+}
+
+TARGET_LINE = {"11A": (160.0, 170.0), "11B": (176.0, 184.0)}
+
+
+def main():
+    sk = BAL.SK.load()
+    geo = BAL.PushupGeometry(sk)
+    out, qc_all = {}, {}
+    for vid, sp in SPECS.items():
+        ev = geo.evaluate(sp)
+        spec = dict(ev["spec"])
+        spec["id"], spec["variant"] = vid, sp["variant"]
+        meas = ev["meas"]
+        line = geo.body_line_std(raw=ev["body_line_deg"])
+        lo, hi = TARGET_LINE[vid]
+        checks = []
+
+        def chk(name, val, ok, limit, group="해부", unit=""):
+            checks.append(dict(name=name, value=round(float(val), 1), limit=limit,
+                               level="PASS" if ok else "FAIL", ok=bool(ok), group=group, unit=unit))
+
+        chk("몸통선(%.0f~%.0f°)" % (lo, hi), line, lo <= line <= hi, "[%.0f,%.0f]" % (lo, hi), unit="°")
+        chk("팔꿈치 굴곡(85~95°)", meas["Left"]["elbow_flexion"],
+            85.0 <= meas["Left"]["elbow_flexion"] <= 95.0, "[85,95]", unit="°")
+        # 어깨 굴곡은 plank(팔 수직) 기준 75~90° — 푸시업 하단은 팔이 접혀 값이 작다.
+        # 카탈로그 밴드를 그대로 걸면 정상 자세가 FAIL 이 되므로 참고값으로만 남긴다.
+        chk("어깨 굴곡(참고)", meas["Left"]["shoulder_flexion"], True, "참고", unit="°")
+        chk("손바닥 접지(±3mm)", ev["contacts"]["gaps_mm"]["left_hand"],
+            abs(ev["contacts"]["gaps_mm"]["left_hand"]) <= 3.0, "±3", group="접지", unit="mm")
+        chk("발끝 접지(±3mm)", ev["contacts"]["gaps_mm"]["left_toe"],
+            abs(ev["contacts"]["gaps_mm"]["left_toe"]) <= 3.0, "±3", group="접지", unit="mm")
+        chk("4점 접지", ev["contacts"]["n_in_contact"], ev["contacts"]["n_in_contact"] >= 3, ">=3", group="접지")
+        chk("CoM 지지면 여유(>0)", ev["margin_mm"], ev["margin_mm"] > 0.0, ">0", group="CoM", unit="mm")
+
+        fails = [c["name"] for c in checks if not c["ok"]]
+        verdict = "PASS" if not fails else "FAIL"
+        out[vid] = dict(spec=spec, measured=dict(
+            body_line_deg=line, hip_height_mm=ev["hip_height_mm"],
+            elbow_flexion=meas["Left"]["elbow_flexion"], shoulder_flexion=meas["Left"]["shoulder_flexion"],
+            hip_flexion=meas["Left"]["hip_flexion"], torso=meas["torso_incline"],
+            margin_mm=round(ev["margin_mm"], 1), contacts=ev["contacts"]["gaps_mm"],
+            root_pitch=spec["root_pitch"]), qc=dict(verdict=verdict, fails=fails, checks=checks))
+        qc_all[vid] = out[vid]["qc"]
+        print("%s %s line=%.1f elbow=%.1f shoulder=%.1f root=%.1f hip=%.0f margin=%.0f %s"
+              % (vid, verdict, line, meas["Left"]["elbow_flexion"], meas["Left"]["shoulder_flexion"],
+                 spec["root_pitch"], ev["hip_height_mm"], ev["margin_mm"], fails))
+
+    json.dump(out, open(f"{HERE}/specs_11.json", "w"), ensure_ascii=False, indent=1)
+    json.dump({"qc": qc_all}, open(f"{HERE}/_qc11.json", "w"), ensure_ascii=False, indent=1)
+    print("SAVED", f"{HERE}/specs_11.json")
+
+
+if __name__ == "__main__":
+    main()

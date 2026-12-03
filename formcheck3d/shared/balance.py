@@ -755,3 +755,93 @@ class ProneGeometry:
                     elbow_flexion=float(meas["Left"]["elbow_flexion"]),
                     shoulder_flexion=float(meas["Left"]["shoulder_flexion"]),
                     torso=float(meas["torso_incline"]), shift=out["shift"])
+
+
+class PushupGeometry(ProneGeometry):
+    """푸시업 — **손바닥이 바닥에**, 발끝이 바닥에. 플랭크(ProneGeometry)는 아래팔 접지지만
+    푸시업은 손 접지다. 접지점만 바꾸고 나머지(몸통선·발끝·지지면)는 그대로 쓴다.
+
+        geo = BAL.PushupGeometry(sk, palm_r_m=0.030)
+        out = geo.evaluate(spec)      # spec: pose_v4 각도 + elbow/arm_flex + hip
+    """
+
+    def __init__(self, sk=None, palm_r_m=0.030, **kw):
+        super().__init__(sk, **kw)
+        self.palm_r_m = float(palm_r_m)
+
+    def hand_surface(self, pos, side="Left"):
+        """손바닥 표면 최저점 — 손목 관절 z 에서 손바닥 두께(palm_r) 만큼 아래."""
+        P = {k: np.asarray(v, float) for k, v in pos.items()}
+        z = float(P[f"{side}Hand"][2]) - self.palm_r_m
+        return dict(min_m=z - self.floor_z, gap_mm=round((z - self.floor_z) * 1000.0, 1),
+                    r_mm=round(self.palm_r_m * 1000.0, 1))
+
+    def contacts(self, pos, floor_z=None):
+        fz = self.floor_z if floor_z is None else float(floor_z)
+        P = {k: np.asarray(v, float) for k, v in pos.items()}
+        out, gaps = {}, {}
+        for s in ("Left", "Right"):
+            k = s.lower()
+            out[f"{k}_hand"] = P[f"{s}Hand"]
+            gaps[f"{k}_hand"] = round((float(P[f"{s}Hand"][2]) - self.palm_r_m - fz) * 1000.0, 2)
+            out[f"{k}_toe"] = P[f"{s}ToeBase"]
+            gaps[f"{k}_toe"] = round((float(P[f"{s}ToeBase"][2]) - fz) * 1000.0 - self.toe_h_m * 1000.0, 1)
+        four = [gaps[k] for k in gaps]
+        return dict(points={k: [round(float(x), 4) for x in v] for k, v in out.items()},
+                    gaps_mm=gaps, forearm={}, n_in_contact=int(sum(1 for g in four if abs(g) <= 3.0)))
+
+    def place(self, spec, pitch_lo=45.0, pitch_hi=100.0, iters=22):
+        """root pitch 를 풀어 **손바닥·발끝**을 동시에 바닥에 앉힌다."""
+        sp = dict(spec)
+        lo, hi = float(pitch_lo), float(pitch_hi)
+
+        def run(pitch):
+            s2 = dict(sp, root_pitch=float(pitch))
+            pos, D, rig = fk_supine(self.sk, s2)
+            dz = -float(np.mean([self.hand_surface(pos, side=s)["min_m"] for s in ("Left", "Right")]))
+            pos = {k: np.asarray(v, float) + np.array([0.0, 0.0, dz]) for k, v in pos.items()}
+            return pos, D, rig, dz, self.contacts(pos)
+
+        for _ in range(int(iters)):
+            mid = 0.5 * (lo + hi)
+            pos, D, rig, dz, c = run(mid)
+            toes = 0.5 * (c["gaps_mm"]["left_toe"] + c["gaps_mm"]["right_toe"])
+            if abs(toes) < 0.2:
+                break
+            if toes < 0:          # 발끝이 바닥 아래 → 몸을 더 세운다
+                lo = mid
+            else:
+                hi = mid
+        sp["root_pitch"] = float(mid)
+        sp["_shift"] = [0.0, 0.0, float(dz)]
+        rig.pos = pos
+        return dict(spec=sp, pos=pos, D=D, rig=rig, shift=[0.0, 0.0, float(dz)],
+                    contacts=c, body_line_deg=self.body_line_deg(pos),
+                    hip_height_mm=self.hip_height_mm(pos))
+
+    def evaluate(self, spec, extra_checks=None):
+        out = self.place(spec)
+        sp, pos, D = out["spec"], out["pos"], out["D"]
+        c = out["contacts"]
+        groups = {}
+        for s in ("Left", "Right"):
+            k = s.lower()
+            groups[f"{k}_hand"] = _pad_patch(np.asarray(c["points"][f"{k}_hand"], float)[:2].tolist() + [0.0],
+                                             r_m=0.045, z=self.floor_z, n=8)
+            q = np.asarray(c["points"][f"{k}_toe"], float)
+            groups[f"{k}_toe"] = _pad_patch(q, r_m=0.030, z=self.floor_z, n=6)
+        com, segs, m_tot = self.sk.com(pos, body_mass_kg=self.body_mass_kg)
+        sup = CV.support_polygon(groups)
+        hull = [np.array(p) for p in sup["hull"]]
+        margin = float(CV.poly_signed_distance(float(com[0]), float(com[1]), hull) * 1000.0)
+        meas = P4.measure(out["rig"], D, sp)
+        spm = SP.measure(pos, sp["torso"])
+        return dict(spec=sp, pos=pos, D=D, rig=out["rig"], com=com, segs=segs, mass=m_tot,
+                    support=sup, patches=sup["patches"], com_ap_mm=-float(com[1]) * 1000.0,
+                    margin_mm=margin, contacts=c, body_line_deg=out["body_line_deg"],
+                    hip_height_mm=out["hip_height_mm"], spine=spm, meas=meas,
+                    knee_flexion=float(meas["Left"]["knee_flexion"]),
+                    hip_flexion=float(meas["Left"]["hip_flexion"]),
+                    elbow_flexion=float(meas["Left"]["elbow_flexion"]),
+                    shoulder_flexion=float(meas["Left"]["shoulder_flexion"]),
+                    torso=float(meas["torso_incline"]), shift=out["shift"])
