@@ -1,0 +1,2122 @@
+{
+ "schema": "exercise_biomechanics_standard/v1",
+ "title": "formcheck.ink · 14종 운동역학 기준표 (A vs B 단일변수 비교용)",
+ "version": "v2.0 · 2026-12-01 (전신 CoM·지지면 규약 + support_mode 추가)",
+ "purpose": "A(오답) vs B(정답) 카드를 만들 때 ① 정면·측면 표준 각도 ② A/B에서 오직 하나만 달라져야 하는 변수 ③ 해부학 점등 타깃을 같은 근거로 고정한다. 02~14번은 이 표를 복사해 쓰고, 운동별 수치만 갱신한다.  rev.6부터 모든 동작은 '전신 CoM 수직투영이 지지면(볼록 껍질) 안에 있다'를 support_mode 별로 자동 검증하고(shared/com_validator.py), 각도와 CoM 수치를 함께 기록한다.",
+ "method": {
+  "compiled_from": "NSCA(Exercise Technique Manual / TSAC Report / PTQ), ACE Exercise Library·Expert Articles, NASM Exercise Library·Free Guides, ExRx.net exercise & kinesiology analyses, Squat University(Dr. Aaron Horschig) 임상 지침, Bret Contreras(hip thrust EMG), 동료검토 논문(Straub & Powers 2024 squat review, Murofushi 2025 soleus & deep squat, Noteboom 2024 bench press, Coratella 2023 curl EMG, Contreras 2016 hip thrust EMG)",
+  "how_to_read": "deg = 관절이 이루는 해부학 각도(0° = 완전 신전). 'range'는 문헌이 제시한 허용 범위, 'model'은 3D 마네킹 구현에 쓰는 단일값(범위 중앙값 계열). 모든 수치는 사람마다 다른 개인차를 전제로 한 '표준'이며 진단이 아니다.",
+  "rule_single_variable": "A와 B는 카메라·조명·골반 높이·척추 정렬·팔 위치·깊이를 공유하고, 표의 a_vs_b.variable 하나만 바꾼다. 한 컷에 두 개 이상 달라지면 시청자는 무엇이 틀렸는지 읽지 못한다.",
+  "highlight_rule": "빨강 = 그 변수 때문에 실제로 부하가 커지거나(과부하) 길이를 못 내는(가동 제한) 구조만. 초록 = 그 동작의 주동근 중 실제로 일을 하는 근육만. 관절을 감싸는 넓은 영역(정강이 전체 등)은 금지.",
+  "angle_conventions": {
+   "hip_flexion": "몸통(골반→어깨)과 넙다리(골반→무릎) 사이 각. 0° = 선 자세, 90° = 넙다리 수평",
+   "knee_flexion": "넙다리와 정강이 사이 각. 0° = 완전 신전(180° 직선), 90° = 직각",
+   "ankle_dorsiflexion": "정강이를 발등 쪽으로 당긴 각(발바닥 기준). 체중부하 시 정강이의 앞 기울기와 같다",
+   "ankle_plantarflexion": "발끝을 아래로 민 각(뒤꿈치 들림 방향)",
+   "torso_incline": "골반→어깨 선이 수직에서 앞으로 기운 각",
+   "shin_incline": "정강이(무릎→발목)가 수직에서 앞으로 기운 각. 뒤로 기울면 음수",
+   "elbow_flexion": "위팔과 아래팔 사이 각. 0° = 완전 신전",
+   "shoulder_flexion": "팔을 앞으로 든 각. 0° = 팔이 몸 옆에 수직으로 늘어짐, 90° = 수평 앞",
+   "shoulder_abduction": "팔을 옆으로 벌린 각. 0° = 몸통에 붙음"
+  },
+  "rig_mapping": {
+   "note": "Blender 공용 리그(pose_v4)에서는 시상면 자세를 '본 방향 목표'로 직접 준다. 아래 변환으로 이 표의 해부학 각도를 리그 스펙으로 옮긴다.",
+   "thigh_from_vertical_deg": "hip_flexion - torso_incline",
+   "knee_spec_deg": "180 - knee_flexion",
+   "shin_incline_deg": "(hip_flexion - torso_incline) - (180 - knee_flexion)",
+   "ankle_spec_deg": "발의 월드 피치. 발바닥이 지면과 평행이면 0, 뒤꿈치가 들리면 +(플랜터플렉스). 체중부하 도르시플렉션 = shin_incline - 발 피치",
+   "arm_spec_deg": "shoulder_flexion(시상면), arm_abd = shoulder_abduction(전두면), elbow = elbow_flexion"
+  }
+ },
+ "exercises": [
+  {
+   "no": "01",
+   "key": "squat_heels",
+   "title_ko": "스쿼트 · 뒤꿈치 들림",
+   "title_en": "Bodyweight squat — heels lifting",
+   "pattern": "squat (bilateral, closed chain)",
+   "main_view": "side",
+   "standard": {
+    "stance": "발을 어깨너비(골반보다 살짝 넓게), 발끝 5~15° 바깥. 무릎은 2번째 발가락 방향을 따라간다(ACE·NASM).",
+    "front": {
+     "knees": "무릎 간격이 발 간격과 같고, 무릎이 2번째 발가락 선 위. valgus/varus 없음 (ACE expert article, NASM).",
+     "arms": "양팔이 어깨너비로 나란히 앞으로 뻗는다. 손은 어깨선 아래, 손바닥 아래(pronated). 옆으로 벌어지는 외전 없음 (ExRx: arms extended forward; ACE: arms forward at chest height).",
+     "feet": "양발 평평, 체중은 앞꿈치(볼)와 뒤꿈치에 고르게."
+    },
+    "side": {
+     "torso_incline_deg": {
+      "range": [
+       35,
+       45
+      ],
+      "model": 35,
+      "why": "정강이(33~36°)와 평행하거나 약간 더 숙인 값. rev.5의 30°(어깨선 실측 22°)는 무게중심이 발 뒤로 빠져 물리적으로 서지 못했다."
+     },
+     "hip_flexion_deg": {
+      "range": [
+       100,
+       125
+      ],
+      "model": 122,
+      "why": "NSCA: 평행까지 최소 100°. rev.6 모델 122°에서 고관절이 무릎 높이."
+     },
+     "knee_flexion_deg": {
+      "range": [
+       110,
+       135
+      ],
+      "model": 120,
+      "why": "Straub & Powers 2024 deep 110~135°. (rev.5까지 시트 표기가 180-각으로 뒤집혀 있었음 — rev.6에서 수정)"
+     },
+     "shin_incline_deg": {
+      "range": [
+       30,
+       35
+      ],
+      "model": 33,
+      "why": "무릎이 발목보다 앞으로 나간 각. rev.5는 부호가 반대로 적용돼 발목이 무릎 앞으로 나갔다(의자 앉기). rev.6에서 수정."
+     },
+     "ankle_dorsiflexion_deg": {
+      "range": [
+       30,
+       40
+      ],
+      "model": 32,
+      "why": "깊은 스쿼트의 평균 도르시플렉션 35.8°(Murofushi 2025), 35~40° 필요(Michigan Foot Doctors), 39±6°(Hemmerich)."
+     },
+     "elbow_flexion_deg": {
+      "range": [
+       5,
+       25
+      ],
+      "model": 8,
+      "why": "팔을 뻗은 상태에서 팔꿈치는 거의 편다."
+     },
+     "shoulder_flexion_deg": {
+      "range": [
+       75,
+       85
+      ],
+      "model": 80,
+      "why": "맨몸 스쿼트 표준: 양팔을 앞으로 수평에 가깝게 뻗어 무게중심을 보완. ExRx arms extended forward."
+     },
+     "heel_contact_mm": {
+      "range": [
+       0,
+       5
+      ],
+      "model": 2
+     },
+     "com_offset_from_mid_foot_mm": {
+      "range": [
+       -20,
+       20
+      ],
+      "model": 9.8,
+      "why": "CoM 수직투영이 발 지지면 중앙에서 벗어난 거리. ±20mm면 실제 사람이 흔들림 없이 선다."
+     },
+     "support_span_mm": {
+      "range": [
+       240,
+       300
+      ],
+      "model": 278,
+      "why": "평발 접지면(뒤꿈치~발끝) 길이. 뒤꿈치가 들면 108mm로 줄어든다."
+     },
+     "support_margin_mm": {
+      "min": 30,
+      "model": 121,
+      "why": "CoM 투영에서 지지면 경계까지 여유."
+     }
+    },
+    "muscles": {
+     "prime": [
+      "vastus lateralis",
+      "vastus medialis",
+      "vastus intermedius",
+      "rectus femoris",
+      "gluteus maximus"
+     ],
+     "synergist": [
+      "adductor magnus",
+      "soleus",
+      "erector spinae",
+      "hamstrings"
+     ],
+     "isometric": [
+      "transverse abdominis",
+      "obliques",
+      "gluteus medius"
+     ]
+    }
+   },
+   "a_vs_b": {
+    "variable": "heel_contact (발바닥 접지) — 뒤꿈치가 지면에서 뜨는가",
+    "A": {
+     "label": "HEELS LIFT",
+     "heel_contact_mm": [
+      40,
+      50
+     ],
+     "ankle_spec_deg": 28,
+     "means": "발목 플랜터플렉스로 뒤꿈치를 들면 지지면이 앞발볼로 좁아진다. 균형을 잡으려면 무릎이 발끝을 넘어 더 앞으로 나가고(정강이 36°), 발볼 위로 CoM을 옮겨야 한다 — 지지면 108mm, 여유 44mm.",
+     "shin_incline_deg": 36,
+     "support_mode": "forefoot",
+     "support_span_mm": 108,
+     "com_offset_mm": 8.4,
+     "support_margin_mm": 44
+    },
+    "B": {
+     "label": "FLAT FOOT",
+     "heel_contact_mm": [
+      0,
+      5
+     ],
+     "ankle_spec_deg": 0,
+     "means": "발바닥 전체가 지지면. CoM이 지지면 중앙 +9.8mm, 여유 121mm — 흔들림 없이 선다.",
+     "shin_incline_deg": 33,
+     "support_mode": "dual_foot",
+     "support_span_mm": 278,
+     "com_offset_mm": 9.8,
+     "support_margin_mm": 121
+    },
+    "held_constant": [
+     "골반 높이(깊이)",
+     "고관절 굴곡 122°",
+     "상체(어깨선) 35°",
+     "어깨 굴곡 80°·팔꿈치 8°",
+     "발 간격·발끝 각",
+     "카메라·조명·프레임"
+    ],
+    "measured_proof": "뒤꿈치 띄움(mm) · 앞꿈치 띄움(mm) · CoM 수직투영(발 중앙 대비 mm) · 지지면 폭·경계 여유(mm) · 공용 검증기 PASS/FAIL"
+   },
+   "highlight": {
+    "A_wrong": [
+     {
+      "structure": "patellar tendon / anterior knee (슬개건·무릎 관절 전방)",
+      "kind": "overload",
+      "why": "뒤꿈치가 들리면 무게중심이 앞으로 가고 무릎이 더 앞으로 나가 무릎 폄 모멘트 팔이 길어진다. 발목 가동성이 부족한 사람에서 슬개건 부하가 커진다(전방 무릎 통증·점퍼스 니 무릎 위험 인자).",
+      "source": "orangecountypersonaltraining (2011 junior basketball study 요약), TrainReady 2026"
+     },
+     {
+      "structure": "soleus · Achilles tendon / posterior ankle (장딴지심부근·아킬레스건)",
+      "kind": "restriction",
+      "why": "깊은 스쿼트에 필요한 도르시플렉션(~35°)을 못 내게 하는 실제 제한 부위. 무릎 굽힘 상태에서는 gastrocnemius가 이완되므로 soleus의 신장성이 결정적이다.",
+      "source": "Murofushi 2025 (soleus shear modulus at 40° DF), UKSCA review"
+     },
+     {
+      "structure": "plantar forefoot (중족골 머리 아래 앞꿈치)",
+      "kind": "pressure",
+      "why": "지지면이 앞꿈치로 옮겨가 국소 압력이 커진다(지지면 축소).",
+      "source": "TrainReady 2026 (weight shifts onto the balls of the feet)"
+     }
+    ],
+    "B_correct": [
+     {
+      "structure": "quadriceps (vastus lateralis/medialis/intermedius, rectus femoris)",
+      "kind": "target",
+      "why": "무릎 폄 주동근. 발바닥 전체가 지지면이 되면 무릎 폄 모멘트를 대퇴사두가 정상적으로 감당한다.",
+      "source": "ExRx BWSquat target Gluteus Maximus + quadriceps; NASM guide"
+     },
+     {
+      "structure": "gluteus maximus",
+      "kind": "target",
+      "why": "고관절 폄 주동근. 깊은 스쿼트에서 둔근 활성이 커진다(Caterisano 2002, NASM guide 인용).",
+      "source": "NASM free guide; ExRx"
+     }
+    ]
+   },
+   "sources": [
+    {
+     "id": "exrx_bwsquat",
+     "title": "ExRx.net — Squat (bodyweight)",
+     "url": "https://exrx.net/WeightExercises/GluteusMaximus/BWSquat",
+     "supports": "arms extended forward, feet flat with equal weight forefoot/heel, knees point same direction as feet, thighs just past parallel"
+    },
+    {
+     "id": "ace_bwsquat",
+     "title": "ACE Exercise Library — Bodyweight Squat",
+     "url": "https://www.acefitness.org/resources/everyone/exercise-library/135/bodyweight-squat/",
+     "supports": "feet slightly wider than hip width, toes slightly out, knees over 2nd toe, weight even between balls and heels, side view tibia and torso parallel"
+    },
+    {
+     "id": "ace_expert_squat",
+     "title": "ACE — How to Squat Properly: Body Type Breakdown",
+     "url": "https://www.acefitness.org/resources/pros/expert-articles/7356/how-to-squat-properly-body-type-breakdown-anatomy-considerations/",
+     "supports": "no valgus/varus, no heel raising, no lumbar flexion/excessive forward lean, squat to parallel"
+    },
+    {
+     "id": "nsca_squat",
+     "title": "NSCA — Stability and the Squat (Part 4)",
+     "url": "https://www.rehabps.cz/data/STABILITY%20AND%20THE%20SQUAT.pdf",
+     "supports": "hip flexion min 100°, ~120° for hip crease below knee; knees 1-2 in past toes; trunk 30° raises trunk muscle activity"
+    },
+    {
+     "id": "straub2024",
+     "title": "Straub & Powers 2024 — A Biomechanical Review of the Squat Exercise",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10987311/",
+     "supports": "depth bands: partial 0-90°, medium 90-110°, deep 110-135° knee flexion; trunk inclination shifts hip/knee moments"
+    },
+    {
+     "id": "murofushi2025",
+     "title": "Murofushi et al. 2025 — Soleus shear modulus and deep squatting",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12336389/",
+     "supports": "deep squat average ankle dorsiflexion 35.8° (35.4° required), soleus is the limiting muscle"
+    },
+    {
+     "id": "squ_univ",
+     "title": "Squat University (Dr. Aaron Horschig) via Men's Health",
+     "url": "https://www.menshealth.com/fitness/a32211359/ankle-mobility-exercises-squat-university/",
+     "supports": "limited ankle mobility → chest falls forward / heel pops; knee-to-wall test"
+    },
+    {
+     "id": "trainready",
+     "title": "TrainReady — Heels Coming Up in the Squat",
+     "url": "https://trainready.app/blog/heels-coming-up-squat",
+     "supports": "heel lift = weight on balls of feet, knees further over toes, torso pitch; compensations"
+    },
+    {
+     "id": "patellar_ankle",
+     "title": "OC Personal Training — Patellar tendonitis and tight ankles",
+     "url": "https://www.orangecountypersonaltraining.com/patellar-tendonitis-and-heels-that-rise",
+     "supports": "less ankle dorsiflexion → extra load to the patellar tendon (2011 junior elite basketball cohort)"
+    },
+    {
+     "id": "uksca_df",
+     "title": "UKSCA — Restricted ankle dorsiflexion",
+     "url": "https://cdn.uksca.org.uk/assets/pdfs/UkscaIqPdfs/restricted-ankle-dorsiflexion-methods-to-assess-and-improve-joint-function-636825439980025761.pdf",
+     "supports": "39±6° dorsiflexion required (Hemmerich); soleus as primary limiter in knee-flexed tasks"
+    }
+   ],
+   "support_mode": {
+    "a": "forefoot",
+    "b": "dual_foot"
+   },
+   "com_check": "shared/com_validator.py — evaluate(POS, contact_patches, mode=support_mode)"
+  },
+  {
+   "no": "02",
+   "key": "squat_knees",
+   "title_ko": "스쿼트 · 무릎 안쪽 모임",
+   "title_en": "Squat — knee valgus (dynamic)",
+   "pattern": "squat (bilateral, closed chain)",
+   "main_view": "front",
+   "standard": {
+    "stance": "발 어깨너비, 발끝 5~15° 바깥, 무릎은 2번째·3번째 발가락 선을 따라간다.",
+    "front": {
+     "knee_gap": "좌우 무릎 간격 ≈ 좌우 발 간격. 내측으로 모이지 않는다.",
+     "alignment": "무릎 중심이 2번째 발가락 선 위(±10 mm).",
+     "arch": "안쪽 아치 유지, 발목이 안으로 무너지지 않는다."
+    },
+    "side": {
+     "torso_incline_deg": {
+      "range": [
+       20,
+       35
+      ],
+      "model": 30
+     },
+     "hip_flexion_deg": {
+      "range": [
+       100,
+       120
+      ],
+      "model": 117
+     },
+     "knee_flexion_deg": {
+      "range": [
+       110,
+       130
+      ],
+      "model": 122
+     },
+     "femur_internal_rotation_deg": {
+      "range": [
+       0,
+       5
+      ],
+      "model": 0
+     },
+     "foot_pronation_deg": {
+      "range": [
+       0,
+       5
+      ],
+      "model": 0
+     }
+    }
+   },
+   "a_vs_b": {
+    "variable": "knee_valgus_deg (전두면 대퇴 내전/내회전)",
+    "A": {
+     "label": "KNEE VALGUS",
+     "valgus_deg": [
+      8,
+      12
+     ],
+     "femur_internal_rotation_deg": 8,
+     "foot_pronation_deg": 8
+    },
+    "B": {
+     "label": "KNEE TRACKING",
+     "valgus_deg": [
+      -3,
+      0
+     ],
+     "femur_internal_rotation_deg": 0,
+     "foot_pronation_deg": 0
+    },
+    "held_constant": [
+     "깊이(고관절·무릎 굴곡)",
+     "몸통 기울기",
+     "발 간격·발끝 각",
+     "발목 x 위치(발이 미끄러지지 않게)",
+     "팔",
+     "카메라"
+    ],
+    "measured_proof": "무릎 간격(mm) · 무릎-2번째 발가락 선 오프셋(mm) · 안쪽 아치 들뜸(mm)"
+   },
+   "highlight": {
+    "A_wrong": [
+     {
+      "structure": "medial knee — MCL·내측 관절간격",
+      "kind": "overload",
+      "why": "valgus는 내측 조직을 늘리고 외측 관절면을 압박한다. 내측 측부인대·내측 반월상연골 스트레스.",
+      "source": "ACE expert article; NSCA lunge PTQ (valgus torque)"
+     },
+     {
+      "structure": "lateral patellofemoral joint",
+      "kind": "overload",
+      "why": "대퇴 내회전 + valgus는 슬개골 외측 압박을 키운다(patellar tracking).",
+      "source": "NASM guide (knees track over 2nd/3rd toe)"
+     },
+     {
+      "structure": "gluteus medius (underactive)",
+      "kind": "deficit",
+      "why": "고관절 외전·외회전 조절 실패가 동적 valgus의 핵심 원인.",
+      "source": "NASM/ACE 일반 지침"
+     }
+    ],
+    "B_correct": [
+     {
+      "structure": "gluteus medius / hip abductors",
+      "kind": "target",
+      "why": "무릎 정렬을 유지하는 조절근.",
+      "source": "NASM/ACE"
+     },
+     {
+      "structure": "quadriceps + gluteus maximus",
+      "kind": "target",
+      "why": "스쿼트 주동근.",
+      "source": "ExRx BWSquat"
+     }
+    ]
+   },
+   "sources": [
+    {
+     "id": "ace_expert_squat",
+     "title": "ACE — How to Squat Properly",
+     "url": "https://www.acefitness.org/resources/pros/expert-articles/7356/how-to-squat-properly-body-type-breakdown-anatomy-considerations/",
+     "supports": "no valgus/varus; knees in line with toes"
+    },
+    {
+     "id": "nasm_guide",
+     "title": "NASM — Squats and Deadlifts: Master the Fundamentals",
+     "url": "https://trainer.nasm.org/hubfs/NASM_Free%20Guide_Squats%20and%20Deadlifts.pdf",
+     "supports": "knees track over 2nd/3rd toes; do not let knees collapse inward"
+    },
+    {
+     "id": "ace_bwsquat",
+     "title": "ACE Exercise Library — Bodyweight Squat",
+     "url": "https://www.acefitness.org/resources/everyone/exercise-library/135/bodyweight-squat/",
+     "supports": "knees remain aligned over the second toe; ankles do not collapse in or out"
+    }
+   ],
+   "support_mode": {
+    "a": "dual_foot",
+    "b": "dual_foot"
+   },
+   "com_check": "shared/com_validator.py — evaluate(POS, contact_patches, mode=support_mode)"
+  },
+  {
+   "no": "03",
+   "key": "deadlift_setup",
+   "title_ko": "데드리프트 · 허리 말림 셋업",
+   "title_en": "Conventional deadlift — rounded lumbar setup",
+   "pattern": "hinge (bilateral, closed chain)",
+   "main_view": "side",
+   "standard": {
+    "stance": "발 엉덩이너비, 바는 중족부(midfoot) 위, 정강이는 거의 수직.",
+    "front": {
+     "stance_width_cm": [
+      20,
+      30
+     ],
+     "toes_out_deg": [
+      5,
+      20
+     ],
+     "knees": "무릎이 발끝과 같은 방향, 바깥으로 민다."
+    },
+    "side": {
+     "torso_incline_deg": {
+      "range": [
+       40,
+       55
+      ],
+      "model": 45,
+      "why": "Iowa State: back stabilized at about 45° to the floor; ExRx: shoulders slightly in front of the bar."
+     },
+     "shin_incline_deg": {
+      "range": [
+       -2,
+       5
+      ],
+      "model": 2
+     },
+     "hip_flexion_deg": {
+      "range": [
+       100,
+       125
+      ],
+      "model": 112
+     },
+     "knee_flexion_deg": {
+      "range": [
+       60,
+       80
+      ],
+      "model": 68
+     },
+     "lumbar_flexion_deg": {
+      "range": [
+       0,
+       0
+      ],
+      "model": 0,
+      "why": "중립(정상 전만 유지) — 말림 금지. ExRx: no hyperextended lordosis, neutral."
+     },
+     "shoulder_over_bar_mm": {
+      "range": [
+       -30,
+       30
+      ],
+      "model": 20
+     },
+     "arm_vertical": "팔은 바에서 수직으로 늘어짐, 견갑은 바 위."
+    }
+   },
+   "a_vs_b": {
+    "variable": "lumbar_flexion_deg (허리 3분절 굽힘)",
+    "A": {
+     "label": "ROUNDED BACK",
+     "lumbar_flexion_deg": [
+      12,
+      16
+     ]
+    },
+    "B": {
+     "label": "NEUTRAL SPINE",
+     "lumbar_flexion_deg": [
+      0,
+      2
+     ]
+    },
+    "held_constant": [
+     "바 위치(중족부)",
+     "정강이 각",
+     "고관절·무릎 굴곡",
+     "견갑 위치",
+     "팔",
+     "카메라"
+    ],
+    "measured_proof": "바-정강이 거리(mm) · 어깨-바 수직 오프셋(mm) · 흉추/요추 분절 각"
+   },
+   "highlight": {
+    "A_wrong": [
+     {
+      "structure": "lumbar spine L4-L5 / L5-S1 (disc + posterior annulus)",
+      "kind": "overload",
+      "why": "굽힌 허리로 큰 압축·전단 하중을 받으면 추간판 후방부와 후관절에 부하가 집중된다.",
+      "source": "ExRx Deadlift Form (neutral position); NSCA TSAC Report"
+     },
+     {
+      "structure": "erector spinae (passive stretch)",
+      "kind": "strain",
+      "why": "말린 자세에서는 척추기립근이 능동적으로 버티지 못하고 수동 신장된다.",
+      "source": "NSCA TSAC Report 2014"
+     }
+    ],
+    "B_correct": [
+     {
+      "structure": "erector spinae",
+      "kind": "target",
+      "why": "중립 척추를 유지하는 등척성 주동근.",
+      "source": "NSCA TSAC Report"
+     },
+     {
+      "structure": "gluteus maximus + hamstrings",
+      "kind": "target",
+      "why": "고관절 폄 주동근.",
+      "source": "NASM barbell deadlift"
+     },
+     {
+      "structure": "latissimus dorsi",
+      "kind": "target",
+      "why": "바를 몸 가까이 붙이는 활성(NSCA TIP 2).",
+      "source": "NSCA TSAC Report"
+     }
+    ]
+   },
+   "sources": [
+    {
+     "id": "exrx_dl",
+     "title": "ExRx.net — Deadlift Form",
+     "url": "https://exrx.net/Kinesiology/DeadliftForm",
+     "supports": "bar over midfoot, vertical shin, neutral lumbar, shoulders slightly in front of bar"
+    },
+    {
+     "id": "iowa_dl",
+     "title": "Iowa State — Biomechanical effects of shod vs unshod deadlift",
+     "url": "https://dr.lib.iastate.edu/server/api/core/bitstreams/3f0bff8d-4d3c-4aeb-abf6-99ddc2ab06c2/content",
+     "supports": "back flat and stabilized at about 45° to the floor; feet shoulder width; hips in line with or slightly below knee"
+    },
+    {
+     "id": "nsca_dl",
+     "title": "NSCA TSAC Report — The Deadlift and Its Application to Overall Performance",
+     "url": "https://www.nsca.com/education/articles/tsac-report/the-deadlift-and-its-application-to-overall-performance/",
+     "supports": "neutral back, lats engaged, bar close to legs"
+    },
+    {
+     "id": "nasm_dl",
+     "title": "NASM — Barbell Deadlift",
+     "url": "https://www.nasm.org/resource-center/exercise-library/barbell-deadlift",
+     "supports": "bar over midfoot, shins vertical, neutral spine"
+    }
+   ],
+   "support_mode": {
+    "a": "dual_foot",
+    "b": "dual_foot"
+   },
+   "com_check": "shared/com_validator.py — evaluate(POS, contact_patches, mode=support_mode)"
+  },
+  {
+   "no": "04",
+   "key": "bench_press",
+   "title_ko": "벤치프레스 · 엉덩이 뜸",
+   "title_en": "Bench press — hips lifting off the bench",
+   "pattern": "horizontal push (bilateral)",
+   "main_view": "side",
+   "standard": {
+    "setup": "머리·견갑·엉덩이·양발 5점 접촉(5-point contact). 견갑 후인·하강.",
+    "front": {
+     "grip_width_baw": [
+      1.5,
+      1.7
+     ],
+     "upper_arm_angle_deg": [
+      45,
+      60
+     ],
+     "wrists": "손목 중립, 전완 수직"
+    },
+    "side": {
+     "upper_arm_abduction_deg": {
+      "range": [
+       45,
+       70
+      ],
+      "model": 55,
+      "why": "ExRx: 45~70° (Zatsiorsky 65~90°); Stronger by Science 45~60°."
+     },
+     "elbow_flexion_bottom_deg": {
+      "range": [
+       80,
+       100
+      ],
+      "model": 90
+     },
+     "bar_touch": "가슴 아래~중간(흉골 하단).",
+     "hip_on_bench": "엉덩이가 벤치에 붙어 있어야 한다(5점 접촉).",
+     "lumbar_extension_deg": {
+      "range": [
+       5,
+       15
+      ],
+      "model": 10,
+      "why": "자연스러운 아치. 파워리프팅식 과신전은 별개."
+     }
+    }
+   },
+   "a_vs_b": {
+    "variable": "hip_contact (엉덩이-벤치 접촉)",
+    "A": {
+     "label": "HIPS OFF",
+     "hip_lift_deg": [
+      12,
+      16
+     ],
+     "lumbar_extension_delta_deg": 14
+    },
+    "B": {
+     "label": "HIPS DOWN",
+     "hip_lift_deg": [
+      0,
+      2
+     ]
+    },
+    "held_constant": [
+     "견갑 후인",
+     "그립 폭",
+     "바 궤적",
+     "발 위치",
+     "카메라"
+    ],
+    "measured_proof": "엉덩이-벤치 간격(mm) · 요추 각 · 바-흉골 위치"
+   },
+   "highlight": {
+    "A_wrong": [
+     {
+      "structure": "lumbar spine (extension + shear)",
+      "kind": "overload",
+      "why": "엉덩이를 들어 아치를 만들면 요추 신전과 전단 하중이 커지고 벤치 지지가 사라진다.",
+      "source": "Taylor's Strength (5-point contact); ExRx Bench Press Analyses"
+     },
+     {
+      "structure": "anterior shoulder / glenohumeral joint",
+      "kind": "overload",
+      "why": "과도한 아치와 어깨 각도는 전방 관절낭 스트레스를 키운다.",
+      "source": "Noteboom 2024 (shoulder loads by technique)"
+     }
+    ],
+    "B_correct": [
+     {
+      "structure": "pectoralis major",
+      "kind": "target",
+      "why": "수평 내전 주동근.",
+      "source": "ExRx Bench Press"
+     },
+     {
+      "structure": "anterior deltoid",
+      "kind": "target",
+      "why": "보조 주동근.",
+      "source": "ExRx"
+     },
+     {
+      "structure": "triceps brachii",
+      "kind": "target",
+      "why": "팔꿈치 폄.",
+      "source": "ExRx"
+     }
+    ]
+   },
+   "sources": [
+    {
+     "id": "exrx_bp",
+     "title": "ExRx.net — Bench Press Analyses",
+     "url": "https://exrx.net/Kinesiology/BenchPress",
+     "supports": "upper arm 45-70° to torso, scapular retraction, feet placement, grip width 1.5-1.7 BAW"
+    },
+    {
+     "id": "sbs_bp",
+     "title": "Stronger by Science — How to Bench Press",
+     "url": "https://www.strongerbyscience.com/how-to-bench/",
+     "supports": "upper arm/torso angle 45-60°, scapular retraction"
+    },
+    {
+     "id": "taylor_bp",
+     "title": "Taylor's Strength — The Bench Press: A Bio-Mechanical Assessment",
+     "url": "https://www.taylorsstrength.co.uk/the-bench-press-a-bio-mechanical-assessment/",
+     "supports": "5-point contact (head, scapulae, glutes, both feet)"
+    },
+    {
+     "id": "noteboom2024",
+     "title": "Noteboom et al. 2024 — Bench press technique variations and shoulder loads",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11224528/",
+     "supports": "grip width, abduction angle, scapula pose effects"
+    }
+   ],
+   "support_mode": {
+    "a": "seat",
+    "b": "seat"
+   },
+   "com_check": "shared/com_validator.py — evaluate(POS, contact_patches, mode=support_mode)"
+  },
+  {
+   "no": "05",
+   "key": "overhead_press",
+   "title_ko": "오버헤드 프레스 · 허리 젖힘",
+   "title_en": "Standing overhead press — lumbar hyperextension / rib flare",
+   "pattern": "vertical push (bilateral)",
+   "main_view": "side",
+   "standard": {
+    "stance": "발 엉덩이~어깨너비, 엉덩이·복부 긴장, 갈비 내림.",
+    "front": {
+     "grip": "어깨 바로 밖, 전완 수직",
+     "elbows": "정면에서 팔꿈치가 바깥으로 90° 벌어지지 않는다."
+    },
+    "side": {
+     "torso_incline_deg": {
+      "range": [
+       -5,
+       5
+      ],
+      "model": 2
+     },
+     "lumbar_extension_deg": {
+      "range": [
+       0,
+       5
+      ],
+      "model": 2,
+      "why": "중립 — 갈비가 들리지 않는 선."
+     },
+     "bar_path": "수직, 정지점은 중족부 위.",
+     "elbow_flexion_bottom_deg": {
+      "range": [
+       70,
+       90
+      ],
+      "model": 80
+     },
+     "head": "바가 지나갈 때만 살짝 뒤로, 끝나면 바 아래로 되돌린다(head through)."
+    }
+   },
+   "a_vs_b": {
+    "variable": "rib_flare / lumbar_extension",
+    "A": {
+     "label": "RIBS FLARED",
+     "lumbar_extension_deg": [
+      -10,
+      -6
+     ],
+     "chest_thrust": "요추 신전으로 머리 위를 만든다"
+    },
+    "B": {
+     "label": "RIBS DOWN",
+     "lumbar_extension_deg": [
+      0,
+      3
+     ]
+    },
+    "held_constant": [
+     "그립",
+     "발",
+     "무릎",
+     "바 무게·경로 시작점",
+     "카메라"
+    ],
+    "measured_proof": "요추 각 · 갈비-골반 거리 · 바 x 위치"
+   },
+   "highlight": {
+    "A_wrong": [
+     {
+      "structure": "lumbar spine (extension compression, facet)",
+      "kind": "overload",
+      "why": "갈비를 들고 젖히면 요추 신전 + 압축. 무거운 프레스를 버티려는 보상.",
+      "source": "OpenExamPrep NSCA study guide; Stronger OHP guide"
+     },
+     {
+      "structure": "anterior deltoid / rotator cuff (overuse through path)",
+      "kind": "overload",
+      "why": "바가 앞으로 나가면 모멘트 팔이 길어져 어깨 부하가 커진다.",
+      "source": "Stronger OHP guide"
+     }
+    ],
+    "B_correct": [
+     {
+      "structure": "anterior + lateral deltoid",
+      "kind": "target",
+      "why": "프레스 주동근.",
+      "source": "Stronger OHP guide; alineaperformance"
+     },
+     {
+      "structure": "triceps brachii",
+      "kind": "target",
+      "why": "잠금 폄.",
+      "source": "OpenExamPrep"
+     },
+     {
+      "structure": "upper trapezius (lockout upward rotation)",
+      "kind": "target",
+      "why": "끝 범위 견갑 상방회전.",
+      "source": "alineaperformance"
+     }
+    ]
+   },
+   "sources": [
+    {
+     "id": "oep_ohp",
+     "title": "OpenExamPrep — NSCA CPT press & pull technique",
+     "url": "https://open-exam-prep.com/study-guides/nsca-cpt/resistance-technique/press-pull-technique",
+     "supports": "ribs down, glutes braced, bar over midfoot, head through, rib flare fault"
+    },
+    {
+     "id": "alinea_ohp",
+     "title": "Alinea Performance — Proper Form and Technique for the OHP",
+     "url": "https://alineaperformance.com/cincinnati/proper-form-and-technique-for-the-overhead-press-ohp/",
+     "supports": "bar stacked over heel at lockout, ribs down, serratus upward rotation"
+    },
+    {
+     "id": "stronger_ohp",
+     "title": "Stronger — Overhead Press guide",
+     "url": "https://www.strongermobileapp.com/blog/overhead-press-guide",
+     "supports": "vertical bar path, elbows slightly in front, rib flare fault"
+    }
+   ],
+   "support_mode": {
+    "a": "dual_foot",
+    "b": "dual_foot"
+   },
+   "com_check": "shared/com_validator.py — evaluate(POS, contact_patches, mode=support_mode)"
+  },
+  {
+   "no": "06",
+   "key": "plank_hold",
+   "title_ko": "플랭크 · 허리 처짐",
+   "title_en": "Plank — hip sag",
+   "pattern": "anti-extension core hold",
+   "main_view": "side",
+   "standard": {
+    "setup": "팔꿈치가 어깨 바로 아래, 아래팔 평행, 발 엉덩이너비.",
+    "front": {
+     "elbows": "어깨 아래, 아래팔이 서로 평행",
+     "shoulders": "견갑 후인·하강(으쓱하지 않음)"
+    },
+    "side": {
+     "body_line_deg": {
+      "range": [
+       175,
+       185
+      ],
+      "model": 180,
+      "why": "머리-골반-발끝 일직선(NASM)."
+     },
+     "pelvis": "중립~약간 후방경사, 갈비 내림.",
+     "elbow_flexion_deg": {
+      "range": [
+       85,
+       95
+      ],
+      "model": 90
+     },
+     "shoulder_flexion_deg": {
+      "range": [
+       85,
+       95
+      ],
+      "model": 90
+     }
+    }
+   },
+   "a_vs_b": {
+    "variable": "hip_sag_deg (몸통 정렬)",
+    "A": {
+     "label": "HIP SAG",
+     "hips_flexion_delta_deg": -15,
+     "body_line_deg": 165
+    },
+    "B": {
+     "label": "STRAIGHT LINE",
+     "body_line_deg": 180
+    },
+    "held_constant": [
+     "팔꿈치 위치",
+     "발 위치",
+     "어깨",
+     "카메라"
+    ],
+    "measured_proof": "골반-어깨-발끝 각(°) · 골반 높이(mm)"
+   },
+   "highlight": {
+    "A_wrong": [
+     {
+      "structure": "lumbar spine (extension + anterior pelvic tilt)",
+      "kind": "overload",
+      "why": "엉덩이가 처지면 요추 신전과 골반 전방경사로 요추 압박이 커진다.",
+      "source": "NASM plank common mistakes"
+     },
+     {
+      "structure": "rectus abdominis / TVA (disengaged)",
+      "kind": "deficit",
+      "why": "항신전(anti-extension) 조절 실패.",
+      "source": "NASM Plank"
+     }
+    ],
+    "B_correct": [
+     {
+      "structure": "rectus abdominis + transverse abdominis",
+      "kind": "target",
+      "why": "항신전 주동근.",
+      "source": "NASM Plank"
+     },
+     {
+      "structure": "gluteus maximus + quadriceps",
+      "kind": "target",
+      "why": "골반 중립 유지.",
+      "source": "NASM plank coaching"
+     },
+     {
+      "structure": "serratus anterior",
+      "kind": "target",
+      "why": "견갑 안정(push the floor away).",
+      "source": "NASM Plank"
+     }
+    ]
+   },
+   "sources": [
+    {
+     "id": "nasm_plank",
+     "title": "NASM — Plank",
+     "url": "https://www.nasm.org/resource-center/exercise-library/plank",
+     "supports": "elbows under shoulders, straight line head to heels, hips sag fault, muscles"
+    },
+    {
+     "id": "nasm_plank_blog",
+     "title": "NASM — The Plank: Coaching Progressions",
+     "url": "https://www.nasm.org/resource-center/blog/training/the-plank-coaching-progressions-and-variations-for-every-client",
+     "supports": "neutral pelvis, ribs down, glutes squeezed, sag/pike faults"
+    }
+   ],
+   "support_mode": {
+    "a": "four_point",
+    "b": "four_point"
+   },
+   "com_check": "shared/com_validator.py — evaluate(POS, contact_patches, mode=support_mode)"
+  },
+  {
+   "no": "07",
+   "key": "bent_row",
+   "title_ko": "벤트오버 로우 · 몸통 반동",
+   "title_en": "Bent-over row — torso swing",
+   "pattern": "horizontal pull (bilateral)",
+   "main_view": "side",
+   "standard": {
+    "stance": "발 엉덩이너비, 바는 중족부, 오버핸드 어깨너비 조금 넓게.",
+    "front": {
+     "grip_width": "어깨너비 +α",
+     "shoulders": "견갑 후인으로 시작"
+    },
+    "side": {
+     "torso_incline_from_horizontal_deg": {
+      "range": [
+       0,
+       45
+      ],
+      "model": 40,
+      "why": "ExRx/Hercules: 45°~평행. ISSA: 수평에서 15~45° 위."
+     },
+     "knee_flexion_deg": {
+      "range": [
+       15,
+       30
+      ],
+      "model": 22
+     },
+     "spine": "중립, 등 판판.",
+     "arm": "팔이 어깨 아래에 수직으로 늘어짐, 팔꿈치는 몸 가까이.",
+     "elbow_flexion_top_deg": {
+      "range": [
+       90,
+       110
+      ],
+      "model": 100
+     }
+    }
+   },
+   "a_vs_b": {
+    "variable": "torso_angle_change_per_rep (반동)",
+    "A": {
+     "label": "TORSO SWING",
+     "hip_extension_delta_deg": [
+      14,
+      18
+     ]
+    },
+    "B": {
+     "label": "LOCKED HINGE",
+     "hip_extension_delta_deg": [
+      0,
+      3
+     ]
+    },
+    "held_constant": [
+     "그립",
+     "무게",
+     "발",
+     "팔꿈치 경로",
+     "카메라"
+    ],
+    "measured_proof": "몸통 기울기 변화(°) · 바 높이 변화(mm)"
+   },
+   "highlight": {
+    "A_wrong": [
+     {
+      "structure": "lumbar erector spinae + hip extensors (dynamic)",
+      "kind": "overload",
+      "why": "몸통을 세워 바를 들어올리면 로우가 힙 힌지로 바뀌고 요추가 하중을 받는다.",
+      "source": "Hercules gym / ISSA row technique"
+     },
+     {
+      "structure": "latissimus dorsi (unloaded at swing)",
+      "kind": "deficit",
+      "why": "반동 구간에서 광배 장력이 빠진다.",
+      "source": "Hercules gym"
+     }
+    ],
+    "B_correct": [
+     {
+      "structure": "latissimus dorsi",
+      "kind": "target",
+      "why": "수평 견인 주동근.",
+      "source": "Hercules gym / ISSA"
+     },
+     {
+      "structure": "rhomboids + middle trapezius",
+      "kind": "target",
+      "why": "견갑 후인.",
+      "source": "ISSA"
+     },
+     {
+      "structure": "biceps brachii + brachialis",
+      "kind": "target",
+      "why": "팔꿈치 굽힘 보조.",
+      "source": "ISSA"
+     }
+    ]
+   },
+   "sources": [
+    {
+     "id": "exrx_rows",
+     "title": "ExRx.net — Weight Training Rowing Exercises",
+     "url": "https://exrx.net/Questions/Rows",
+     "supports": "strict bent-over row torso ~horizontal; upright torso + ROM compromise is the common cheat"
+    },
+    {
+     "id": "hercules_row",
+     "title": "Hercules Gym — Barbell Bent-Over Row",
+     "url": "https://www.hercules-gym.com/exercises/barbell-bent-over-row",
+     "supports": "torso 45° or lower, hold angle constant, standing-up fault"
+    },
+    {
+     "id": "issa_row",
+     "title": "ISSA — Barbell Row",
+     "url": "https://www.issaonline.com/blogs/training-tips/barbell-row-how-to-muscles-worked-mistakes",
+     "supports": "torso 15-45° above horizontal, torso angle locked"
+    }
+   ],
+   "support_mode": {
+    "a": "dual_foot",
+    "b": "dual_foot"
+   },
+   "com_check": "shared/com_validator.py — evaluate(POS, contact_patches, mode=support_mode)"
+  },
+  {
+   "no": "08",
+   "key": "curl_stand",
+   "title_ko": "바벨 컬 · 팔꿈치 드리프트",
+   "title_en": "Standing curl — elbow drift (shoulder flexion)",
+   "pattern": "elbow flexion (isolation)",
+   "main_view": "side",
+   "standard": {
+    "stance": "발 엉덩이너비, 무릎 살짝 풀고 몸통 고정.",
+    "front": {
+     "grip": "어깨너비 언더핸드(회외)",
+     "elbows": "몸 옆에 붙어 있다."
+    },
+    "side": {
+     "shoulder_flexion_deg": {
+      "range": [
+       0,
+       15
+      ],
+      "model": 5,
+      "why": "엄밀형: 위팔이 몸 옆 수직. ExRx: 끝 범위에서 팔꿈치가 앞으로 조금 나가는 것은 허용."
+     },
+     "elbow_flexion_top_deg": {
+      "range": [
+       130,
+       145
+      ],
+      "model": 135
+     },
+     "elbow_flexion_bottom_deg": {
+      "range": [
+       0,
+       10
+      ],
+      "model": 5
+     },
+     "trunk_sway_deg": {
+      "range": [
+       0,
+       3
+      ],
+      "model": 0
+     }
+    }
+   },
+   "a_vs_b": {
+    "variable": "shoulder_flexion_deg (팔꿈치가 앞으로 나가는가)",
+    "A": {
+     "label": "ELBOW DRIFT",
+     "shoulder_flexion_deg": [
+      28,
+      35
+     ]
+    },
+    "B": {
+     "label": "ELBOW PINNED",
+     "shoulder_flexion_deg": [
+      3,
+      8
+     ]
+    },
+    "held_constant": [
+     "손목 회외",
+     "무게",
+     "몸통",
+     "무릎",
+     "카메라"
+    ],
+    "measured_proof": "어깨 굴곡(°) · 팔꿈치-몸통 거리(mm) · 팔꿈치 각"
+   },
+   "highlight": {
+    "A_wrong": [
+     {
+      "structure": "anterior deltoid (compensating)",
+      "kind": "overload",
+      "why": "어깨 굴곡이 섞이면 삼각근 전면이 일을 나눠 갖고, 팔꿈치가 무게중심 앞으로 나가 이두 장력이 끝 범위에서 빠진다.",
+      "source": "ExRx Arm Curl (elbow drift); Coratella 2023 (arm flexion raises anterior deltoid excitation)"
+     },
+     {
+      "structure": "biceps brachii (active insufficiency at top)",
+      "kind": "deficit",
+      "why": "위팔이 앞으로 기울면 끝 범위에서 이두가 짧아져 장력이 준다.",
+      "source": "ExRx Arm Curl"
+     }
+    ],
+    "B_correct": [
+     {
+      "structure": "biceps brachii",
+      "kind": "target",
+      "why": "주동근.",
+      "source": "ExRx Barbell Curl"
+     },
+     {
+      "structure": "brachialis + brachioradialis",
+      "kind": "target",
+      "why": "보조 굴곡근.",
+      "source": "ExRx Barbell Curl"
+     }
+    ]
+   },
+   "sources": [
+    {
+     "id": "exrx_curl",
+     "title": "ExRx.net — Barbell Curl",
+     "url": "https://exrx.net/WeightExercises/Biceps/BBCurl",
+     "supports": "elbows to side, raise until forearms vertical, muscles"
+    },
+    {
+     "id": "exrx_armcurl",
+     "title": "ExRx.net — Arm Curl (elbow drift analysis)",
+     "url": "https://exrx.net/Questions/ArmCurl",
+     "supports": "elbow should not travel forward beyond the bar; effect on tension"
+    },
+    {
+     "id": "coratella2023",
+     "title": "Coratella et al. 2023 — Bilateral biceps curl, arms flexion vs no-flexion",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9944112/",
+     "supports": "arm flexion (~30°) increases anterior deltoid excitation"
+    }
+   ],
+   "support_mode": {
+    "a": "dual_foot",
+    "b": "dual_foot"
+   },
+   "com_check": "shared/com_validator.py — evaluate(POS, contact_patches, mode=support_mode)"
+  },
+  {
+   "no": "09",
+   "key": "rdl_hinge",
+   "title_ko": "루마니안 데드리프트 · 무릎 굽힘 과다",
+   "title_en": "Romanian deadlift — squatting instead of hinging",
+   "pattern": "hinge (bilateral)",
+   "main_view": "side",
+   "standard": {
+    "stance": "발 엉덩이너비, 바를 몸 가까이.",
+    "front": {
+     "grip": "어깨너비 그립, 팔은 곧게"
+    },
+    "side": {
+     "knee_flexion_deg": {
+      "range": [
+       15,
+       25
+      ],
+      "model": 18,
+      "why": "NSCA: 무릎은 살짝 굽힌 채 고정. Seedman/Tonal: 15~20°."
+     },
+     "torso_incline_deg": {
+      "range": [
+       70,
+       85
+      ],
+      "model": 78,
+      "why": "ExRx: 최저점에서 등이 거의 수평. NSCA: 바를 경골조면까지."
+     },
+     "hip_flexion_deg": {
+      "range": [
+       90,
+       110
+      ],
+      "model": 100
+     },
+     "bar_to_leg_mm": {
+      "range": [
+       0,
+       20
+      ],
+      "model": 5
+     },
+     "spine": "중립 유지."
+    }
+   },
+   "a_vs_b": {
+    "variable": "knee_flexion_deg (힙 힌지 vs 스쿼트)",
+    "A": {
+     "label": "KNEE BEND / SQUAT",
+     "knee_flexion_deg": [
+      40,
+      50
+     ],
+     "hip_travel_back_mm": [
+      40,
+      70
+     ]
+    },
+    "B": {
+     "label": "HIP HINGE",
+     "knee_flexion_deg": [
+      15,
+      22
+     ],
+     "hip_travel_back_mm": [
+      150,
+      210
+     ]
+    },
+    "held_constant": [
+     "바 위치(몸 가까이)",
+     "깊이(바 높이)",
+     "발",
+     "척추 정렬",
+     "카메라"
+    ],
+    "measured_proof": "무릎 굴곡(°) · 골반 후방 이동(mm) · 바-정강이 거리(mm)"
+   },
+   "highlight": {
+    "A_wrong": [
+     {
+      "structure": "quadriceps (taking over)",
+      "kind": "overload",
+      "why": "무릎이 많이 굽으면 스쿼트 패턴이 되어 대퇴사두가 일하고 햄스트링 신장이 줄어든다.",
+      "source": "Seedman hip hinge cues"
+     },
+     {
+      "structure": "hamstrings (insufficient stretch)",
+      "kind": "deficit",
+      "why": "골반이 뒤로 가지 않으면 햄스트링이 늘어나지 않아 주동근 자극이 빠진다.",
+      "source": "NSCA RDL; Seedman"
+     }
+    ],
+    "B_correct": [
+     {
+      "structure": "hamstrings",
+      "kind": "target",
+      "why": "힙 힌지 주동근(신장-수축).",
+      "source": "NSCA RDL"
+     },
+     {
+      "structure": "gluteus maximus",
+      "kind": "target",
+      "why": "고관절 폄.",
+      "source": "NSCA RDL"
+     },
+     {
+      "structure": "erector spinae",
+      "kind": "target",
+      "why": "중립 척추 등척성.",
+      "source": "ExRx RDL"
+     }
+    ]
+   },
+   "sources": [
+    {
+     "id": "nsca_rdl",
+     "title": "NSCA — Romanian Deadlift (Exercise Technique Manual 3rd ed.)",
+     "url": "https://www.nsca.com/education/articles/kinetic-select/romanian-deadlift-rdl/",
+     "supports": "knees slightly flexed and remain; bar close; hips move back; lower to tibial tuberosity"
+    },
+    {
+     "id": "exrx_rdl",
+     "title": "ExRx.net — Romanian Deadlift",
+     "url": "https://exrx.net/WeightExercises/OlympicLifts/RomanianDeadlift",
+     "supports": "back near horizontal at lowest position; knees only enough bend"
+    },
+    {
+     "id": "seedman_rdl",
+     "title": "Seedman — 12 Cues To Master Your Hip Hinge & RDL",
+     "url": "https://www.advancedhumanperformance.com/blog/master-your-hip-hinge-rdl-mechanics",
+     "supports": "soft knee 15-20°, tall hips, hip angle near 90°"
+    }
+   ],
+   "support_mode": {
+    "a": "dual_foot",
+    "b": "dual_foot"
+   },
+   "com_check": "shared/com_validator.py — evaluate(POS, contact_patches, mode=support_mode)"
+  },
+  {
+   "no": "10",
+   "key": "lunge_step",
+   "title_ko": "런지 · 앞 무릎 앞쏠림",
+   "title_en": "Forward lunge — front knee travelling past the toes",
+   "pattern": "split stance (unilateral)",
+   "main_view": "side",
+   "standard": {
+    "stance": "보폭은 걷기보다 길게, 양발 엉덩이너비, 뒤꿈치 들림.",
+    "front": {
+     "knees": "앞 무릎이 2번째 발가락과 같은 방향",
+     "hips": "골반 수평"
+    },
+    "side": {
+     "front_knee_flexion_deg": {
+      "range": [
+       85,
+       95
+      ],
+      "model": 90
+     },
+     "back_knee_flexion_deg": {
+      "range": [
+       85,
+       95
+      ],
+      "model": 90
+     },
+     "front_shin_incline_deg": {
+      "range": [
+       -5,
+       10
+      ],
+      "model": 2,
+      "why": "NSCA: 앞 무릎이 발목 바로 위. ACE: 정강이 약간 앞 기울기."
+     },
+     "torso_incline_deg": {
+      "range": [
+       0,
+       10
+      ],
+      "model": 5
+     }
+    }
+   },
+   "a_vs_b": {
+    "variable": "front_knee_forward_translation (앞 무릎의 앞 이동)",
+    "A": {
+     "label": "KNEE PAST TOES",
+     "front_shin_incline_deg": [
+      28,
+      35
+     ],
+     "depth_delta_mm": [
+      50,
+      70
+     ]
+    },
+    "B": {
+     "label": "STACKED KNEE",
+     "front_shin_incline_deg": [
+      0,
+      5
+     ]
+    },
+    "held_constant": [
+     "보폭",
+     "발 위치",
+     "몸통",
+     "팔",
+     "카메라"
+    ],
+    "measured_proof": "앞 정강이 기울기(°) · 무릎-발끝 오프셋(mm) · 골반 높이(mm)"
+   },
+   "highlight": {
+    "A_wrong": [
+     {
+      "structure": "patellar tendon / patellofemoral joint (front knee)",
+      "kind": "overload",
+      "why": "보폭이 짧거나 앞 무릎이 발끝을 넘으면 슬개건과 무릎 관절 스트레스가 커진다(NSCA PTQ: feet too close → patellar tendon stress).",
+      "source": "NSCA PTQ 4.4 'The Undervalued Lunge'"
+     },
+     {
+      "structure": "medial knee (if knee drops inward)",
+      "kind": "overload",
+      "why": "앞 무릎이 안으로 돌면 무릎 비틀림 토크가 커진다.",
+      "source": "NSCA PTQ"
+     }
+    ],
+    "B_correct": [
+     {
+      "structure": "quadriceps",
+      "kind": "target",
+      "why": "앞다리 무릎 폄.",
+      "source": "ACE Forward Lunge"
+     },
+     {
+      "structure": "gluteus maximus",
+      "kind": "target",
+      "why": "고관절 폄·안정.",
+      "source": "ACE Forward Lunge"
+     }
+    ]
+   },
+   "sources": [
+    {
+     "id": "nsca_lunge",
+     "title": "NSCA PTQ 4.4 — The Undervalued Lunge",
+     "url": "https://www.nsca.com/contentassets/24dd7222ed1b4caeb8a0a46b81bd11f3/ptq-4.4.9-the-undervalued-lunge.pdf",
+     "supports": "both knees ~90°, front knee directly above ankle, feet-too-close error stresses patellar tendon"
+    },
+    {
+     "id": "ace_lunge",
+     "title": "ACE Exercise Library — Forward Lunge",
+     "url": "https://www.acefitness.org/resources/everyone/exercise-library/94/forward-lunge/",
+     "supports": "front thigh parallel, tibia slight forward lean, hips drop rather than drive forward"
+    }
+   ],
+   "support_mode": {
+    "a": "split_stance",
+    "b": "split_stance"
+   },
+   "com_check": "shared/com_validator.py — evaluate(POS, contact_patches, mode=support_mode)"
+  },
+  {
+   "no": "11",
+   "key": "pushup_rep",
+   "title_ko": "푸시업 · 허리 처짐",
+   "title_en": "Push-up — hip sag",
+   "pattern": "horizontal push (closed chain)",
+   "main_view": "side",
+   "standard": {
+    "setup": "손이 어깨보다 살짝 넓게, 손가락은 앞, 발 엉덩이너비.",
+    "front": {
+     "elbows": "몸통에서 약 45°, 뒤쪽을 향함",
+     "hands": "어깨보다 살짝 넓게"
+    },
+    "side": {
+     "body_line_deg": {
+      "range": [
+       175,
+       185
+      ],
+      "model": 180
+     },
+     "elbow_flexion_bottom_deg": {
+      "range": [
+       85,
+       95
+      ],
+      "model": 90
+     },
+     "shoulder_flexion_deg": {
+      "range": [
+       75,
+       90
+      ],
+      "model": 85
+     }
+    }
+   },
+   "a_vs_b": {
+    "variable": "hip_sag_deg",
+    "A": {
+     "label": "HIP SAG",
+     "body_line_deg": 166
+    },
+    "B": {
+     "label": "STRAIGHT LINE",
+     "body_line_deg": 180
+    },
+    "held_constant": [
+     "손 위치",
+     "깊이",
+     "발",
+     "카메라"
+    ],
+    "measured_proof": "골반-어깨-발끝 각(°) · 가슴-바닥 거리(mm)"
+   },
+   "highlight": {
+    "A_wrong": [
+     {
+      "structure": "lumbar spine (extension)",
+      "kind": "overload",
+      "why": "엉덩이가 처지면 요추가 신전되고 코어가 항신전으로 버티지 못한다.",
+      "source": "NASM Push-Up common mistakes"
+     },
+     {
+      "structure": "anterior core (disengaged)",
+      "kind": "deficit",
+      "why": "몸통이 하나의 지렛대가 되지 못한다.",
+      "source": "ACE push-up article"
+     }
+    ],
+    "B_correct": [
+     {
+      "structure": "pectoralis major",
+      "kind": "target",
+      "why": "수평 내전.",
+      "source": "NASM Push-Up"
+     },
+     {
+      "structure": "anterior deltoid + triceps brachii",
+      "kind": "target",
+      "why": "보조 주동근.",
+      "source": "NASM Push-Up"
+     },
+     {
+      "structure": "serratus anterior",
+      "kind": "target",
+      "why": "견갑 안정.",
+      "source": "NASM Push-Up"
+     }
+    ]
+   },
+   "sources": [
+    {
+     "id": "nasm_pushup",
+     "title": "NASM — Push-Up",
+     "url": "https://www.nasm.org/resource-center/exercise-library/push-up",
+     "supports": "hands slightly wider than shoulders, elbows ~45°, straight line, hips sag fault"
+    },
+    {
+     "id": "hss_pushup",
+     "title": "HSS — Proper push-up form",
+     "url": "https://news.hss.edu/should-you-start-doing-push-ups-every-day-and-how-to-get-the-proper-form/",
+     "supports": "elbows 45° or closer to the body"
+    }
+   ],
+   "support_mode": {
+    "a": "four_point",
+    "b": "four_point"
+   },
+   "com_check": "shared/com_validator.py — evaluate(POS, contact_patches, mode=support_mode)"
+  },
+  {
+   "no": "12",
+   "key": "hip_thrust",
+   "title_ko": "힙 쓰러스트 · 갈비 벌어짐",
+   "title_en": "Barbell hip thrust — rib flare / lumbar extension at lockout",
+   "pattern": "hip extension (bilateral, supported)",
+   "main_view": "side",
+   "standard": {
+    "setup": "벤치는 견갑 하각 높이(30~40 cm), 바는 골반 주름, 발은 정강이가 끝에서 수직이 되는 위치.",
+    "front": {
+     "knees": "무릎은 바깥으로(keep knees out)",
+     "feet": "발 엉덩이너비보다 살짝 넓게"
+    },
+    "side": {
+     "shin_incline_top_deg": {
+      "range": [
+       -5,
+       5
+      ],
+      "model": 0,
+      "why": "Contreras: 정강이 수직."
+     },
+     "torso_incline_top_deg": {
+      "range": [
+       85,
+       95
+      ],
+      "model": 90,
+      "why": "끝 자세에서 몸통이 바닥과 평행."
+     },
+     "hip_extension_deg": {
+      "range": [
+       0,
+       5
+      ],
+      "model": 0
+     },
+     "chin_tuck": "턱 당김 + 갈비 내림 + 약한 후방 골반경사."
+    }
+   },
+   "a_vs_b": {
+    "variable": "rib_flare / lumbar_extension at lockout",
+    "A": {
+     "label": "RIBS FLARED",
+     "lumbar_extension_deg": [
+      -14,
+      -10
+     ]
+    },
+    "B": {
+     "label": "RIBS DOWN",
+     "lumbar_extension_deg": [
+      0,
+      2
+     ]
+    },
+    "held_constant": [
+     "벤치 높이",
+     "발 위치",
+     "바 무게",
+     "정강이 각",
+     "카메라"
+    ],
+    "measured_proof": "요추 각(°) · 갈비-골반 거리(mm) · 골반 높이(mm)"
+   },
+   "highlight": {
+    "A_wrong": [
+     {
+      "structure": "lumbar erector spinae (extension)",
+      "kind": "overload",
+      "why": "갈비를 들고 허리를 젖히면 힙 쓰러스트가 '허리 쓰러스트'가 된다. 요추 신전·후관절 압박.",
+      "source": "Contreras hip thrust wiki; Prehab Guys"
+     },
+     {
+      "structure": "gluteus maximus (not fully recruited)",
+      "kind": "deficit",
+      "why": "골반 후방경사가 없으면 끝 범위 둔근 수축이 빠진다.",
+      "source": "Contreras (peak EMG at end-range hip extension)"
+     }
+    ],
+    "B_correct": [
+     {
+      "structure": "gluteus maximus",
+      "kind": "target",
+      "why": "주동근 — 끝 범위에서 최대 활성(Contreras 2016 EMG).",
+      "source": "Contreras 2016"
+     },
+     {
+      "structure": "hamstrings",
+      "kind": "target",
+      "why": "보조 고관절 폄.",
+      "source": "Contreras 2016"
+     }
+    ]
+   },
+   "sources": [
+    {
+     "id": "contreras_ht",
+     "title": "Bret Contreras — Hip Thrust Wiki (technique)",
+     "url": "https://bretcontreras.com/hip-thrust-wiki-page/",
+     "supports": "vertical shins, posterior pelvic tilt, ribs down, chin tucked, peak glute EMG at end-range"
+    },
+    {
+     "id": "contreras2016",
+     "title": "Contreras et al. 2016 — EMG of barbell/band/American hip thrust",
+     "url": "https://bretcontreras.com/wp-content/uploads/A-Comparison-of-Gluteus-Maximus-Biceps-Femoris-and-Vastus-Lateralis-Electromyography-Amplitude-for-the-Barbell-Band-and-American-Hip-Thrust-Variations-copy.pdf",
+     "supports": "barbell hip thrust glute EMG values"
+    },
+    {
+     "id": "prehab_ht",
+     "title": "Prehab Guys — Hip Thrust",
+     "url": "https://theprehabguys.com/blog/master-the-hip-thrust/",
+     "supports": "chin tucked, ribs down, shins vertical, straight knee-hip-shoulder line"
+    }
+   ],
+   "support_mode": {
+    "a": "seat",
+    "b": "seat"
+   },
+   "com_check": "shared/com_validator.py — evaluate(POS, contact_patches, mode=support_mode)"
+  },
+  {
+   "no": "13",
+   "key": "calf_raise",
+   "title_ko": "카프 레이즈 · 가동범위 부족",
+   "title_en": "Standing calf raise — partial range of motion",
+   "pattern": "plantarflexion (bilateral)",
+   "main_view": "side",
+   "standard": {
+    "stance": "발 앞부분을 단(step)에 걸치고 뒤꿈치는 아래로, 발 엉덩이너비.",
+    "front": {
+     "knees": "무릎 편 상태(비복근) 또는 45° 굽힘(가자미근)",
+     "ankles": "발목이 안팎으로 흔들리지 않는다"
+    },
+    "side": {
+     "knee_flexion_deg": {
+      "range": [
+       0,
+       5
+      ],
+      "model": 2
+     },
+     "plantarflexion_top_deg": {
+      "range": [
+       30,
+       45
+      ],
+      "model": 40,
+      "why": "끝 범위 발끝 폄 — 뒤꿈치가 앞꿈치보다 확실히 높다."
+     },
+     "dorsiflexion_bottom_deg": {
+      "range": [
+       10,
+       20
+      ],
+      "model": 15,
+      "why": "아래 범위에서 뒤꿈치가 발끝보다 낮게(발등 쪽으로) 내려간다."
+     },
+     "torso": "수직, 반동 없음."
+    }
+   },
+   "a_vs_b": {
+    "variable": "plantarflexion_range (끝 범위 도달 여부)",
+    "A": {
+     "label": "PARTIAL ROM",
+     "plantarflexion_top_deg": [
+      4,
+      8
+     ],
+     "heel_height_mm": [
+      8,
+      14
+     ]
+    },
+    "B": {
+     "label": "FULL ROM",
+     "plantarflexion_top_deg": [
+      38,
+      45
+     ],
+     "heel_height_mm": [
+      50,
+      70
+     ]
+    },
+    "held_constant": [
+     "무릎",
+     "몸통",
+     "발 위치",
+     "카메라"
+    ],
+    "measured_proof": "발목 폄 각(°) · 뒤꿈치 높이(mm)"
+   },
+   "highlight": {
+    "A_wrong": [
+     {
+      "structure": "gastrocnemius / soleus (shortened end only)",
+      "kind": "deficit",
+      "why": "끝 범위를 안 쓰면 근육-힘줄 단위가 짧은 길이에서만 일해 자극이 빠진다.",
+      "source": "calf-raise test literature (heel lift height matters)"
+     },
+     {
+      "structure": "Achilles tendon (reduced load exposure)",
+      "kind": "deficit",
+      "why": "아킬레스건은 긴 길이에서 하중을 받아야 적응한다.",
+      "source": "Hébert-Losier review"
+     }
+    ],
+    "B_correct": [
+     {
+      "structure": "gastrocnemius (medial + lateral head)",
+      "kind": "target",
+      "why": "무릎 편 상태의 주동근.",
+      "source": "Physiopedia MMT plantarflexion"
+     },
+     {
+      "structure": "soleus",
+      "kind": "target",
+      "why": "심부 장딴지근 — 무릎 굽힘 시 주동.",
+      "source": "Physiopedia"
+     }
+    ]
+   },
+   "sources": [
+    {
+     "id": "physio_pf",
+     "title": "Physiopedia — Manual Muscle Testing: Plantarflexion",
+     "url": "https://www.physio-pedia.com/Manual_Muscle_Testing:_Plantarflexion",
+     "supports": "gastrocnemius vs soleus testing positions"
+    },
+    {
+     "id": "hebert",
+     "title": "Hébert-Losier et al. — Raising the standards of the calf-raise test",
+     "url": "https://doi.org/10.1016/j.jsams.2008.12.628",
+     "supports": "heel-raise height and ROM are critical outcome measures"
+    },
+    {
+     "id": "grimaldi",
+     "title": "Grimaldi — Mastering the Calf Raise Test",
+     "url": "https://dralisongrimaldi.com/blog/mastering-the-calf-raise-test/",
+     "supports": "heel lift height matters; knee position affects gastrocnemius/soleus emphasis"
+    }
+   ],
+   "support_mode": {
+    "a": "forefoot",
+    "b": "forefoot"
+   },
+   "com_check": "shared/com_validator.py — evaluate(POS, contact_patches, mode=support_mode)"
+  },
+  {
+   "no": "14",
+   "key": "pullup_top",
+   "title_ko": "풀업 · 턱이 바 아래",
+   "title_en": "Pull-up — chin below the bar (partial top)",
+   "pattern": "vertical pull (bilateral)",
+   "main_view": "three_quarter",
+   "standard": {
+    "setup": "어깨보다 살짝 넓은 오버핸드 그립, 아래는 팔 완전 신전(dead hang).",
+    "front": {
+     "grip_width": "어깨너비 +5~10 cm",
+     "shoulders": "견갑 하강·후인 유지"
+    },
+    "side": {
+     "dead_hang_elbow_deg": {
+      "range": [
+       0,
+       5
+      ],
+      "model": 0
+     },
+     "top_elbow_deg": {
+      "range": [
+       80,
+       100
+      ],
+      "model": 90,
+      "why": "Seedman: 끝 범위 팔꿈치 약 90°, 바는 얼굴 중간 높이. Stronglifts/NASM: 턱이 바 위."
+     },
+     "scapula": "하강(depression)",
+     "legs": "무릎 굽혀 발을 바닥에서 띄우고 발목 교차, 골반 중립."
+    }
+   },
+   "a_vs_b": {
+    "variable": "top_range (끝 범위 도달 여부)",
+    "A": {
+     "label": "CHIN BELOW BAR",
+     "top_elbow_deg": [
+      115,
+      125
+     ],
+     "chin_to_bar_mm": [
+      -120,
+      -80
+     ]
+    },
+    "B": {
+     "label": "CHIN OVER BAR",
+     "top_elbow_deg": [
+      85,
+      95
+     ],
+     "chin_to_bar_mm": [
+      20,
+      60
+     ]
+    },
+    "held_constant": [
+     "그립",
+     "바 높이",
+     "몸통 각",
+     "다리",
+     "카메라"
+    ],
+    "measured_proof": "턱-바 거리(mm) · 팔꿈치 각(°) · 어깨-바 거리(mm)"
+   },
+   "highlight": {
+    "A_wrong": [
+     {
+      "structure": "latissimus dorsi (shortened, incomplete contraction)",
+      "kind": "deficit",
+      "why": "끝 범위 90°까지 당기지 않으면 광배가 짧은 길이에서 충분히 수축하지 못한다.",
+      "source": "Seedman pull-up technique; NASM Pull-Up"
+     },
+     {
+      "structure": "biceps brachii (elbow-dominant)",
+      "kind": "overload",
+      "why": "팔로 당기는 패턴이 되면 이두가 과하게 개입한다.",
+      "source": "NASM Pull-Up common mistakes"
+     }
+    ],
+    "B_correct": [
+     {
+      "structure": "latissimus dorsi",
+      "kind": "target",
+      "why": "수직 견인 주동근.",
+      "source": "NASM Pull-Up"
+     },
+     {
+      "structure": "rhomboids + middle trapezius",
+      "kind": "target",
+      "why": "견갑 후인·하강.",
+      "source": "NASM Pull-Up"
+     },
+     {
+      "structure": "biceps brachii",
+      "kind": "target",
+      "why": "팔꿈치 굽힘 보조.",
+      "source": "NASM Pull-Up"
+     }
+    ]
+   },
+   "sources": [
+    {
+     "id": "stronglifts_pullup",
+     "title": "Stronglifts — How to Do Pullups",
+     "url": "https://stronglifts.com/pullups/",
+     "supports": "chin over bar at top, straight arms at bottom"
+    },
+    {
+     "id": "nasm_pullup",
+     "title": "NASM — Pull-Up",
+     "url": "https://www.nasm.org/resource-center/exercise-library/pull-up",
+     "supports": "pull until chin clears bar; lats/rhomboids primary; full ROM"
+    },
+    {
+     "id": "seedman_pullup",
+     "title": "Seedman — Pullups & Pulldowns: The Right & Wrong Way",
+     "url": "https://www.advancedhumanperformance.com/blog/pullups-best-technique",
+     "supports": "~90° elbow at top, bar at mid-face, avoid exaggerated ROM"
+    }
+   ],
+   "support_mode": {
+    "a": "hang",
+    "b": "hang"
+   },
+   "com_check": "shared/com_validator.py — evaluate(POS, contact_patches, mode=support_mode)"
+  }
+ ],
+ "support_modes": {
+  "dual_foot": {
+   "ko": "양발 평발 접지",
+   "groups": [
+    "left_foot",
+    "right_foot"
+   ],
+   "reference": "mid_foot",
+   "require_ap_cover": true,
+   "exercises": [
+    "01(정답 B)",
+    "02",
+    "03",
+    "05",
+    "07",
+    "08",
+    "09"
+   ]
+  },
+  "forefoot": {
+   "ko": "뒤꿈치 들림 — 앞발볼 접지",
+   "groups": [
+    "left_forefoot",
+    "right_forefoot"
+   ],
+   "reference": "ball_center",
+   "require_ap_cover": true,
+   "exercises": [
+    "01(오답 A)",
+    "13"
+   ]
+  },
+  "split_stance": {
+   "ko": "런지·스텝 — 앞발+뒷발",
+   "groups": [
+    "front_foot",
+    "rear_foot"
+   ],
+   "reference": "all",
+   "require_ap_cover": false,
+   "exercises": [
+    "10"
+   ]
+  },
+  "four_point": {
+   "ko": "푸시업·플랭크 — 양손+양발",
+   "groups": [
+    "hands",
+    "feet"
+   ],
+   "reference": "all",
+   "require_ap_cover": false,
+   "exercises": [
+    "06",
+    "11"
+   ]
+  },
+  "single_foot": {
+   "ko": "한 발 균형",
+   "groups": [
+    "left_foot"
+   ],
+   "reference": "mid_foot",
+   "require_ap_cover": true,
+   "exercises": []
+  },
+  "seat": {
+   "ko": "벤치·바닥 지지(벤치프레스·힙스러스트)",
+   "groups": [
+    "seat"
+   ],
+   "reference": "all",
+   "require_ap_cover": false,
+   "exercises": [
+    "04",
+    "12"
+   ]
+  },
+  "hang": {
+   "ko": "매달림(풀업) — 손이 봉을 잡은 접점",
+   "groups": [
+    "hands"
+   ],
+   "reference": "all",
+   "require_ap_cover": false,
+   "exercises": [
+    "14"
+   ]
+  }
+ },
+ "com_rule": {
+  "definition": "전신 CoM = Σ(분절 질량 × 분절 CoM) / Σ질량. 외부 중량(바벨·덤벨)은 같은 식에 질량·위치로 더한다.",
+  "segment_mass_pct": {
+   "head_neck": 8.1,
+   "thorax": 35.5,
+   "pelvis": 14.2,
+   "upperarm_each": 2.8,
+   "forearm_each": 1.6,
+   "hand_each": 0.6,
+   "thigh_each": 10.0,
+   "shank_each": 4.65,
+   "foot_each": 1.45
+  },
+  "segment_com_frac": {
+   "thorax": "Hips→neck 0.62",
+   "pelvis": "고관절 중심 +0.20×(Hips−중심)",
+   "head": "neck→정수리 0.52",
+   "upperarm": 0.435,
+   "forearm": 0.43,
+   "thigh": 0.433,
+   "shank": 0.433,
+   "foot": "발목→중족골 0.50"
+  },
+  "source": "Winter 2009 Table 4.1 (pelvis/thorax 분해는 표준 분해값). 합 100.0%",
+  "support_polygon": "지면 접지 정점들의 볼록 껍질(convex hull). 접지가 좁아지면(뒤꿈치 들림) 지지면·여유가 자동으로 줄어든다.",
+  "pass_rule": "CoM 수직투영이 껍질 내부 + 경계 여유 ≥ min_margin_mm, 기준점(mid_foot/ball_center/all) 오프셋 ≤ ap_tolerance_mm",
+  "default_tolerance_mm": {
+   "ap_tolerance": 30,
+   "min_margin": 10,
+   "com_margin": 0
+  },
+  "mannequin_note": "마네킹 실측 보정: 오른 정강이가 왼쪽보다 12.6mm 짧고 오른 발바닥이 2°가량 기울어져 있어, 두 다리에 같은 각도를 주면 오른 발만 뜬다. 공용 렌더러가 오른쪽 정강이·발목만 1~3° 보정해 두 발바닥을 같은 평면에 올린다(shin_R/ankle_R)."
+ },
+ "companion": {
+  "catalog": "shared/exercise_catalog_db.json",
+  "loader": "shared/pose_catalog.py",
+  "note": "이 파일은 01~14 의 각도·A/B·근거 **원본**이다. 15~35 와 패턴·CoM·기구·그립·hl·카메라·QC 는 공용 카탈로그(exercise_catalog_db.json)에 있고, 카탈로그의 01~14 항목은 이 파일 수치를 그대로 승계한다(test_pose_catalog.py::test_legacy_models_match 가 일치를 감시). 수치를 고치면 빌더를 다시 돌린다: python3 shared/tools/build_catalog.py"
+ }
+}

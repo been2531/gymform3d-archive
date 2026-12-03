@@ -1,0 +1,317 @@
+{
+  "handle": "@formcheck.ink",
+  "series": "POSE BANK DUEL",
+  "bank_call": "SAME BANK · NEW PAIR EVERY EPISODE",
+  "hint_question": "COMMENT A OR B BEFORE THE FLIP",
+  "hint_pick": "REPLY BEFORE THE FLIP",
+  "duels": [
+    {
+      "id": "squat_heels",
+      "exercise": "SQUAT",
+      "index": 1,
+      "kicker": "SQUAT · FORM CHECK 01",
+      "title_top": "WHICH REP",
+      "title_accent": "COUNTS?",
+      "slots": {
+        "A": {
+          "pose": "squat_bottom",
+          "variant": "heels_lift",
+          "label": "HEELS LIFT"
+        },
+        "B": {
+          "pose": "squat_bottom",
+          "variant": "clean",
+          "label": "FLAT FOOT"
+        }
+      },
+      "answer": "B",
+      "reason": "Heel down, shin vertical."
+    },
+    {
+      "id": "squat_knees",
+      "exercise": "SQUAT",
+      "index": 2,
+      "kicker": "SQUAT · FORM CHECK 02",
+      "title_top": "WHICH ONE",
+      "title_accent": "IS SAFE?",
+      "slots": {
+        "A": {
+          "pose": "squat_front",
+          "variant": "knee_cave",
+          "label": "KNEES CAVE"
+        },
+        "B": {
+          "pose": "squat_front",
+          "variant": "clean",
+          "label": "KNEES TRACK"
+        }
+      },
+      "answer": "B",
+      "reason": "Push knees over the 2nd toe."
+    },
+    {
+      "id": "deadlift_back",
+      "exercise": "DEADLIFT",
+      "index": 3,
+      "kicker": "DEADLIFT · FORM CHECK 03",
+      "title_top": "WHICH PULL",
+      "title_accent": "IS CLEAN?",
+      "slots": {
+        "A": {
+          "pose": "deadlift_setup",
+          "variant": "clean",
+          "label": "NEUTRAL SPINE"
+        },
+        "B": {
+          "pose": "deadlift_setup",
+          "variant": "rounded_back",
+          "label": "ROUNDED BACK"
+        }
+      },
+      "answer": "A",
+      "reason": "Brace first, then pull."
+    },
+    {
+      "id": "bench_hips",
+      "exercise": "BENCH PRESS",
+      "index": 4,
+      "kicker": "BENCH PRESS · FORM CHECK 04",
+      "title_top": "WHICH SETUP",
+      "title_accent": "IS RIGHT?",
+      "slots": {
+        "A": {
+          "pose": "bench_press",
+          "variant": "hips_off",
+          "label": "HIPS OFF"
+        },
+        "B": {
+          "pose": "bench_press",
+          "variant": "clean",
+          "label": "GLUTES DOWN"
+        }
+      },
+      "answer": "B",
+      "reason": "Glutes down, feet drive."
+    },
+    {
+      "id": "ohp_ribs",
+      "exercise": "OVERHEAD PRESS",
+      "index": 5,
+      "kicker": "OVERHEAD PRESS · FORM CHECK 05",
+      "title_top": "WHICH PRESS",
+      "title_accent": "IS SAFE?",
+      "slots": {
+        "A": {
+          "pose": "overhead_press",
+          "variant": "clean",
+          "label": "RIBS DOWN"
+        },
+        "B": {
+          "pose": "overhead_press",
+          "variant": "lean_back",
+          "label": "LEAN BACK"
+        }
+      },
+      "answer": "A",
+      "reason": "Ribs stacked, glutes tight."
+    },
+    {
+      "id": "plank_line",
+      "exercise": "PLANK",
+      "index": 6,
+      "kicker": "PLANK · FORM CHECK 06",
+      "title_top": "WHICH PLANK",
+      "title_accent": "HOLDS?",
+      "slots": {
+        "A": {
+          "pose": "plank_hold",
+          "variant": "clean",
+          "label": "ONE LINE"
+        },
+        "B": {
+          "pose": "plank_hold",
+          "variant": "hips_sag",
+          "label": "HIPS SAG"
+        }
+      },
+      "answer": "A",
+      "reason": "Squeeze glutes, brace abs."
+    },
+    {
+      "id": "row_momentum",
+      "exercise": "BENT-OVER ROW",
+      "index": 7,
+      "kicker": "BENT-OVER ROW · FORM CHECK 07",
+      "title_top": "WHICH ROW",
+      "title_accent": "IS STRICT?",
+      "slots": {
+        "A": {
+          "pose": "bent_row",
+          "variant": "torso_swing",
+          "label": "TORSO SWINGS"
+        },
+        "B": {
+          "pose": "bent_row",
+          "variant": "clean",
+          "label": "TORSO STILL"
+        }
+      },
+      "answer": "B",
+      "reason": "Hinge, hold, then pull."
+    },
+    {
+      "id": "curl_swing",
+      "exercise": "CURL",
+      "index": 8,
+      "kicker": "CURL · FORM CHECK 08",
+      "title_top": "WHICH CURL",
+      "title_accent": "IS STRICT?",
+      "slots": {
+        "A": {
+          "pose": "curl_stand",
+          "variant": "clean",
+          "label": "ELBOWS PINNED"
+        },
+        "B": {
+          "pose": "curl_stand",
+          "variant": "elbow_drift",
+          "label": "ELBOWS DRIFT"
+        }
+      },
+      "answer": "A",
+      "reason": "Pin the elbow, kill the swing."
+    },
+    {
+      "id": "rdl_hinge",
+      "exercise": "RDL",
+      "index": 9,
+      "kicker": "RDL · FORM CHECK 09",
+      "title_top": "WHICH HINGE",
+      "title_accent": "IS RIGHT?",
+      "slots": {
+        "A": {
+          "pose": "rdl_hinge",
+          "variant": "knees_take_over",
+          "label": "KNEES FIRST"
+        },
+        "B": {
+          "pose": "rdl_hinge",
+          "variant": "clean",
+          "label": "HIPS BACK"
+        }
+      },
+      "answer": "B",
+      "reason": "Hips back, bar close."
+    },
+    {
+      "id": "lunge_knee",
+      "exercise": "LUNGE",
+      "index": 10,
+      "kicker": "LUNGE · FORM CHECK 10",
+      "title_top": "WHICH STEP",
+      "title_accent": "IS SAFE?",
+      "slots": {
+        "A": {
+          "pose": "lunge_step",
+          "variant": "knee_slam",
+          "label": "KNEE SLAMS"
+        },
+        "B": {
+          "pose": "lunge_step",
+          "variant": "clean",
+          "label": "KNEE HOVERS"
+        }
+      },
+      "answer": "B",
+      "reason": "Knee hovers, torso tall."
+    },
+    {
+      "id": "pushup_line",
+      "exercise": "PUSH-UP",
+      "index": 11,
+      "kicker": "PUSH-UP · FORM CHECK 11",
+      "title_top": "WHICH PUSH-UP",
+      "title_accent": "IS CLEAN?",
+      "slots": {
+        "A": {
+          "pose": "pushup_rep",
+          "variant": "clean",
+          "label": "ONE LINE"
+        },
+        "B": {
+          "pose": "pushup_rep",
+          "variant": "hips_sag",
+          "label": "HIPS SAG"
+        }
+      },
+      "answer": "A",
+      "reason": "Glutes tight, one line."
+    },
+    {
+      "id": "hipthrust_ribs",
+      "exercise": "HIP THRUST",
+      "index": 12,
+      "kicker": "HIP THRUST · FORM CHECK 12",
+      "title_top": "WHICH FINISH",
+      "title_accent": "IS CLEAN?",
+      "slots": {
+        "A": {
+          "pose": "hip_thrust",
+          "variant": "ribs_flare",
+          "label": "RIBS FLARE"
+        },
+        "B": {
+          "pose": "hip_thrust",
+          "variant": "clean",
+          "label": "CHIN TUCKED"
+        }
+      },
+      "answer": "B",
+      "reason": "Tuck the chin, ribs down."
+    },
+    {
+      "id": "calf_range",
+      "exercise": "CALF RAISE",
+      "index": 13,
+      "kicker": "CALF RAISE · FORM CHECK 13",
+      "title_top": "WHICH RANGE",
+      "title_accent": "COUNTS?",
+      "slots": {
+        "A": {
+          "pose": "calf_raise",
+          "variant": "clean",
+          "label": "FULL RANGE"
+        },
+        "B": {
+          "pose": "calf_raise",
+          "variant": "half_range",
+          "label": "HALF RANGE"
+        }
+      },
+      "answer": "A",
+      "reason": "All the way up, then pause."
+    },
+    {
+      "id": "pullup_range",
+      "exercise": "PULL-UP",
+      "index": 14,
+      "kicker": "PULL-UP · FORM CHECK 14",
+      "title_top": "WHICH REP",
+      "title_accent": "COUNTS?",
+      "slots": {
+        "A": {
+          "pose": "pullup_top",
+          "variant": "clean",
+          "label": "CHIN OVER"
+        },
+        "B": {
+          "pose": "pullup_top",
+          "variant": "half_rep",
+          "label": "CHIN SHORT"
+        }
+      },
+      "answer": "A",
+      "reason": "Chin over the bar, full range."
+    }
+  ]
+}

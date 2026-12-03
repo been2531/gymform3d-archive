@@ -1,0 +1,134 @@
+{
+ "03B": {
+  "hip": 94.48531821974855,
+  "shin": 20.936746253395633,
+  "torso": 70.0,
+  "head": -63.0,
+  "arm_flex": -67.12592788501264,
+  "arm_abd": 8.549633314082868,
+  "elbow": 92.9659344223933,
+  "wrist": 0.0,
+  "ankle": 0.0,
+  "toe": 0.0,
+  "pelvis": 0.0,
+  "leg_out": 10.0,
+  "shin_out": 0.0,
+  "foot_yaw": 7.0,
+  "fingers": "bar_grip",
+  "palm": [
+   0.0,
+   0.62,
+   -0.78
+  ],
+  "profile": "neutral",
+  "ankle_R": -2.0,
+  "shin_R": 21.48944104458721,
+  "level_gap_mm": -0.17,
+  "id": "03B",
+  "variant": "B",
+  "support_mode": "dual_foot",
+  "body_mass_kg": 75.0,
+  "bar_kind": "olympic",
+  "plates_kg": [
+   20.0
+  ],
+  "bar_y_m": 0.0,
+  "grip_points": {
+   "Left": [
+    0.24,
+    0.0,
+    0.225
+   ],
+   "Right": [
+    -0.24,
+    0.0,
+    0.225
+   ]
+  },
+  "hl": {
+   "red": [],
+   "green": [
+    "GLUTES"
+   ]
+  },
+  "com_tol_mm": 30.0,
+  "com_min_margin_mm": 10.0,
+  "load": [
+   {
+    "id": "barbell",
+    "mass_kg": 60.0,
+    "pos": [
+     0.0,
+     0.0,
+     0.225
+    ]
+   }
+  ]
+ },
+ "03A": {
+  "hip": 94.48664113979791,
+  "shin": 20.93663920717307,
+  "torso": 70.0,
+  "head": -63.0,
+  "arm_flex": -53.31256472100049,
+  "arm_abd": 8.527625367404292,
+  "elbow": 81.14567113149803,
+  "wrist": 0.0,
+  "ankle": 0.0,
+  "toe": 0.0,
+  "pelvis": 0.0,
+  "leg_out": 10.0,
+  "shin_out": 0.0,
+  "foot_yaw": 7.0,
+  "fingers": "bar_grip",
+  "palm": [
+   0.0,
+   0.62,
+   -0.78
+  ],
+  "profile": "lumbar_flexed",
+  "ankle_R": -2.0,
+  "shin_R": 21.489336697307987,
+  "level_gap_mm": -0.17,
+  "id": "03A",
+  "variant": "A",
+  "support_mode": "dual_foot",
+  "body_mass_kg": 75.0,
+  "bar_kind": "olympic",
+  "plates_kg": [
+   20.0
+  ],
+  "bar_y_m": 0.0,
+  "grip_points": {
+   "Left": [
+    0.24,
+    0.0,
+    0.225
+   ],
+   "Right": [
+    -0.24,
+    0.0,
+    0.225
+   ]
+  },
+  "hl": {
+   "red": [
+    "ERECTOR_SPINAE"
+   ],
+   "green": []
+  },
+  "com_tol_mm": 30.0,
+  "com_min_margin_mm": 10.0,
+  "load": [
+   {
+    "id": "barbell",
+    "mass_kg": 60.0,
+    "pos": [
+     0.0,
+     0.0,
+     0.225
+    ]
+   }
+  ]
+ }
+}

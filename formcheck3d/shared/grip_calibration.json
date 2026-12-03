@@ -1,0 +1,83 @@
+{
+ "schema": "grip_calibration/formcheck_rev5",
+ "version": "1.0",
+ "units": "m",
+ "source": "formcheck_rig.blend (human-muscles + finger_rig5 rev.5)",
+ "rule": {
+  "anchor_u_offset_mm": -6.0,
+  "palm_flesh_soft_mm": 7.0,
+  "note": "u0 = mcp_u + offset, n0 = palm_n - r_bar (손바닥에 바가 닿는 위치)"
+ },
+ "hands": {
+  "Left": {
+   "wrist_rest": [
+    0.42046,
+    -0.02531,
+    0.968
+   ],
+   "F": [
+    0.36254,
+    -0.18348,
+    -0.91373
+   ],
+   "N": [
+    0.40104,
+    0.91572,
+    -0.02476
+   ],
+   "W": [
+    0.84127,
+    -0.35747,
+    0.40557
+   ],
+   "mcp_u": 0.1215,
+   "mcp_u_per_finger": [
+    0.1215,
+    0.1215,
+    0.1215,
+    0.1215
+   ],
+   "palm_n": -0.02282,
+   "palm_n_deep": -0.02988,
+   "finger_r": 0.01108,
+   "anchor_u": 0.1155,
+   "anchor_n": -0.03682,
+   "hand_len": 0.20145
+  },
+  "Right": {
+   "wrist_rest": [
+    -0.42259,
+    -0.02542,
+    0.97181
+   ],
+   "F": [
+    -0.33421,
+    -0.19,
+    -0.92315
+   ],
+   "N": [
+    -0.4023,
+    0.91452,
+    -0.04258
+   ],
+   "W": [
+    0.85233,
+    0.35715,
+    -0.38208
+   ],
+   "mcp_u": 0.1215,
+   "mcp_u_per_finger": [
+    0.1215,
+    0.1215,
+    0.1215,
+    0.1215
+   ],
+   "palm_n": -0.02327,
+   "palm_n_deep": -0.03072,
+   "finger_r": 0.01055,
+   "anchor_u": 0.1155,
+   "anchor_n": -0.03727,
+   "hand_len": 0.20676
+  }
+ }
+}

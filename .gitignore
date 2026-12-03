@@ -758,3 +758,23 @@ output/pilots/
 /results/rig3d/db_row/20261105_1017/qc.json
 /results/rig3d/db_row/20261105_1017/run.json
 /results/rig3d/db_row/20261105_1017/sheet.png
+
+output/tierlist/
+output/tierlist_negative/
+
+output/tierlist_reel/
+output/tierlist_reel_negative/
+output/tierlist_reel_nocut/
+output/tierlist_reel/.strip_*/
+output/tierlist_reel/.reelqc_*/
+
+# avsb (A vs B pose bank duel): renders, QC reports, review stills — never committed
+output/avsb/
+output/avsb_negative/
+
+# formcheck3d (3D A vs B form-check cards): render stills, intermediate blends, caches — never committed
+formcheck3d/*/shots*/
+formcheck3d/*/shots_*/
+formcheck3d/out/
+formcheck3d/**/*.blend1
+formcheck3d/shared/formcheck_rig_hybrid.blend

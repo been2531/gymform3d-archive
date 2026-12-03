@@ -1,0 +1,83 @@
+{
+ "05A": {
+  "hip": 6.0,
+  "shin": 6.0,
+  "head": -2.0,
+  "arm_flex": 38.0,
+  "arm_abd": 6.0,
+  "elbow": 140.0,
+  "wrist": 0.0,
+  "ankle": 0.0,
+  "toe": 0.0,
+  "pelvis": 0.0,
+  "leg_out": 6.0,
+  "shin_out": 0.0,
+  "foot_yaw": 6.0,
+  "fingers": "bar_grip",
+  "palm": [
+   0.0,
+   0.62,
+   -0.78
+  ],
+  "support_mode": "dual_foot",
+  "body_mass_kg": 75.0,
+  "bar_kind": "olympic",
+  "plates_kg": [
+   10.0
+  ],
+  "bar_mode": "hold",
+  "torso": 4.0,
+  "profile": "lumbar_extended",
+  "id": "05A",
+  "variant": "A",
+  "exercise": "overhead_press",
+  "hl": {
+   "red": [
+    "ERECTOR_SPINAE",
+    "CORE"
+   ],
+   "green": []
+  }
+ },
+ "05B": {
+  "hip": 6.0,
+  "shin": 6.0,
+  "head": -2.0,
+  "arm_flex": 38.0,
+  "arm_abd": 6.0,
+  "elbow": 140.0,
+  "wrist": 0.0,
+  "ankle": 0.0,
+  "toe": 0.0,
+  "pelvis": 0.0,
+  "leg_out": 6.0,
+  "shin_out": 0.0,
+  "foot_yaw": 6.0,
+  "fingers": "bar_grip",
+  "palm": [
+   0.0,
+   0.62,
+   -0.78
+  ],
+  "support_mode": "dual_foot",
+  "body_mass_kg": 75.0,
+  "bar_kind": "olympic",
+  "plates_kg": [
+   10.0
+  ],
+  "bar_mode": "hold",
+  "torso": 4.0,
+  "profile": "neutral",
+  "id": "05B",
+  "variant": "B",
+  "exercise": "overhead_press",
+  "hl": {
+   "red": [],
+   "green": [
+    "DELT_ANT",
+    "DELT_LAT",
+    "TRICEPS"
+   ]
+  }
+ }
+}

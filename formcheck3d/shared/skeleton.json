@@ -1,0 +1,568 @@
+{
+ "schema": "skeleton/formcheck_rig_v5",
+ "source": "formcheck_rig_v5.blend",
+ "units": "m",
+ "axes": "+X 왼쪽, +Y 뒤, +Z 위 (com_validator 와 동일)",
+ "note": "Blender rest 포즈에서 1회 추출. 대표값(L/R 평균)은 skeleton.py 가 쓴다.",
+ "bones": {
+  "Hips": {
+   "head": [
+    0.00112,
+    0.00701,
+    1.00222
+   ],
+   "length": null,
+   "parent": null
+  },
+  "LeftUpLeg": {
+   "head": [
+    0.08968,
+    0.0072,
+    0.90635
+   ],
+   "length": null,
+   "parent": "Hips"
+  },
+  "LeftLeg": {
+   "head": [
+    0.12499,
+    0.00794,
+    0.52288
+   ],
+   "length": null,
+   "parent": "LeftUpLeg"
+  },
+  "LeftFoot": {
+   "head": [
+    0.14305,
+    0.05204,
+    0.12332
+   ],
+   "length": null,
+   "parent": "LeftLeg"
+  },
+  "LeftToeBase": {
+   "head": [
+    0.15357,
+    -0.05027,
+    0.03752
+   ],
+   "length": null,
+   "parent": "LeftFoot"
+  },
+  "RightUpLeg": {
+   "head": [
+    -0.08842,
+    0.0077,
+    0.90459
+   ],
+   "length": null,
+   "parent": "Hips"
+  },
+  "RightLeg": {
+   "head": [
+    -0.1241,
+    0.01044,
+    0.51409
+   ],
+   "length": null,
+   "parent": "RightUpLeg"
+  },
+  "RightFoot": {
+   "head": [
+    -0.14234,
+    0.05229,
+    0.127
+   ],
+   "length": null,
+   "parent": "RightLeg"
+  },
+  "RightToeBase": {
+   "head": [
+    -0.15299,
+    -0.05018,
+    0.03753
+   ],
+   "length": null,
+   "parent": "RightFoot"
+  },
+  "Spine02": {
+   "head": [
+    0.00094,
+    0.01088,
+    1.14338
+   ],
+   "length": null,
+   "parent": "Hips"
+  },
+  "Spine01": {
+   "head": [
+    0.00075,
+    0.01475,
+    1.28453
+   ],
+   "length": null,
+   "parent": "Spine02"
+  },
+  "Spine": {
+   "head": [
+    0.00056,
+    0.01862,
+    1.42568
+   ],
+   "length": null,
+   "parent": "Spine01"
+  },
+  "LeftShoulder": {
+   "head": [
+    0.03557,
+    0.02119,
+    1.44368
+   ],
+   "length": null,
+   "parent": "Spine"
+  },
+  "LeftArm": {
+   "head": [
+    0.17559,
+    0.02375,
+    1.44368
+   ],
+   "length": null,
+   "parent": "LeftShoulder"
+  },
+  "LeftForeArm": {
+   "head": [
+    0.29636,
+    0.02412,
+    1.18904
+   ],
+   "length": null,
+   "parent": "LeftArm"
+  },
+  "LeftHand": {
+   "head": [
+    0.42046,
+    -0.02531,
+    0.968
+   ],
+   "length": null,
+   "parent": "LeftForeArm"
+  },
+  "L_pinky_1": {
+   "head": [
+    0.41778,
+    -0.05511,
+    0.83995
+   ],
+   "length": 0.02205,
+   "parent": "LeftHand"
+  },
+  "L_pinky_2": {
+   "head": [
+    0.42829,
+    -0.05592,
+    0.82059
+   ],
+   "length": 0.02004,
+   "parent": "L_pinky_1"
+  },
+  "L_pinky_3": {
+   "head": [
+    0.43011,
+    -0.07098,
+    0.80749
+   ],
+   "length": 0.01255,
+   "parent": "L_pinky_2"
+  },
+  "L_ring_1": {
+   "head": [
+    0.43417,
+    -0.05438,
+    0.84631
+   ],
+   "length": 0.04128,
+   "parent": "LeftHand"
+  },
+  "L_ring_2": {
+   "head": [
+    0.46406,
+    -0.04879,
+    0.81838
+   ],
+   "length": 0.02625,
+   "parent": "L_ring_1"
+  },
+  "L_ring_3": {
+   "head": [
+    0.45644,
+    -0.06401,
+    0.79841
+   ],
+   "length": 0.01909,
+   "parent": "L_ring_2"
+  },
+  "L_middle_1": {
+   "head": [
+    0.47382,
+    -0.04245,
+    0.85964
+   ],
+   "length": 0.03917,
+   "parent": "LeftHand"
+  },
+  "L_middle_2": {
+   "head": [
+    0.4803,
+    -0.05739,
+    0.82402
+   ],
+   "length": 0.0249,
+   "parent": "L_middle_1"
+  },
+  "L_middle_3": {
+   "head": [
+    0.48404,
+    -0.05509,
+    0.79951
+   ],
+   "length": 0.01881,
+   "parent": "L_middle_2"
+  },
+  "L_index_1": {
+   "head": [
+    0.48944,
+    -0.05247,
+    0.86786
+   ],
+   "length": 0.03608,
+   "parent": "LeftHand"
+  },
+  "L_index_2": {
+   "head": [
+    0.50306,
+    -0.04348,
+    0.83567
+   ],
+   "length": 0.02566,
+   "parent": "L_index_1"
+  },
+  "L_index_3": {
+   "head": [
+    0.50659,
+    -0.05975,
+    0.81615
+   ],
+   "length": 0.01758,
+   "parent": "L_index_2"
+  },
+  "L_thumb_meta": {
+   "head": [
+    0.4686,
+    -0.04071,
+    0.9351
+   ],
+   "length": 0.03813,
+   "parent": "LeftHand"
+  },
+  "L_thumb_prox": {
+   "head": [
+    0.47922,
+    -0.06672,
+    0.90932
+   ],
+   "length": 0.03457,
+   "parent": "L_thumb_meta"
+  },
+  "L_thumb_dist": {
+   "head": [
+    0.50321,
+    -0.09026,
+    0.90123
+   ],
+   "length": 0.02689,
+   "parent": "L_thumb_prox"
+  },
+  "neck": {
+   "head": [
+    0.00037,
+    0.02033,
+    1.49314
+   ],
+   "length": null,
+   "parent": "Spine"
+  },
+  "Head": {
+   "head": [
+    0.0,
+    0.0236,
+    1.62146
+   ],
+   "length": null,
+   "parent": "neck"
+  },
+  "head_end": {
+   "head": [
+    -0.00054,
+    0.01133,
+    1.80687
+   ],
+   "length": null,
+   "parent": "Head"
+  },
+  "headfront": {
+   "head": [
+    0.0,
+    -0.08902,
+    1.62146
+   ],
+   "length": null,
+   "parent": "Head"
+  },
+  "RightShoulder": {
+   "head": [
+    -0.03544,
+    0.02106,
+    1.44723
+   ],
+   "length": null,
+   "parent": "Spine"
+  },
+  "RightArm": {
+   "head": [
+    -0.17944,
+    0.02351,
+    1.44723
+   ],
+   "length": null,
+   "parent": "RightShoulder"
+  },
+  "RightForeArm": {
+   "head": [
+    -0.29747,
+    0.0233,
+    1.18605
+   ],
+   "length": null,
+   "parent": "RightArm"
+  },
+  "RightHand": {
+   "head": [
+    -0.42259,
+    -0.02542,
+    0.97181
+   ],
+   "length": null,
+   "parent": "RightForeArm"
+  },
+  "R_pinky_1": {
+   "head": [
+    -0.41597,
+    -0.05597,
+    0.84408
+   ],
+   "length": 0.02205,
+   "parent": "RightHand"
+  },
+  "R_pinky_2": {
+   "head": [
+    -0.42588,
+    -0.05693,
+    0.82441
+   ],
+   "length": 0.02004,
+   "parent": "R_pinky_1"
+  },
+  "R_pinky_3": {
+   "head": [
+    -0.42725,
+    -0.07207,
+    0.81136
+   ],
+   "length": 0.01255,
+   "parent": "R_pinky_2"
+  },
+  "R_ring_1": {
+   "head": [
+    -0.43253,
+    -0.05526,
+    0.84993
+   ],
+   "length": 0.04128,
+   "parent": "RightHand"
+  },
+  "R_ring_2": {
+   "head": [
+    -0.46158,
+    -0.04992,
+    0.82108
+   ],
+   "length": 0.02625,
+   "parent": "R_ring_1"
+  },
+  "R_ring_3": {
+   "head": [
+    -0.45332,
+    -0.06524,
+    0.80144
+   ],
+   "length": 0.01909,
+   "parent": "R_ring_2"
+  },
+  "R_middle_1": {
+   "head": [
+    -0.47259,
+    -0.04337,
+    0.86199
+   ],
+   "length": 0.03917,
+   "parent": "RightHand"
+  },
+  "R_middle_2": {
+   "head": [
+    -0.47796,
+    -0.05854,
+    0.82628
+   ],
+   "length": 0.0249,
+   "parent": "R_middle_1"
+  },
+  "R_middle_3": {
+   "head": [
+    -0.48096,
+    -0.0564,
+    0.80166
+   ],
+   "length": 0.0188,
+   "parent": "R_middle_2"
+  },
+  "R_index_1": {
+   "head": [
+    -0.48844,
+    -0.0534,
+    0.86979
+   ],
+   "length": 0.03608,
+   "parent": "RightHand"
+  },
+  "R_index_2": {
+   "head": [
+    -0.5011,
+    -0.04464,
+    0.83716
+   ],
+   "length": 0.02566,
+   "parent": "R_index_1"
+  },
+  "R_index_3": {
+   "head": [
+    -0.50399,
+    -0.06103,
+    0.81763
+   ],
+   "length": 0.01758,
+   "parent": "R_index_2"
+  },
+  "R_thumb_meta": {
+   "head": [
+    -0.46967,
+    -0.04117,
+    0.93756
+   ],
+   "length": 0.03813,
+   "parent": "RightHand"
+  },
+  "R_thumb_prox": {
+   "head": [
+    -0.47943,
+    -0.06737,
+    0.91163
+   ],
+   "length": 0.03457,
+   "parent": "R_thumb_meta"
+  },
+  "R_thumb_dist": {
+   "head": [
+    -0.50309,
+    -0.09103,
+    0.90296
+   ],
+   "length": 0.02689,
+   "parent": "R_thumb_prox"
+  }
+ },
+ "segments": {
+  "Left_thigh": 0.38509,
+  "Left_shank": 0.40239,
+  "Left_upperarm": 0.28183,
+  "Left_forearm": 0.25827,
+  "Left_foot": 0.24051,
+  "Right_thigh": 0.39214,
+  "Right_shank": 0.38977,
+  "Right_upperarm": 0.28661,
+  "Right_forearm": 0.25284,
+  "Right_foot": 0.24105,
+  "neck_hips": 0.4911,
+  "head_top": 0.79778
+ },
+ "segments_rep": {
+  "thigh": 0.38861,
+  "shank": 0.39608,
+  "upperarm": 0.28422,
+  "forearm": 0.25555,
+  "foot": 0.24078
+ },
+ "asym_mm": {
+  "shank": -12.6,
+  "thigh": 7.1
+ },
+ "feet": {
+  "Left": {
+   "ankle": [
+    0.14305,
+    0.05204,
+    0.12332
+   ],
+   "sole_z": -0.0,
+   "heel_y": 0.10388,
+   "toe_y": -0.13662,
+   "heel_behind_ankle_m": 0.05184,
+   "toe_ahead_ankle_m": 0.18866,
+   "sole_len_m": 0.24051,
+   "width_m": 0.08054,
+   "n_sole": 344,
+   "x_mid": 0.15464,
+   "sole_pitch_deg": 10.86
+  },
+  "Right": {
+   "ankle": [
+    -0.14234,
+    0.05229,
+    0.127
+   ],
+   "sole_z": 0.00011,
+   "heel_y": 0.10454,
+   "toe_y": -0.13651,
+   "heel_behind_ankle_m": 0.05225,
+   "toe_ahead_ankle_m": 0.1888,
+   "sole_len_m": 0.24105,
+   "width_m": 0.09196,
+   "n_sole": 354,
+   "x_mid": -0.15915,
+   "sole_pitch_deg": 11.51
+  }
+ },
+ "shoulder_width_m": 0.35503,
+ "com_validator_assumption": {
+  "L1_thigh": 0.42,
+  "L2_shank": 0.42,
+  "LT_torso": 0.5
+ },
+ "com_validator_check": {
+  "thigh_err_mm": -31.4,
+  "shank_err_mm": -23.9,
+  "torso_err_mm": -8.9,
+  "pass_5mm": false
+ }
+}
