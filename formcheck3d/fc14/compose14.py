@@ -110,7 +110,7 @@ QCA, QCB = qc_of(RA), qc_of(RB)
 NCHK = len(QCB.get("checks", [])) or len(QB and SPECS["14B"]["qc"]["checks"])
 
 # ================================================================== 시트
-W, H = 4400, 2600
+W, H = 4400, 2350
 canvas = Image.new("RGBA", (W, H), BG + (255,))
 d = ImageDraw.Draw(canvas)
 
@@ -214,7 +214,7 @@ text(d, (TX, yy), "머리 버텍스(Head 그룹) 최저점 z − 바 축 z. 바�
      24, GRAY, False)
 text(d, (TX, yy + 40), "A %+.0f mm (바 아래)    ·    B %+.0f mm (바 위)" % (CHA, CHB), 27, GREEN)
 
-text(d, (4336, 2500), "formcheck.ink · 14 · 공용 모듈(pose_v4 2본 IK · grip.py 그립 앵커 · equipment.PullupBar · qc.pullup_checks)",
+text(d, (4336, 2296), "formcheck.ink · 14 · 공용 모듈(pose_v4 2본 IK · grip.py 그립 앵커 · equipment.PullupBar · qc.pullup_checks)",
      22, DIM, False, "ra")
 canvas.convert("RGB").save(OUT_SHEET, quality=95)
 print("SAVED", OUT_SHEET)

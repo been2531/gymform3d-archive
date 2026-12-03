@@ -5,7 +5,7 @@
 
 | 산출물 | 경로 |
 |---|---|
-| 검수 시트 | `/workspace/downloads/formcheck_14_pullup.png` (4400×2600) |
+| 검수 시트 | `/workspace/downloads/formcheck_14_pullup.png` (4400×2350) |
 | 카드 | `/workspace/downloads/formcheck_14_pullup_card.png` (1080×1920) |
 
 ## 스펙 (1차 자료)
