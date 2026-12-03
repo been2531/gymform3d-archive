@@ -6,19 +6,13 @@
 
 수치는 specs_07.json · _qc07.json · 렌더 매니페스트(_manifest_07*.jsonl)에서 읽는다.
 """
-import os
-# --- 경로 해석: 저장소를 어디에 두어도 동작한다 (FC_OUT · FC_BLEND · BLENDER · FC_XLIBS 로 덮어쓰기)
-_HERE = os.path.dirname(os.path.abspath(__file__))
-_ROOT = os.path.dirname(_HERE)              # formcheck3d/
-_OUT = os.environ.get("FC_OUT", "/workspace/downloads")   # 카드·시트 출력 위치
-_BLENDER = os.environ.get("BLENDER", "/workspace/tools/blender-4.5.17-linux-x64/blender")
-_XLIBS = os.environ.get("FC_XLIBS", "/workspace/tools/lib/usr/lib/x86_64-linux-gnu") + ":"
 import json
+import os
 
 from PIL import Image, ImageDraw, ImageFont
 
-HERE = _HERE
-SH = os.path.join(_ROOT, "fc03")
+HERE = "/workspace/work/avsb/fc07"
+SH = "/workspace/work/avsb/fc03"
 FB = f"{SH}/NotoSansKR-Bold.otf"
 FR = f"{SH}/NotoSansKR-Regular.otf"
 
@@ -34,8 +28,8 @@ AMBER = (240, 178, 74)
 RED = (238, 96, 80)
 CYAN = (80, 210, 235)
 
-OUT_SHEET = os.path.join(_OUT, "formcheck_07_bent_row.png")
-OUT_CARD = os.path.join(_OUT, "formcheck_07_bent_row_card.png")
+OUT_SHEET = "/workspace/downloads/formcheck_07_bent_row.png"
+OUT_CARD = "/workspace/downloads/formcheck_07_bent_row_card.png"
 
 
 def f(sz, bold=True):
@@ -109,7 +103,7 @@ text(d, (64, 168), "하단은 같은 자세(몸통 44° 위 · 바가 정강이 
 rrect(d, (3560, 38, 4336, 104), 14, fill=(22, 38, 28), outline=(48, 96, 66), width=2)
 text(d, (3948, 71), "07 · A/B 단일변수", 29, GREEN, True, "mm")
 text(d, (4336, 128), "@formcheck.ink · A vs B 해부 마네킹", 23, DIM, False, "ra")
-text(d, (4336, 162), "2026-12-02 · 벤트오버 로우 (플레이트 10 kg×2 · 바 40 kg)", 21, DIM, False, "ra")
+text(d, (4336, 162), "2026-12-03 · 벤트오버 로우 (플레이트 10 kg×2 · 바 40 kg · 등 4분할 마스크)", 21, DIM, False, "ra")
 
 # ------------------------------------------------------------------ 4 패널 (한 줄)
 PW, PHh = 1032, 940

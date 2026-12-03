@@ -5,20 +5,13 @@
 variant: 04A | 04B      tag: side | three | glute | feet | hand | top | bar
 포즈는 `eval04`(순수 numpy) 가 푼 스펙을 그대로 Blender 리그에 적용한다 — 화면과 수치가 같은 몸이다.
 """
-import os
-# --- 경로 해석: 저장소를 어디에 두어도 동작한다 (FC_OUT · FC_BLEND · BLENDER · FC_XLIBS 로 덮어쓰기)
-_HERE = os.path.dirname(os.path.abspath(__file__))
-_ROOT = os.path.dirname(_HERE)              # formcheck3d/
-_OUT = os.environ.get("FC_OUT", "/workspace/downloads")   # 카드·시트 출력 위치
-_BLENDER = os.environ.get("BLENDER", "/workspace/tools/blender-4.5.17-linux-x64/blender")
-_XLIBS = os.environ.get("FC_XLIBS", "/workspace/tools/lib/usr/lib/x86_64-linux-gnu") + ":"
 import sys, json, math, os
 import numpy as np
 import bpy
 from mathutils import Vector
 
-HERE = _HERE
-for p in (HERE, os.path.join(_ROOT, "shared"), os.path.join(_ROOT, "fc01")):
+HERE = "/workspace/work/avsb/fc04"
+for p in (HERE, "/workspace/work/avsb/shared", "/workspace/work/avsb/fc01"):
     if p not in sys.path:
         sys.path.insert(0, p)
 import pose_bl as PB
@@ -35,7 +28,7 @@ import eval04 as E
 argv = sys.argv[sys.argv.index("--") + 1:]
 variant, tag, out = argv[0], argv[1], argv[2]
 samples = int(argv[3]) if len(argv) > 3 else 40
-BLEND = os.environ.get("FC_BLEND", os.path.join(_ROOT, "shared", "formcheck_rig.blend"))
+BLEND = os.environ.get("FC_BLEND", "/workspace/work/avsb/shared/formcheck_rig.blend")
 bpy.ops.wm.open_mainfile(filepath=BLEND)
 
 BODY_TONE = os.environ.get("BODY_TONE", BM.DEFAULT)
@@ -43,7 +36,7 @@ TONE = BM.apply(preset=BODY_TONE)
 print("BODY_TONE", BM.describe(TONE["cfg"]))
 
 arm = [o for o in bpy.data.objects if o.type == "ARMATURE"][0]
-mesh = [o for o in bpy.data.objects if o.type == "MESH"][0]
+mesh = bpy.data.objects.get("char1") or [o for o in bpy.data.objects if o.type == "MESH"][0]
 me = mesh.data
 idx = {g.name: g.index for g in mesh.vertex_groups}
 
@@ -70,9 +63,10 @@ def set_hl(names, ch, val=1.0):
             col.data[v.index].color = c
 
 
-# A: 둔근(들린 쪽)·요추 신전 / B: 둔근·중립 — 카드가 같은 근육을 다른 색으로 보여준다
+# A: 엉덩이 들림 = 요추 신전(빨강) / B: 5점 접지에서 실제로 일하는 가슴·전면 삼각·삼두(초록).
+# 2026-12-03 전용 마스크로 교체 — 예전 B 는 벤치와 무관한 GLUTES 를 칠하고 있었다.
 HL = {"04A": {"red": ["ERECTOR_SPINAE"], "green": []},
-      "04B": {"red": [], "green": ["GLUTES"]}}
+      "04B": {"red": [], "green": ["PECS_STERNAL", "DELT_ANT", "TRICEPS"]}}
 hl = HL[variant]
 set_hl(hl.get("red", []), 0)
 set_hl(hl.get("green", []), 1)
@@ -461,6 +455,14 @@ else:
 
 sc.render.resolution_x, sc.render.resolution_y = W, H
 sc.render.filepath = out
+# --- 공용 장비 hl 투과 (민무늬 페이스·비니·쇼츠가 블렌드에 구워져 있으면 자동) ---
+try:
+    import mannequin_gear as _MG
+    _gear_hl = _MG.sync_gear_hl(mesh)
+    if _gear_hl:
+        print("GEAR_HL", _gear_hl)
+except Exception as _e:                     # 장비 미탑재 블렌드에서도 렌더는 계속된다
+    print("GEAR_HL skipped:", _e)
 bpy.ops.render.render(write_still=True)
 
 # 좌우 원판 휘도 QC — 렌더 픽셀에서 직접 잰다(카메라 사영 → 원판 원판 안 평균)

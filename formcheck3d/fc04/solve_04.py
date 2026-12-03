@@ -13,20 +13,14 @@
 """
 from __future__ import annotations
 
-import os
-# --- 경로 해석: 저장소를 어디에 두어도 동작한다 (FC_OUT · FC_BLEND · BLENDER · FC_XLIBS 로 덮어쓰기)
-_HERE = os.path.dirname(os.path.abspath(__file__))
-_ROOT = os.path.dirname(_HERE)              # formcheck3d/
-_OUT = os.environ.get("FC_OUT", "/workspace/downloads")   # 카드·시트 출력 위치
-_BLENDER = os.environ.get("BLENDER", "/workspace/tools/blender-4.5.17-linux-x64/blender")
-_XLIBS = os.environ.get("FC_XLIBS", "/workspace/tools/lib/usr/lib/x86_64-linux-gnu") + ":"
 import json
+import os
 import sys
 
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-for _p in (HERE, os.path.join(_ROOT, "shared"), os.path.join(_ROOT, "fc01")):
+for _p in (HERE, "/workspace/work/avsb/shared", "/workspace/work/avsb/fc01"):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 

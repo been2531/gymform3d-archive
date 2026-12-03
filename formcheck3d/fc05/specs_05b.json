@@ -76,8 +76,9 @@
   "hl": {
    "red": [],
    "green": [
-    "LeftShoulder",
-    "RightShoulder"
+    "DELT_ANT",
+    "DELT_LAT",
+    "TRICEPS"
    ]
   }
  },
@@ -158,8 +159,9 @@
   "hl": {
    "red": [],
    "green": [
-    "LeftShoulder",
-    "RightShoulder"
+    "DELT_ANT",
+    "DELT_LAT",
+    "TRICEPS"
    ]
   }
  }

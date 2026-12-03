@@ -10,24 +10,18 @@
     leveled_spec, heel_mm, toe_mm, ground_mm, meas(해부 각도), joints, com(com_validator 판정),
     patches(접지 패치별 AP/좌우·점수), symmetry(좌우 발 접지 높이차)
 """
-import os
-# --- 경로 해석: 저장소를 어디에 두어도 동작한다 (FC_OUT · FC_BLEND · BLENDER · FC_XLIBS 로 덮어쓰기)
-_HERE = os.path.dirname(os.path.abspath(__file__))
-_ROOT = os.path.dirname(_HERE)              # formcheck3d/
-_OUT = os.environ.get("FC_OUT", "/workspace/downloads")   # 카드·시트 출력 위치
-_BLENDER = os.environ.get("BLENDER", "/workspace/tools/blender-4.5.17-linux-x64/blender")
-_XLIBS = os.environ.get("FC_XLIBS", "/workspace/tools/lib/usr/lib/x86_64-linux-gnu") + ":"
 import json
 import math
+import os
 import sys
 
 import numpy as np
 import bpy
 
-HERE = _HERE
+HERE = "/workspace/work/avsb/fc02"
 sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.join(_ROOT, "shared"))
-sys.path.insert(0, os.path.join(_ROOT, "fc01"))
+sys.path.insert(0, "/workspace/work/avsb/shared")
+sys.path.insert(0, "/workspace/work/avsb/fc01")
 import pose_v4 as P4          # noqa: E402
 import frontal_pose as FP     # noqa: E402
 import com_validator as CV    # noqa: E402
@@ -38,7 +32,7 @@ argv = sys.argv[sys.argv.index("--") + 1:]
 specs_path, variant = argv[0], argv[1]
 out_path = argv[2] if len(argv) > 2 else None
 
-BLEND = os.path.join(_ROOT, "shared", "formcheck_rig.blend")
+BLEND = "/workspace/work/avsb/shared/formcheck_rig_v5.blend"
 bpy.ops.wm.open_mainfile(filepath=BLEND)
 arm = [o for o in bpy.data.objects if o.type == "ARMATURE"][0]
 mesh = [o for o in bpy.data.objects if o.type == "MESH"][0]

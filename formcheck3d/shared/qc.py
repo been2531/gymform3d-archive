@@ -446,7 +446,11 @@ def proj_error(deg3d, yaw_deg, pitch_deg, axis="sagittal"):
         v = np.array([math.cos(r), 0.0, math.sin(r)])
     x = float(v @ right)
     y = float(v @ up)
-    return math.degrees(math.atan2(abs(x), y))
+    # 부호 보존: 힙 힌지(RDL)처럼 정강이가 **뒤로** 기운 자세는 음수 각이다. 예전에는 abs(x) 로
+    # 크기만 돌려줘서 음수 각이 +로 읽혔고 |img-ang| = 2|ang| 가 되어 멀쩡한 자세가 FAIL 이 났다
+    # (09B 실측 −4.4° → 8.8° 오차). 0 이상은 종전과 완전히 같다.
+    sign = 1.0 if deg3d >= 0 else -1.0
+    return sign * math.degrees(math.atan2(abs(x), y))
 
 
 def evaluate(prob, g, mesh=None, cam=None, bands=None, bar=None, spine_meas=None, grip=None,

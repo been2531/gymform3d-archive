@@ -50,7 +50,7 @@ def build():
         for key, lbl, hl in (("A", "RIBS FLARED",
                               {"red": ["ERECTOR_SPINAE", "CORE"], "green": []}),
                              ("B", "RIBS DOWN",
-                              {"red": [], "green": ["LeftShoulder", "RightShoulder"]})):
+                              {"red": [], "green": ["DELT_ANT", "DELT_LAT", "TRICEPS"]})):
             # A: 요추 신전(갈비 들림) / B: 중립(갈비 내림). 몸통 기울기는 두 변형이 같다.
             p = ("lumbar_extended" if key == "A" else prof) if phase == "bottom" else \
                 ("lumbar_extended" if key == "A" else "neutral")

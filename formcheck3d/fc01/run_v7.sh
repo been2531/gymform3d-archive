@@ -1,8 +1,8 @@
 #!/bin/sh
 # 01번 v7 컷 일괄 렌더 (A/B × side·front·foot·hand) — 단일 코어 순차
-export LD_LIBRARY_PATH=${FC_XLIBS:-/workspace/tools/lib/usr/lib/x86_64-linux-gnu}:$LD_LIBRARY_PATH
-BL=${BLENDER:-/workspace/tools/blender-4.5.17-linux-x64/blender}
-cd "$(dirname "$0")" || exit 1
+export LD_LIBRARY_PATH=/workspace/tools/lib/usr/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH
+BL=/workspace/tools/blender-4.5.17-linux-x64/blender
+cd /workspace/work/avsb/fc01 || exit 1
 mkdir -p shots7
 S=${1:-14}
 for v in 01B 01A; do

@@ -1,0 +1,258 @@
+{
+ "08B_bottom": {
+  "hip": 8.55761128254328,
+  "shin": 8.350002492480957,
+  "torso": 2.0,
+  "head": -2.0,
+  "arm_flex": 2.0,
+  "arm_abd": 8.0,
+  "elbow": 8.0,
+  "wrist": 0.0,
+  "ankle": 0.0,
+  "toe": 0.0,
+  "pelvis": 0.0,
+  "leg_out": 6.0,
+  "shin_out": 1.0,
+  "foot_yaw": 7.0,
+  "fingers": "bar_grip",
+  "palm": [
+   0.0,
+   0.0,
+   1.0
+  ],
+  "profile": "neutral",
+  "id": "08B_bottom",
+  "variant": "B",
+  "support_mode": "dual_foot",
+  "body_mass_kg": 75.0,
+  "bar_kind": "olympic",
+  "plates_kg": [
+   5.0
+  ],
+  "bar_mode": "hold",
+  "bar_y_m": -0.0605,
+  "bar_z_m": 0.80082,
+  "grip_points": {
+   "Left": [
+    0.25154,
+    -0.0605,
+    0.80082
+   ],
+   "Right": [
+    -0.25162,
+    -0.0605,
+    0.80082
+   ]
+  },
+  "hl": {
+   "red": [],
+   "green": [
+    "BICEPS"
+   ]
+  },
+  "com_tol_mm": 110.0,
+  "com_min_margin_mm": 10.0,
+  "label": "ELBOW PINNED · bottom",
+  "proof": {
+   "shoulder_flexion_deg": 2.0,
+   "elbow_from_torso_mm": 6.4,
+   "bar_y_mm": 105.7,
+   "bar_z_mm": 800.8,
+   "elbow_z_mm": 1158.8,
+   "elbow_flexion_deg": 8.0,
+   "wrist_deg": 0.0
+  }
+ },
+ "08B_top": {
+  "hip": 8.55761128254328,
+  "shin": 8.350002492480957,
+  "torso": 2.0,
+  "head": -2.0,
+  "arm_flex": 5.5,
+  "arm_abd": 8.0,
+  "elbow": 140.0,
+  "wrist": 0.0,
+  "ankle": 0.0,
+  "toe": 0.0,
+  "pelvis": 0.0,
+  "leg_out": 6.0,
+  "shin_out": 1.0,
+  "foot_yaw": 7.0,
+  "fingers": "bar_grip",
+  "palm": [
+   0.0,
+   0.0,
+   1.0
+  ],
+  "profile": "neutral",
+  "id": "08B_top",
+  "variant": "B",
+  "support_mode": "dual_foot",
+  "body_mass_kg": 75.0,
+  "bar_kind": "olympic",
+  "plates_kg": [
+   5.0
+  ],
+  "bar_mode": "hold",
+  "bar_y_m": -0.16239,
+  "bar_z_m": 1.48241,
+  "grip_points": {
+   "Left": [
+    0.25171,
+    -0.16239,
+    1.48241
+   ],
+   "Right": [
+    -0.25182,
+    -0.16239,
+    1.48241
+   ]
+  },
+  "hl": {
+   "red": [],
+   "green": [
+    "BICEPS"
+   ]
+  },
+  "com_tol_mm": 110.0,
+  "com_min_margin_mm": 10.0,
+  "label": "ELBOW PINNED · top",
+  "proof": {
+   "shoulder_flexion_deg": 5.5,
+   "elbow_from_torso_mm": 23.4,
+   "bar_y_mm": 207.5,
+   "bar_z_mm": 1482.4,
+   "elbow_z_mm": 1160.0,
+   "elbow_flexion_deg": 140.0,
+   "wrist_deg": 0.0
+  }
+ },
+ "08A_bottom": {
+  "hip": 8.55761128254328,
+  "shin": 8.350002492480957,
+  "torso": 2.0,
+  "head": -2.0,
+  "arm_flex": 2.0,
+  "arm_abd": 8.0,
+  "elbow": 8.0,
+  "wrist": 0.0,
+  "ankle": 0.0,
+  "toe": 0.0,
+  "pelvis": 0.0,
+  "leg_out": 6.0,
+  "shin_out": 1.0,
+  "foot_yaw": 7.0,
+  "fingers": "bar_grip",
+  "palm": [
+   0.0,
+   0.0,
+   1.0
+  ],
+  "profile": "neutral",
+  "id": "08A_bottom",
+  "variant": "A",
+  "support_mode": "dual_foot",
+  "body_mass_kg": 75.0,
+  "bar_kind": "olympic",
+  "plates_kg": [
+   5.0
+  ],
+  "bar_mode": "hold",
+  "bar_y_m": -0.0605,
+  "bar_z_m": 0.80082,
+  "grip_points": {
+   "Left": [
+    0.25154,
+    -0.0605,
+    0.80082
+   ],
+   "Right": [
+    -0.25162,
+    -0.0605,
+    0.80082
+   ]
+  },
+  "hl": {
+   "red": [
+    "DELT_ANT"
+   ],
+   "green": []
+  },
+  "com_tol_mm": 110.0,
+  "com_min_margin_mm": 10.0,
+  "label": "ELBOW DRIFT · bottom",
+  "proof": {
+   "shoulder_flexion_deg": 2.0,
+   "elbow_from_torso_mm": 6.4,
+   "bar_y_mm": 105.7,
+   "bar_z_mm": 800.8,
+   "elbow_z_mm": 1158.8,
+   "elbow_flexion_deg": 8.0,
+   "wrist_deg": 0.0
+  }
+ },
+ "08A_top": {
+  "hip": 8.55761128254328,
+  "shin": 8.350002492480957,
+  "torso": 2.0,
+  "head": -2.0,
+  "arm_flex": 31.5,
+  "arm_abd": 8.0,
+  "elbow": 128.0,
+  "wrist": 0.0,
+  "ankle": 0.0,
+  "toe": 0.0,
+  "pelvis": 0.0,
+  "leg_out": 6.0,
+  "shin_out": 1.0,
+  "foot_yaw": 7.0,
+  "fingers": "bar_grip",
+  "palm": [
+   0.0,
+   0.0,
+   1.0
+  ],
+  "profile": "neutral",
+  "id": "08A_top",
+  "variant": "A",
+  "support_mode": "dual_foot",
+  "body_mass_kg": 75.0,
+  "bar_kind": "olympic",
+  "plates_kg": [
+   5.0
+  ],
+  "bar_mode": "hold",
+  "bar_y_m": -0.19614,
+  "bar_z_m": 1.55767,
+  "grip_points": {
+   "Left": [
+    0.25168,
+    -0.19614,
+    1.55767
+   ],
+   "Right": [
+    -0.25178,
+    -0.19614,
+    1.55767
+   ]
+  },
+  "hl": {
+   "red": [
+    "DELT_ANT"
+   ],
+   "green": []
+  },
+  "com_tol_mm": 110.0,
+  "com_min_margin_mm": 10.0,
+  "label": "ELBOW DRIFT · top",
+  "proof": {
+   "shoulder_flexion_deg": 31.5,
+   "elbow_from_torso_mm": 142.4,
+   "bar_y_mm": 241.2,
+   "bar_z_mm": 1557.7,
+   "elbow_z_mm": 1199.8,
+   "elbow_flexion_deg": 128.0,
+   "wrist_deg": 0.0
+  }
+ }
+}

@@ -77,6 +77,11 @@ SUPPORT_MODES = {
     "bench_5pt": dict(desc="벤치 5점 접지(머리·상배부·둔근·좌발·우발)",
                       groups=["head", "upper_back", "glute", "left_foot", "right_foot"],
                       require_ap_cover=False, default_reference="all"),
+    # 매달림·지지(풀업·친업·딥스) — 지지면은 **양손 봉 접점**이다. 발은 지지면이 아니므로
+    # 들어오면 안 된다(14·15 착수 전 준비, 2026-12-03). 지금까지는 호출부가 groups 를
+    # 직접 넘기는 폴백으로만 돌았다.
+    "hang": dict(desc="매달림·봉 지지(풀업·친업·딥스) — 지지면 = 양손 접점",
+                 groups=["hands"], require_ap_cover=False, default_reference="all"),
 }
 
 # ---------------------------------------------------------------- 누운 자세(벤치) 5점 접지

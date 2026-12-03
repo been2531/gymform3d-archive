@@ -8,19 +8,13 @@
 
 수치는 전부 렌더 매니페스트(`_manifest_05{A,B}_{bottom,top}.jsonl`)에서 읽는다.
 """
-import os
-# --- 경로 해석: 저장소를 어디에 두어도 동작한다 (FC_OUT · FC_BLEND · BLENDER · FC_XLIBS 로 덮어쓰기)
-_HERE = os.path.dirname(os.path.abspath(__file__))
-_ROOT = os.path.dirname(_HERE)              # formcheck3d/
-_OUT = os.environ.get("FC_OUT", "/workspace/downloads")   # 카드·시트 출력 위치
-_BLENDER = os.environ.get("BLENDER", "/workspace/tools/blender-4.5.17-linux-x64/blender")
-_XLIBS = os.environ.get("FC_XLIBS", "/workspace/tools/lib/usr/lib/x86_64-linux-gnu") + ":"
 import json
+import os
 
 from PIL import Image, ImageDraw, ImageFont
 
-HERE = _HERE
-SH = os.path.join(_ROOT, "fc03")
+HERE = "/workspace/work/avsb/fc05"
+SH = "/workspace/work/avsb/fc03"
 FB = f"{SH}/NotoSansKR-Bold.otf"
 FR = f"{SH}/NotoSansKR-Regular.otf"
 
@@ -37,8 +31,8 @@ RED = (238, 96, 80)
 BLUE = (120, 180, 240)
 CYAN = (80, 210, 235)
 
-OUT_SHEET = os.path.join(_OUT, "formcheck_05_overhead_press_v2.png")
-OUT_CARD = os.path.join(_OUT, "formcheck_05_overhead_press_v2_card.png")
+OUT_SHEET = "/workspace/downloads/formcheck_05_overhead_press_v2.png"
+OUT_CARD = "/workspace/downloads/formcheck_05_overhead_press_v2_card.png"
 
 
 def f(sz, bold=True):
@@ -114,7 +108,7 @@ text(d, (64, 176), "서서 하는 수직 밀기. A/B 는 **척추 프로파일 �
 rrect(d, (3600, 40, 4336, 108), 14, fill=(22, 38, 28), outline=(48, 96, 66), width=2)
 text(d, (3968, 74), "05 · 하단 + 상단 완성", 29, GREEN, True, anchor="mm")
 text(d, (4336, 132), "@formcheck.ink · A vs B 해부 마네킹", 24, DIM, False, "ra")
-text(d, (4336, 168), "2026-12-02 · v2 (하단 자세 교정 + 상단 락아웃·head-through)", 22, DIM, False, "ra")
+text(d, (4336, 168), "2026-12-03 · v2 (락아웃·head-through · 삼각근/삼두 전용 마스크 · rev.2 톤)", 22, DIM, False, "ra")
 
 # ---------------- 2×2 측면 패널
 BIG = [

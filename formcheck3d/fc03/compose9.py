@@ -14,34 +14,28 @@ rev.2 변경 — 몸 위 척추선(실선·점선·노드) 제거
   프로파일 `card`·`sheet` 는 몸 위 레이어가 0 이고, 바닥·지지면·합성 CoM 수직선만 남긴다.
   수치는 패널 모서리 칩(`corner_notes`)으로 뺐다. 04~14번도 같은 프로파일을 쓴다.
 """
-import os
-# --- 경로 해석: 저장소를 어디에 두어도 동작한다 (FC_OUT · FC_BLEND · BLENDER · FC_XLIBS 로 덮어쓰기)
-_HERE = os.path.dirname(os.path.abspath(__file__))
-_ROOT = os.path.dirname(_HERE)              # formcheck3d/
-_OUT = os.environ.get("FC_OUT", "/workspace/downloads")   # 카드·시트 출력 위치
-_BLENDER = os.environ.get("BLENDER", "/workspace/tools/blender-4.5.17-linux-x64/blender")
-_XLIBS = os.environ.get("FC_XLIBS", "/workspace/tools/lib/usr/lib/x86_64-linux-gnu") + ":"
 import json
 import math
+import os
 import sys
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-HERE = _HERE
+HERE = "/workspace/work/avsb/fc03"
 # 샷 디렉터리 — rev.2 는 매트 그레이 톤으로 다시 렌더한 shots_v2 를 쓴다.
 S = os.environ.get("FC_SHOTS", f"{HERE}/shots_v2")
 if not os.path.isdir(S):
     raise SystemExit(f"shot dir missing: {S} (FC_SHOTS 로 지정)")
-if os.path.join(_ROOT, "shared") not in sys.path:
-    sys.path.insert(0, os.path.join(_ROOT, "shared"))
+if "/workspace/work/avsb/shared" not in sys.path:
+    sys.path.insert(0, "/workspace/work/avsb/shared")
 import overlay_policy as OV  # noqa: E402
 
 VERSION = os.environ.get("FC_VERSION", "v2")
 OVERLAY_NAME = os.environ.get("FC_OVERLAY", "")   # 진단용 override (기본은 단계별 프로파일)
 DRAWN = set()                                     # 실제로 그린 주석 레이어 (OV.check 입력)
-OUT_SHEET = os.path.join(_OUT, f"formcheck_03_deadlift_setup_{VERSION}.png")
-OUT_CARD = os.path.join(_OUT, f"formcheck_03_deadlift_setup_{VERSION}_card.png")
+OUT_SHEET = f"/workspace/downloads/formcheck_03_deadlift_setup_{VERSION}.png"
+OUT_CARD = f"/workspace/downloads/formcheck_03_deadlift_setup_{VERSION}_card.png"
 REV = "rev.2"
 W, H = 4400, 2600
 BG = (11, 12, 14)
@@ -55,10 +49,10 @@ ORANGE = (255, 162, 58)
 CYAN = (80, 210, 235)
 YELLOW = (238, 206, 92)
 
-FB = os.path.join(_ROOT, "fonts", "NotoSansKR-Bold.otf")
-FR = os.path.join(_ROOT, "fonts", "NotoSansKR-Regular.otf")
-FB = FB if os.path.exists(FB) else os.path.join(_ROOT, "fonts", "NotoSansKR-Bold.otf")
-FR = FR if os.path.exists(FR) else os.path.join(_ROOT, "fonts", "NotoSansKR-Regular.otf")
+FB = f"{HERE}/NotoSansKR-Bold.otf"
+FR = f"{HERE}/NotoSansKR-Regular.otf"
+FB = FB if os.path.exists(FB) else "/workspace/work/avsb/fc01/NotoSansKR-Bold.otf"
+FR = FR if os.path.exists(FR) else "/workspace/work/avsb/fc01/NotoSansKR-Regular.otf"
 
 MAN = {}
 for v in ("03A", "03B"):
@@ -530,7 +524,7 @@ def make_sheet():
          "A/B 차이(요추 12.0°·곡률 14.7 mm)를 게이트로 따로 확인한다.", 20, CYAN, False)
 
     text(d, (W - 70, 58), "@formcheck.ink · A vs B 해부 마네킹", 27, DIM, False, "ra")
-    text(d, (W - 70, 100), "2026-12-01 · %s (몸 위 척추선 제거 — overlay_policy · 매트 그레이 바디 톤 body_material · QC 25항목)" % REV,
+    text(d, (W - 70, 100), "2026-12-03 · %s (overlay_policy · 매트 그레이 rev.2 톤 · QC 25항목)" % REV,
          27, DIM2, False, "ra")
     OV.check(cfgS, drawn=DRAWN)
     canvas.save(OUT_SHEET)

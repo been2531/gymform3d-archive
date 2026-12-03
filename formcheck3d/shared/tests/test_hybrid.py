@@ -87,10 +87,11 @@ CAL = os.path.join(HERE, "grip_calibration_hybrid.json")
 
 @pytest.mark.parametrize("path", [HYB, SKEL, HRIG, CAL])
 def test_hybrid_assets_exist(path):
-    # 하이브리드 리그 본(.blend, 40 MB)은 저장소에 넣지 않는다 — 로컬에서 build_hybrid.py 로 재생성.
-    # 스켈레톤·손 리그·그립 캘리브레이션(가벼운 JSON)은 추적한다.
-    if path == HYB and not os.path.exists(path):
-        pytest.skip("formcheck_rig_hybrid.blend 는 저장소 미포함(로컬 재생성)")
+    # 하이브리드 리그 원본(.blend)은 저장소에 올리지 않는다(.gitignore — 36 MB 바이너리).
+    # clone 한 저장소에서는 파일이 없는 것이 정상이므로 skip, 작업 트리에서는 반드시 있어야 한다.
+    if path.endswith(".blend") and not os.path.exists(HYB) and \
+            os.path.basename(os.path.dirname(HERE)) == "formcheck3d":
+        pytest.skip("hybrid blend 는 저장소에 포함하지 않는다(로컬 자산)")
     assert os.path.exists(path), path
 
 

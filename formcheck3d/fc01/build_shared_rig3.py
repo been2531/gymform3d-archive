@@ -9,24 +9,17 @@ v4(formcheck_rig_v4.blend)에서 출발해
 
     blender -b --factory-startup -noaudio -P build_shared_rig3.py
 """
-import os
-# --- 경로 해석: 저장소를 어디에 두어도 동작한다 (FC_OUT · FC_BLEND · BLENDER · FC_XLIBS 로 덮어쓰기)
-_HERE = os.path.dirname(os.path.abspath(__file__))
-_ROOT = os.path.dirname(_HERE)              # formcheck3d/
-_OUT = os.environ.get("FC_OUT", "/workspace/downloads")   # 카드·시트 출력 위치
-_BLENDER = os.environ.get("BLENDER", "/workspace/tools/blender-4.5.17-linux-x64/blender")
-_XLIBS = os.environ.get("FC_XLIBS", "/workspace/tools/lib/usr/lib/x86_64-linux-gnu") + ":"
 import json, os, sys
 import numpy as np
 import bpy
 
-HERE = _HERE
+HERE = "/workspace/work/avsb/fc01"
 sys.path.insert(0, HERE)
 import finger_rig5 as F5
 
-SRC = os.path.join(_ROOT, "shared", "formcheck_rig_v4.blend")
-OUTS = [os.path.join(_ROOT, "shared", "formcheck_rig.blend"),
-        os.path.join(_ROOT, "shared", "formcheck_rig.blend")]
+SRC = "/workspace/work/avsb/shared/formcheck_rig_v4.blend"
+OUTS = ["/workspace/work/avsb/shared/formcheck_rig_v5.blend",
+        "/workspace/work/avsb/shared/formcheck_rig.blend"]
 
 bpy.ops.wm.open_mainfile(filepath=SRC)
 arm = [o for o in bpy.data.objects if o.type == "ARMATURE"][0]

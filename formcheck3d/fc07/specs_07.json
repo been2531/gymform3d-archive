@@ -47,10 +47,10 @@
   "hl": {
    "red": [],
    "green": [
-    "LeftArm",
-    "RightArm",
-    "LeftForeArm",
-    "RightForeArm"
+    "LATS",
+    "TRAPS_MID_LOW",
+    "RHOMBOIDS",
+    "BICEPS"
    ]
   },
   "com_tol_mm": 110.0,
@@ -109,10 +109,10 @@
   "hl": {
    "red": [],
    "green": [
-    "LeftArm",
-    "RightArm",
-    "LeftForeArm",
-    "RightForeArm"
+    "LATS",
+    "TRAPS_MID_LOW",
+    "RHOMBOIDS",
+    "BICEPS"
    ]
   },
   "com_tol_mm": 110.0,

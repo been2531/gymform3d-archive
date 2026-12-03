@@ -6,20 +6,13 @@
   downloads/formcheck_02_squat_knees_v2.png       4400×2600 검수 시트
   downloads/formcheck_02_squat_knees_v2_card.png  1080×1920 카드
 """
-# --- 경로 해석: 저장소를 어디에 두어도 동작한다 (FC_OUT · FC_BLEND · BLENDER · FC_XLIBS 로 덮어쓰기)
-import os
-_HERE = os.path.dirname(os.path.abspath(__file__))
-_ROOT = os.path.dirname(_HERE)              # formcheck3d/
-_OUT = os.environ.get("FC_OUT", "/workspace/downloads")   # 카드·시트 출력 위치
-_BLENDER = os.environ.get("BLENDER", "/workspace/tools/blender-4.5.17-linux-x64/blender")
-_XLIBS = os.environ.get("FC_XLIBS", "/workspace/tools/lib/usr/lib/x86_64-linux-gnu") + ":"
 import json
 import math
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-HERE = _HERE
+HERE = "/workspace/work/avsb/fc02"
 S = f"{HERE}/shots"
 W, H = 4400, 2600
 BG = (11, 12, 14)
@@ -33,10 +26,10 @@ ORANGE = (255, 162, 58)
 CYAN = (80, 210, 235)
 YELLOW = (238, 206, 92)
 
-FB = os.path.join(_ROOT, "fonts", "NotoSansKR-Bold.otf")
-FR = os.path.join(_ROOT, "fonts", "NotoSansKR-Regular.otf")
-FB = FB if __import__("os").path.exists(FB) else os.path.join(_ROOT, "fonts", "NotoSansKR-Bold.otf")
-FR = FR if __import__("os").path.exists(FR) else os.path.join(_ROOT, "fonts", "NotoSansKR-Regular.otf")
+FB = f"{HERE}/NotoSansKR-Bold.otf"
+FR = f"{HERE}/NotoSansKR-Regular.otf"
+FB = FB if __import__("os").path.exists(FB) else "/workspace/work/avsb/fc01/NotoSansKR-Bold.otf"
+FR = FR if __import__("os").path.exists(FR) else "/workspace/work/avsb/fc01/NotoSansKR-Regular.otf"
 
 MAN = {}
 for line in open(f"{HERE}/_manifest8.jsonl"):
@@ -549,9 +542,9 @@ def make_sheet():
          " — B 의 오프셋이 +3 mm 인 이유(발끝 선 = 발볼 2·3번째 발허리뼈 머리 중심의 수직선). 렌더: Blender Cycles 오쏘 · A/B 동일 카메라·조명.", 21, DIM2, False)
 
     text(d, (W - 70, 58), "@formcheck.ink · A vs B 해부 마네킹", 27, DIM, False, "ra")
-    text(d, (W - 70, 100), "2026-12-01 · rev.8 (공용 밸런스 IK + 전두면 무릎 내밈 · 렌더 전 QC 25항목)", 27, DIM2, False, "ra")
-    canvas.save(os.path.join(_OUT, "formcheck_02_squat_knees_v2.png"))
-    card.convert("RGB").save(os.path.join(_OUT, "formcheck_02_squat_knees_v2_card.png"))
+    text(d, (W - 70, 100), "2026-12-03 · rev.8 (전두면 무릎 내밈 · 렌더 전 QC 25항목 · 매트 그레이 rev.2 톤)", 27, DIM2, False, "ra")
+    canvas.save("/workspace/downloads/formcheck_02_squat_knees_v2.png")
+    card.convert("RGB").save("/workspace/downloads/formcheck_02_squat_knees_v2_card.png")
     print("saved v2")
 
 

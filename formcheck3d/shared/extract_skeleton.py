@@ -8,22 +8,16 @@
 기존 `com_validator._rig_pose` 는 L1=L2=0.42, LT=0.50 근사값을 하드코딩하고 있었고
 이 값이 리그 실측과 맞는지 확인된 적이 없다 — 여기서 대조해 남긴다.
 """
-import os
-# --- 경로 해석: 저장소를 어디에 두어도 동작한다 (FC_OUT · FC_BLEND · BLENDER · FC_XLIBS 로 덮어쓰기)
-_HERE = os.path.dirname(os.path.abspath(__file__))
-_ROOT = os.path.dirname(_HERE)              # formcheck3d/
-_OUT = os.environ.get("FC_OUT", "/workspace/downloads")   # 카드·시트 출력 위치
-_BLENDER = os.environ.get("BLENDER", "/workspace/tools/blender-4.5.17-linux-x64/blender")
-_XLIBS = os.environ.get("FC_XLIBS", "/workspace/tools/lib/usr/lib/x86_64-linux-gnu") + ":"
 import json
 import math
+import os
 import sys
 
 import numpy as np
 import bpy
 
-BLEND = os.path.join(_ROOT, "shared", "formcheck_rig.blend")
-OUT = os.path.join(_ROOT, "shared", "skeleton.json")
+BLEND = "/workspace/work/avsb/shared/formcheck_rig_v5.blend"
+OUT = "/workspace/work/avsb/shared/skeleton.json"
 
 bpy.ops.wm.open_mainfile(filepath=BLEND)
 arm = [o for o in bpy.data.objects if o.type == "ARMATURE"][0]

@@ -12,20 +12,14 @@ v2 에서 바뀐 것
 
 A/B 는 골반 정렬(힙 처짐)만 다르다 — 아래팔·발 위치·손·카메라 고정.
 """
-import os
-# --- 경로 해석: 저장소를 어디에 두어도 동작한다 (FC_OUT · FC_BLEND · BLENDER · FC_XLIBS 로 덮어쓰기)
-_HERE = os.path.dirname(os.path.abspath(__file__))
-_ROOT = os.path.dirname(_HERE)              # formcheck3d/
-_OUT = os.environ.get("FC_OUT", "/workspace/downloads")   # 카드·시트 출력 위치
-_BLENDER = os.environ.get("BLENDER", "/workspace/tools/blender-4.5.17-linux-x64/blender")
-_XLIBS = os.environ.get("FC_XLIBS", "/workspace/tools/lib/usr/lib/x86_64-linux-gnu") + ":"
 import json
+import os
 import sys
 
 import numpy as np
 
-sys.path.insert(0, os.path.join(_ROOT, "shared"))
-sys.path.insert(0, os.path.join(_ROOT, "fc01"))
+sys.path.insert(0, "/workspace/work/avsb/shared")
+sys.path.insert(0, "/workspace/work/avsb/fc01")
 
 import balance as BAL   # noqa: E402
 import grip as GR       # noqa: E402
@@ -50,10 +44,10 @@ BASE = dict(
 DESIGN = {
     "B": dict(hip=-9.0, shin=9.0, profile="neutral", label="STRAIGHT LINE",
               intent="straight",
-              hl={"red": [], "green": ["GLUTES", "CORE", "RECTUS_ABDOMINIS"]}),
+              hl={"red": [], "green": ["GLUTES", "CORE"]}),
     "A": dict(hip=-25.0, shin=25.0, profile="lumbar_extended", label="HIP SAG",
               intent="hip_sag",
-              hl={"red": ["ERECTOR_SPINAE", "RECTUS_ABDOMINIS"], "green": []}),
+              hl={"red": ["ERECTOR_SPINAE", "CORE"], "green": []}),
 }
 
 

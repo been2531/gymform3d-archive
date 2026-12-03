@@ -65,6 +65,14 @@ $BL -b --factory-startup -noaudio -P render06.py -- specs_06.json 06B hand  shot
 python3 compose06.py
 ```
 
+## 2026-12-03 수정 — CORE 점등
+
+- hl 이 `GLUTES·CORE·RECTUS_ABDOMINIS`(B) / `ERECTOR_SPINAE·RECTUS_ABDOMINIS`(A) 였다. `RECTUS_ABDOMINIS` 는
+  char1 에 **없는 그룹**이라 점등이 조용히 무시됐다(복부가 안 빛나던 카드). `CORE` 하나로 고쳤다.
+- `CORE` 마스크를 복직근 하부(아랫배, z 1.015~1.16)까지 **합집합**으로 넓혔다 — 예전에는 늑골·흉부에만 걸려
+  플랭크에서 코어 발광이 가슴에 앉아 보였다. 합집합이라 fc05 의 '늑골 벌어짐' 점등은 그대로다.
+- 매트 톤 rev.2 · 쇼츠 발광 rev.2 로 재렌더(2026-12-03 비교 시트 `downloads/formcheck_matte_gray_upgrade_sheet.png`).
+
 ## 남은 한계
 
 - 이 리그의 손허리(너클 선)는 손바닥 법선에 대해 ~14° 기울어 있어 `hand_roll` 상수로 보정한다.

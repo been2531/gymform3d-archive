@@ -39,7 +39,7 @@ A = spec(4.0, "lumbar_extended", "05A",
 A_label = "RIBS FLARED"
 # B: 갈비 내림 — 중립 척추, 같은 몸통 기울기.
 B = spec(4.0, "neutral", "05B",
-         {"red": [], "green": ["LeftShoulder", "RightShoulder"]})
+         {"red": [], "green": ["DELT_ANT", "DELT_LAT", "TRICEPS"]})   # catalog 05 B 와 같게
 B_label = "RIBS DOWN"
 
 specs = {"05A": A, "05B": B}

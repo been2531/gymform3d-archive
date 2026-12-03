@@ -12,19 +12,13 @@
 """
 from __future__ import annotations
 
-import os
-# --- 경로 해석: 저장소를 어디에 두어도 동작한다 (FC_OUT · FC_BLEND · BLENDER · FC_XLIBS 로 덮어쓰기)
-_HERE = os.path.dirname(os.path.abspath(__file__))
-_ROOT = os.path.dirname(_HERE)              # formcheck3d/
-_OUT = os.environ.get("FC_OUT", "/workspace/downloads")   # 카드·시트 출력 위치
-_BLENDER = os.environ.get("BLENDER", "/workspace/tools/blender-4.5.17-linux-x64/blender")
-_XLIBS = os.environ.get("FC_XLIBS", "/workspace/tools/lib/usr/lib/x86_64-linux-gnu") + ":"
 import json
+import os
 import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SHARED = os.path.join(_ROOT, "shared")
+SHARED = "/workspace/work/avsb/shared"
 for p in (SHARED, HERE):
     if p not in sys.path:
         sys.path.insert(0, p)
@@ -34,7 +28,7 @@ import balance as BAL       # noqa: E402
 import qc as QC             # noqa: E402
 import skeleton as SK       # noqa: E402
 
-BLENDER = _BLENDER
+BLENDER = "/workspace/tools/blender-4.5.17-linux-x64/blender"
 HEEL_TARGET_A = 48.0        # calibration_targets 01 heel_lift_mm_A = [45, 55]
 HL = {
     "01A": {"red": ["Left_PATELLAR", "Right_PATELLAR", "Left_ACHILLES", "Right_ACHILLES"], "green": []},
@@ -75,7 +69,7 @@ def run_probe(specs, variant, tmp_specs, tmp_out):
         json.dump(specs, f)
     cmd = [BLENDER, "-b", "--factory-startup", "-noaudio", "-P", f"{HERE}/probe_pose.py", "--",
            tmp_specs, variant, tmp_out]
-    env = dict(os.environ, LD_LIBRARY_PATH=_XLIBS +
+    env = dict(os.environ, LD_LIBRARY_PATH="/workspace/tools/lib/usr/lib/x86_64-linux-gnu:" +
                os.environ.get("LD_LIBRARY_PATH", ""))
     r = subprocess.run(cmd, capture_output=True, text=True, env=env, timeout=600)
     if not os.path.exists(tmp_out):

@@ -5,7 +5,7 @@
   "head": -2.0,
   "arm_flex": 38.0,
   "arm_abd": 6.0,
-  "elbow": 156.0,
+  "elbow": 140.0,
   "wrist": 0.0,
   "ankle": 0.0,
   "toe": 0.0,
@@ -23,7 +23,7 @@
   "body_mass_kg": 75.0,
   "bar_kind": "olympic",
   "plates_kg": [
-   5.0
+   10.0
   ],
   "bar_mode": "hold",
   "torso": 4.0,
@@ -45,7 +45,7 @@
   "head": -2.0,
   "arm_flex": 38.0,
   "arm_abd": 6.0,
-  "elbow": 156.0,
+  "elbow": 140.0,
   "wrist": 0.0,
   "ankle": 0.0,
   "toe": 0.0,
@@ -63,7 +63,7 @@
   "body_mass_kg": 75.0,
   "bar_kind": "olympic",
   "plates_kg": [
-   5.0
+   10.0
   ],
   "bar_mode": "hold",
   "torso": 4.0,
@@ -74,8 +74,9 @@
   "hl": {
    "red": [],
    "green": [
-    "LeftShoulder",
-    "RightShoulder"
+    "DELT_ANT",
+    "DELT_LAT",
+    "TRICEPS"
    ]
   }
  }

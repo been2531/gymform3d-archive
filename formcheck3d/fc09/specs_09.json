@@ -1,0 +1,125 @@
+{
+ "09B_bottom": {
+  "hip": 22.891267622978837,
+  "shin": -4.391267622978837,
+  "torso": 33.7370276551228,
+  "head": -18.555365210317543,
+  "arm_flex": 3.2223636410199106,
+  "arm_abd": 6.0,
+  "elbow": 4.0,
+  "wrist": 0.0,
+  "ankle": 0.0,
+  "toe": 0.0,
+  "pelvis": 0.0,
+  "leg_out": 8.0,
+  "shin_out": 2.0,
+  "foot_yaw": 6.0,
+  "fingers": "bar_grip",
+  "palm": [
+   0.0,
+   0.62,
+   -0.78
+  ],
+  "profile": "neutral",
+  "ankle_R": -2.0,
+  "shin_R": 1.6087323770211626,
+  "level_gap_mm": -1.46,
+  "bar_y_m": -0.06297,
+  "bar_z_m": 0.7,
+  "grip_points": {
+   "Left": [
+    0.25913,
+    -0.06297,
+    0.7
+   ],
+   "Right": [
+    -0.26655,
+    -0.06297,
+    0.7
+   ]
+  },
+  "id": "09B_bottom",
+  "variant": "B",
+  "support_mode": "dual_foot",
+  "body_mass_kg": 75.0,
+  "bar_kind": "olympic",
+  "plates_kg": [
+   10.0,
+   10.0
+  ],
+  "bar_mode": "hold",
+  "hl": {
+   "red": [],
+   "green": [
+    "Left_HAMSTRINGS",
+    "Right_HAMSTRINGS",
+    "GLUTES"
+   ]
+  },
+  "com_tol_mm": 110.0,
+  "com_min_margin_mm": 10.0,
+  "label": "HIP HINGE · bottom",
+  "thigh_gap_mm": 78.0
+ },
+ "09A_bottom": {
+  "hip": 27.208120257802506,
+  "shin": 17.791879742197494,
+  "torso": 25.674531809287146,
+  "head": -14.12099249510793,
+  "arm_flex": 6.396446404512972,
+  "arm_abd": 6.0,
+  "elbow": 4.0,
+  "wrist": 0.0,
+  "ankle": 0.0,
+  "toe": 0.0,
+  "pelvis": 0.0,
+  "leg_out": 8.0,
+  "shin_out": 2.0,
+  "foot_yaw": 6.0,
+  "fingers": "bar_grip",
+  "palm": [
+   0.0,
+   0.62,
+   -0.78
+  ],
+  "profile": "neutral",
+  "ankle_R": -2.0,
+  "shin_R": 18.138096700482556,
+  "level_gap_mm": -0.23,
+  "bar_y_m": -0.16486,
+  "bar_z_m": 0.70003,
+  "grip_points": {
+   "Left": [
+    0.25907,
+    -0.16486,
+    0.70003
+   ],
+   "Right": [
+    -0.26648,
+    -0.16486,
+    0.70003
+   ]
+  },
+  "id": "09A_bottom",
+  "variant": "A",
+  "support_mode": "dual_foot",
+  "body_mass_kg": 75.0,
+  "bar_kind": "olympic",
+  "plates_kg": [
+   10.0,
+   10.0
+  ],
+  "bar_mode": "hold",
+  "hl": {
+   "red": [
+    "Left_QUADS",
+    "Right_QUADS"
+   ],
+   "green": []
+  },
+  "com_tol_mm": 110.0,
+  "com_min_margin_mm": 10.0,
+  "label": "KNEE BEND / SQUAT · bottom",
+  "thigh_gap_mm": 78.0
+ }
+}

@@ -1,10 +1,10 @@
 #!/bin/sh
 # v2 렌더 — 매트 그레이 바디 톤(shared/body_material.py) 으로 8장 재렌더.
 set -e
-export LD_LIBRARY_PATH=${FC_XLIBS:-/workspace/tools/lib/usr/lib/x86_64-linux-gnu}:$LD_LIBRARY_PATH
+export LD_LIBRARY_PATH=/workspace/work/avsb/tools/xlibs/usr/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH
 export BODY_TONE=${BODY_TONE:-matte_gray}
-BL=${BLENDER:-/workspace/tools/blender-4.5.17-linux-x64/blender}
-FC=$(cd "$(dirname "$0")" && pwd)
+BL=/workspace/tools/blender-4.5.17-linux-x64/blender
+FC=/workspace/work/avsb/fc03
 OUT=$FC/shots_v2
 mkdir -p "$OUT"
 cd "$FC"

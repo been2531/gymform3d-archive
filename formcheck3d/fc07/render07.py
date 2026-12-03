@@ -5,23 +5,16 @@
 tag: side | three | front | hand | bar | spine
 바는 **손에 들려** 있다(spec 의 bar_y_m · bar_z_m — solve07 이 손 앵커에서 낸 값).
 """
-import os
-# --- 경로 해석: 저장소를 어디에 두어도 동작한다 (FC_OUT · FC_BLEND · BLENDER · FC_XLIBS 로 덮어쓰기)
-_HERE = os.path.dirname(os.path.abspath(__file__))
-_ROOT = os.path.dirname(_HERE)              # formcheck3d/
-_OUT = os.environ.get("FC_OUT", "/workspace/downloads")   # 카드·시트 출력 위치
-_BLENDER = os.environ.get("BLENDER", "/workspace/tools/blender-4.5.17-linux-x64/blender")
-_XLIBS = os.environ.get("FC_XLIBS", "/workspace/tools/lib/usr/lib/x86_64-linux-gnu") + ":"
 import sys, json, math, os
 import numpy as np
 import bpy
 from mathutils import Vector
 
-HERE = _HERE
-FC03 = os.path.join(_ROOT, "fc03")
+HERE = "/workspace/work/avsb/fc07"
+FC03 = "/workspace/work/avsb/fc03"
 sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.join(_ROOT, "shared"))
-sys.path.insert(0, os.path.join(_ROOT, "fc01"))
+sys.path.insert(0, "/workspace/work/avsb/shared")
+sys.path.insert(0, "/workspace/work/avsb/fc01")
 sys.path.insert(0, FC03)
 import pose_bl as PB
 import pose_v4 as P4
@@ -41,7 +34,7 @@ specs_path, variant, tag, out = argv[0], argv[1], argv[2], argv[3]
 samples = int(argv[4]) if len(argv) > 4 else 40
 frame_variant = argv[5] if len(argv) > 5 else variant
 
-BLEND = os.environ.get("FC_BLEND", os.path.join(_ROOT, "shared", "formcheck_rig.blend"))
+BLEND = os.environ.get("FC_BLEND", "/workspace/work/avsb/shared/formcheck_rig.blend")
 bpy.ops.wm.open_mainfile(filepath=BLEND)
 
 BODY_TONE = os.environ.get("BODY_TONE", BM.DEFAULT)
@@ -56,7 +49,7 @@ if _w is not None:
             _n.inputs[0].default_value = (0.018, 0.019, 0.023, 1.0)
 
 arm = [o for o in bpy.data.objects if o.type == "ARMATURE"][0]
-mesh = [o for o in bpy.data.objects if o.type == "MESH"][0]
+mesh = bpy.data.objects.get("char1") or [o for o in bpy.data.objects if o.type == "MESH"][0]
 me = mesh.data
 idx = {g.name: g.index for g in mesh.vertex_groups}
 SP_ = json.load(open(specs_path))
@@ -365,6 +358,14 @@ else:
 
 sc.render.resolution_x, sc.render.resolution_y = W, H
 sc.render.filepath = out
+# --- 공용 장비 hl 투과 (민무늬 페이스·비니·쇼츠가 블렌드에 구워져 있으면 자동) ---
+try:
+    import mannequin_gear as _MG
+    _gear_hl = _MG.sync_gear_hl(mesh)
+    if _gear_hl:
+        print("GEAR_HL", _gear_hl)
+except Exception as _e:                     # 장비 미탑재 블렌드에서도 렌더는 계속된다
+    print("GEAR_HL skipped:", _e)
 bpy.ops.render.render(write_still=True)
 
 # ---------------------------------------------------------------- 매니페스트

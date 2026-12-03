@@ -5,18 +5,11 @@ rev.6: ① 지지면(Support Polygon) 위에 전신 CoM 수직투영을 직접 �
 
     python3 compose6.py
 """
-# --- 경로 해석: 저장소를 어디에 두어도 동작한다 (FC_OUT · FC_BLEND · BLENDER · FC_XLIBS 로 덮어쓰기)
-import os
-_HERE = os.path.dirname(os.path.abspath(__file__))
-_ROOT = os.path.dirname(_HERE)              # formcheck3d/
-_OUT = os.environ.get("FC_OUT", "/workspace/downloads")   # 카드·시트 출력 위치
-_BLENDER = os.environ.get("BLENDER", "/workspace/tools/blender-4.5.17-linux-x64/blender")
-_XLIBS = os.environ.get("FC_XLIBS", "/workspace/tools/lib/usr/lib/x86_64-linux-gnu") + ":"
 import json, math
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-HERE = _HERE
+HERE = "/workspace/work/avsb/fc01"
 S = f"{HERE}/shots7"
 W, H = 4400, 2600
 BG = (11, 12, 14)
@@ -29,8 +22,8 @@ GREEN = (55, 214, 122)
 ORANGE = (255, 162, 58)
 CYAN = (80, 210, 235)
 
-FB = os.path.join(_ROOT, "fonts", "NotoSansKR-Bold.otf")
-FR = os.path.join(_ROOT, "fonts", "NotoSansKR-Regular.otf")
+FB = f"{HERE}/NotoSansKR-Bold.otf"
+FR = f"{HERE}/NotoSansKR-Regular.otf"
 
 
 def f(sz, bold=True):
@@ -478,9 +471,9 @@ def make_sheet():
          "같은 지지면 위에서도 실루엣이 다르다.   렌더: Blender Cycles 오쏘 · A/B 동일 카메라", 22, DIM2, False)
 
     text(d, (W - 70, 62), "@formcheck.ink · A vs B 해부 마네킹", 27, DIM, False, "ra")
-    text(d, (W - 70, 104), "2026-12-01 · rev.7 (공용 밸런스 IK · 의도 스펙 → 각도 · 렌더 전 QC 게이트)", 27, DIM2, False, "ra")
-    canvas.save(os.path.join(_OUT, "formcheck_01_squat_heels_v7.png"))
-    card.convert("RGB").save(os.path.join(_OUT, "formcheck_01_squat_heels_v7_card.png"))
+    text(d, (W - 70, 104), "2026-12-03 · rev.7 (공용 밸런스 IK · 렌더 전 QC 게이트 · 매트 그레이 rev.2 톤)", 27, DIM2, False, "ra")
+    canvas.save("/workspace/downloads/formcheck_01_squat_heels_v7.png")
+    card.convert("RGB").save("/workspace/downloads/formcheck_01_squat_heels_v7_card.png")
     print("saved v7")
 
 

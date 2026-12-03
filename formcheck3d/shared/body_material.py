@@ -10,8 +10,27 @@ rev.1 마네킹은 base color 0.60 선형(≈ sRGB 0.8) + roughness 0.44 라 화
 ## 프리셋
 
 - `clay_white`     — rev.1 원본(0.60 / rough 0.44 / spec 0.35 / light×1.0). 되돌릴 때 쓴다.
-- `matte_gray`     — **기본값**. 선형 base 0.20 · roughness 0.64 · spec 0.22 · light×0.85.
+- `matte_gray`     — **기본값**. rev.2(2026-12-03 상위 계정 톤 정렬): 선형 base 0.265 ·
+  roughness 0.845 · spec 0.09 · light×0.85. rev.1(0.20 / 0.64 / 0.22)은 `matte_gray_v1` 로 보존.
+- `matte_gray_v1`  — 2026-12-02 값. 되돌릴 때 쓴다.
 - `matte_graphite` — 진단용 더 어두운 안(0.15 / 0.66 / 0.20 / light×0.70).
+
+### rev.2 에서 바꾼 것과 근거 (2026-12-03)
+
+상위 3D 해부 계정(@fitprotocol__ 등)의 마네킹은 **무광 미디엄-라이트 그레이**다. rev.1 은
+rough 0.64 · spec 0.22 라 정수리·어깨·허벅지에 넓은 하이라이트가 앉아 '광택 나는 플라스틱'
+으로 읽혔고, roughness 를 올리면서 base 를 조금 밝혀 회색이 어둡게 죽지 않게 했다.
+실측(`shared/_diag/tone_probe.py` + `tone_stats.py`, 760²·24 samples, 스튜디오 조명):
+
+| | 두부 중앙값 sRGB | 흉부 중앙값 sRGB | 차 |
+|---|---|---|---|
+| rev.1 (0.20 / 0.64 / 0.22) | 0.604 | 0.648 | **−11.2/255** (두부가 어둡다) |
+| rev.2 (0.265 / 0.845 / 0.09) | 0.643 | 0.670 | **−7.0/255** (줄무늬 소멸, 차이 4/255 개선) |
+
+두부가 어두웠던 원인은 재질이 아니라 **두부에 걸린 바디 노멀맵**(`tex_0_rig_normal`)이었다 —
+민무늬 두부(Head - Planar)의 UV 에 몸통 근육 노멀이 얹혀 목·턱에 줄무늬 음영이 생겼다.
+`mannequin_gear.head_body_material()` 이 노멀맵을 뺀 `clay_head` 를 만들어 두부에만 쓰고,
+이 모듈이 `clay`·`clay_head` 를 같은 값으로 칠한다(2026-12-03).
 
 base color 만 낮추면 AgX 뷰트랜스폼의 롤오프에 눌려 '회색으로 칠한 흰 마네킹'이 된다.
 그래서 라이트 에너지도 함께 낮춘다(`light_scale`). 발광(hl)은 라이트와 무관하므로
@@ -44,18 +63,27 @@ PRESETS = {
     "clay_white": dict(base=(0.600, 0.600, 0.620), roughness=0.44, specular=0.35,
                        metallic=0.0, glow=1.0, light_scale=1.0,
                        note="rev.1 원본 — 석고 흰색(대비 낮음)"),
-    "matte_gray": dict(base=(0.200, 0.203, 0.212), roughness=0.64, specular=0.22,
+    "matte_gray": dict(base=(0.265, 0.269, 0.281), roughness=0.845, specular=0.09,
                        metallic=0.0, glow=1.0, light_scale=0.85,
-                       note="기본 — 차분한 매트 그레이(중앙값 sRGB 0.61), 음영 유지, 발광 대비 최대"),
+                       note="기본(rev.2) — 무광 미디엄-라이트 그레이(흉부 중앙값 sRGB 0.65), 넓은 하이라이트 제거"),
+    "matte_gray_v1": dict(base=(0.200, 0.203, 0.212), roughness=0.64, specular=0.22,
+                          metallic=0.0, glow=1.0, light_scale=0.85,
+                          note="rev.1(2026-12-02) — 광택이 남아 '젖은 플라스틱'으로 읽히던 값"),
     "matte_graphite": dict(base=(0.150, 0.153, 0.162), roughness=0.66, specular=0.20,
                            metallic=0.0, glow=1.0, light_scale=0.70,
                            note="진단용 — 더 어두운 안(발광만 남겨 확인)"),
 }
 DEFAULT = "matte_gray"
 
+# 바디 재질 이름 — 이 재질을 쓰는 오브젝트만 바디 톤 대상이다(복장 재질은 제외).
+BODY_MATERIALS = ("clay", "clay_head")
+# GEAR_TAG 이 붙어 있지만 몸인 오브젝트(민무늬 두부) — 바디 톤을 반드시 같이 칠한다.
+BODY_GEAR_OBJECTS = ("faceless_head",)
+
 # 이 성질은 프리셋이 지켜야 한다(테스트가 검사)
 MATTE_ROUGH_MIN = 0.55     # 매트: 거칠기 하한(광택·젖은 플라스틱 금지)
 MATTE_SPEC_MAX = 0.30      # 스페큘러 상한(석고 하이라이트 금지)
+MATTE_ROUGH_TARGET = (0.78, 0.88)   # 2026-12-03 상위 계정 기준(무광) — 기본 프리셋이 이 구간
 WHITE_MAX = 0.50           # base 각 채널 상한 — 이보다 밝으면 '흰 마네킹'
 LIGHT_SCALE_MAX = 1.0      # 원본보다 밝히지 않는다
 
@@ -109,13 +137,32 @@ def _find_base_rgb(bsdf):
     return None
 
 
+def is_body_object(o, bpy=None):
+    """바디 톤을 칠할 오브젝트인가 — 몸 재질(clay/clay_head)을 쓰는 메쉬만 True.
+
+    복장(비니·라벨·스티치·쇼츠)은 재질이 `pro_*` 라 False 다. 2026-12-03 이전 판은
+    `formcheck_gear` 태그만 봐서, 태그가 없는 비니 라벨/스티치를 바디 그레이로 칠해버렸다
+    (비니에 회색 사각 패치가 남던 원인).
+    """
+    if o is None or o.type != "MESH":
+        return False
+    if o.name in BODY_GEAR_OBJECTS:
+        return True
+    if o.get("formcheck_gear"):
+        return False
+    return any(s.material is not None and s.material.name in BODY_MATERIALS
+               for s in o.material_slots)
+
+
 def apply(preset=DEFAULT, obj=None, bpy=None, **overrides):
     """바디 메쉬 재질 + 씬 라이트에 프리셋을 적용하고 적용 내역을 돌려준다 (Blender 전용)."""
     if bpy is None:
         import bpy as _bpy  # noqa: F401  (Blender 안에서만)
         bpy = _bpy
     cfg = resolve(preset, **overrides)
-    targets = [obj] if obj is not None else [o for o in bpy.data.objects if o.type == "MESH"]
+    # 공용 복장(mannequin_gear)은 바디 톤 대상이 아니다 — 재질·시인(Sheen)을 덮어쓰지 않는다.
+    targets = ([obj] if obj is not None
+               else [o for o in bpy.data.objects if is_body_object(o, bpy)])
     done = []
     for o in targets:
         for slot in o.material_slots:

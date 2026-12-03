@@ -2,19 +2,12 @@
 
 Blender 없이 import 되므로 '모듈이 bpy 를 요구하지 않는다'도 함께 검증된다.
 """
-# --- 경로 해석: 저장소를 어디에 두어도 동작한다 (FC_OUT · FC_BLEND · BLENDER · FC_XLIBS 로 덮어쓰기)
-import os
-_HERE = os.path.dirname(os.path.abspath(__file__))
-_ROOT = os.path.dirname(_HERE)              # formcheck3d/
-_OUT = os.environ.get("FC_OUT", "/workspace/downloads")   # 카드·시트 출력 위치
-_BLENDER = os.environ.get("BLENDER", "/workspace/tools/blender-4.5.17-linux-x64/blender")
-_XLIBS = os.environ.get("FC_XLIBS", "/workspace/tools/lib/usr/lib/x86_64-linux-gnu") + ":"
 import sys
 
 import numpy as np
 import pytest
 
-sys.path.insert(0, os.path.join(_ROOT, "shared"))
+sys.path.insert(0, "/workspace/work/avsb/shared")
 import glute_rework as G  # noqa: E402
 
 

@@ -11,22 +11,16 @@
 """
 from __future__ import annotations
 
-import os
-# --- 경로 해석: 저장소를 어디에 두어도 동작한다 (FC_OUT · FC_BLEND · BLENDER · FC_XLIBS 로 덮어쓰기)
-_HERE = os.path.dirname(os.path.abspath(__file__))
-_ROOT = os.path.dirname(_HERE)              # formcheck3d/
-_OUT = os.environ.get("FC_OUT", "/workspace/downloads")   # 카드·시트 출력 위치
-_BLENDER = os.environ.get("BLENDER", "/workspace/tools/blender-4.5.17-linux-x64/blender")
-_XLIBS = os.environ.get("FC_XLIBS", "/workspace/tools/lib/usr/lib/x86_64-linux-gnu") + ":"
 import json
+import os
 import sys
 
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SHARED = os.path.join(_ROOT, "shared")
-FC01 = os.path.join(_ROOT, "fc01")
-FC03 = os.path.join(_ROOT, "fc03")
+SHARED = "/workspace/work/avsb/shared"
+FC01 = "/workspace/work/avsb/fc01"
+FC03 = "/workspace/work/avsb/fc03"
 for _p in (SHARED, FC01, FC03, HERE):
     if _p not in sys.path:
         sys.path.insert(0, _p)
@@ -53,7 +47,7 @@ ROW_BANDS = dict(knee=[18.0, 36.0], hipflex=[55.0, 95.0], torso=[43.0, 54.0],
 # 이 리그의 버텍스 그룹에는 광배·이두가 없다(코어·척추신전근·둔근·사지 근육만 있다).
 # 그래서 B 의 초록은 **당기는 팔**(위팔·아래팔)로 표시한다 — 이야기는 같다: "팔이 당긴다".
 HL = {"07A": {"red": ["ERECTOR_SPINAE", "GLUTES"], "green": []},
-      "07B": {"red": [], "green": ["LeftArm", "RightArm", "LeftForeArm", "RightForeArm"]}}
+      "07B": {"red": [], "green": ["LATS", "TRAPS_MID_LOW", "RHOMBOIDS", "BICEPS"]}}
 
 
 def spec_from(hh, hb, torso, arm=None, profile="neutral"):

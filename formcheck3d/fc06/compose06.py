@@ -6,19 +6,13 @@
 
 수치는 specs_06.json(모델·QC)과 렌더 매니페스트(_manifest_06{A,B}.jsonl, 메시 실측·QC)에서 읽는다.
 """
-import os
-# --- 경로 해석: 저장소를 어디에 두어도 동작한다 (FC_OUT · FC_BLEND · BLENDER · FC_XLIBS 로 덮어쓰기)
-_HERE = os.path.dirname(os.path.abspath(__file__))
-_ROOT = os.path.dirname(_HERE)              # formcheck3d/
-_OUT = os.environ.get("FC_OUT", "/workspace/downloads")   # 카드·시트 출력 위치
-_BLENDER = os.environ.get("BLENDER", "/workspace/tools/blender-4.5.17-linux-x64/blender")
-_XLIBS = os.environ.get("FC_XLIBS", "/workspace/tools/lib/usr/lib/x86_64-linux-gnu") + ":"
 import json
+import os
 
 from PIL import Image, ImageDraw, ImageFont
 
-HERE = _HERE
-SH = os.path.join(_ROOT, "fc03")
+HERE = "/workspace/work/avsb/fc06"
+SH = "/workspace/work/avsb/fc03"
 FB = f"{SH}/NotoSansKR-Bold.otf"
 FR = f"{SH}/NotoSansKR-Regular.otf"
 
@@ -34,8 +28,8 @@ AMBER = (240, 178, 74)
 RED = (238, 96, 80)
 CYAN = (80, 210, 235)
 
-OUT_SHEET = os.path.join(_OUT, "formcheck_06_plank_v2.png")
-OUT_CARD = os.path.join(_OUT, "formcheck_06_plank_v2_card.png")
+OUT_SHEET = "/workspace/downloads/formcheck_06_plank_v2.png"
+OUT_CARD = "/workspace/downloads/formcheck_06_plank_v2_card.png"
 
 
 def f(sz, bold=True):

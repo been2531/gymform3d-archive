@@ -4,19 +4,12 @@
     → /workspace/downloads/formcheck_05_overhead_press_v1.png (시트)
     → /workspace/downloads/formcheck_05_overhead_press_v1_card.png (카드 1080×1920)
 """
-# --- 경로 해석: 저장소를 어디에 두어도 동작한다 (FC_OUT · FC_BLEND · BLENDER · FC_XLIBS 로 덮어쓰기)
-import os
-_HERE = os.path.dirname(os.path.abspath(__file__))
-_ROOT = os.path.dirname(_HERE)              # formcheck3d/
-_OUT = os.environ.get("FC_OUT", "/workspace/downloads")   # 카드·시트 출력 위치
-_BLENDER = os.environ.get("BLENDER", "/workspace/tools/blender-4.5.17-linux-x64/blender")
-_XLIBS = os.environ.get("FC_XLIBS", "/workspace/tools/lib/usr/lib/x86_64-linux-gnu") + ":"
 from PIL import Image, ImageDraw, ImageFont
 
-HERE = _HERE
-SH = os.path.join(_ROOT, "fc03")
-FB = os.path.join(_ROOT, "fonts", "NotoSansKR-Bold.otf")
-FR = os.path.join(_ROOT, "fonts", "NotoSansKR-Regular.otf")
+HERE = "/workspace/work/avsb/fc05"
+SH = "/workspace/work/avsb/fc03"
+FB = f"{HERE}/NotoSansKR-Bold.otf"
+FR = f"{HERE}/NotoSansKR-Regular.otf"
 if not __import__("os").path.exists(FB):
     FB = f"{SH}/NotoSansKR-Bold.otf"
     FR = f"{SH}/NotoSansKR-Regular.otf"
@@ -156,7 +149,7 @@ text(d, (64, 1756),
      "균형: com_validator · 리그: shared/formcheck_rig.blend(v3 반영) · 시트 fc05/compose05.py",
      22, DIM, False)
 
-canvas.convert("RGB").save(os.path.join(_OUT, "formcheck_05_overhead_press_v1.png"))
+canvas.convert("RGB").save("/workspace/downloads/formcheck_05_overhead_press_v1.png")
 print("SAVED sheet")
 
 # ================================================================== 카드 1080×1920
@@ -196,5 +189,5 @@ text(c, (52, 1530), "· A/B 는 척추 프로파일만 다르다 (그립·발·�
 text(c, (52, 1566), "· 두 자세 모두 바가 중족부 위 수직 경로, CoM 지지면 안 (여유 95~121 mm)", 22, (200, 196, 186), False)
 text(c, (52, 1602), "· 목표 근육: 전·측면 삼각근 + 삼두 (B 기준)", 22, (200, 196, 186), False)
 text(c, (52, 1862), "formcheck.ink · 05 · 공용 모듈(척추·기구·그립·CoM·둔근 v3)", 20, DIM, False)
-card.convert("RGB").save(os.path.join(_OUT, "formcheck_05_overhead_press_v1_card.png"))
+card.convert("RGB").save("/workspace/downloads/formcheck_05_overhead_press_v1_card.png")
 print("SAVED card")

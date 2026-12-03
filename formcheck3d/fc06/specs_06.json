@@ -7,7 +7,7 @@
    "head": 8.0,
    "arm_flex": 77.333984375,
    "arm_abd": 8.0,
-   "elbow": 87.95674337652986,
+   "elbow": 87.95674337652989,
    "wrist": 0.0,
    "ankle": -45.0,
    "toe": 0.0,
@@ -31,8 +31,7 @@
     "red": [],
     "green": [
      "GLUTES",
-     "CORE",
-     "RECTUS_ABDOMINIS"
+     "CORE"
     ]
    },
    "label": "STRAIGHT LINE",
@@ -48,7 +47,7 @@
    "_shift": [
     0.0,
     0.0,
-    -0.7821160388215379
+    -0.782116038821538
    ]
   },
   "measured": {
@@ -67,7 +66,7 @@
    "elbow_shoulder_dy_mm": -0.0,
    "forearm_surface": {
     "left": {
-     "min_m": 0.0020967348957399642,
+     "min_m": 0.0020967348957398532,
      "t_min": 0.0,
      "r_mm": 52.0,
      "gap_mm": 2.1,
@@ -289,7 +288,7 @@
    "head": 8.0,
    "arm_flex": 65.56640625,
    "arm_abd": 8.0,
-   "elbow": 88.03692942577453,
+   "elbow": 88.03692942577452,
    "wrist": 0.0,
    "ankle": -45.0,
    "toe": 0.0,
@@ -312,7 +311,7 @@
    "hl": {
     "red": [
      "ERECTOR_SPINAE",
-     "RECTUS_ABDOMINIS"
+     "CORE"
     ],
     "green": []
    },

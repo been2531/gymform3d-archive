@@ -7,24 +7,18 @@
   downloads/formcheck_04_bench_press_v1.png       4400×2600 검수 시트
   downloads/formcheck_04_bench_press_v1_card.png  1080×1920 카드
 """
-import os
-# --- 경로 해석: 저장소를 어디에 두어도 동작한다 (FC_OUT · FC_BLEND · BLENDER · FC_XLIBS 로 덮어쓰기)
-_HERE = os.path.dirname(os.path.abspath(__file__))
-_ROOT = os.path.dirname(_HERE)              # formcheck3d/
-_OUT = os.environ.get("FC_OUT", "/workspace/downloads")   # 카드·시트 출력 위치
-_BLENDER = os.environ.get("BLENDER", "/workspace/tools/blender-4.5.17-linux-x64/blender")
-_XLIBS = os.environ.get("FC_XLIBS", "/workspace/tools/lib/usr/lib/x86_64-linux-gnu") + ":"
 import json
 import math
+import os
 import sys
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-HERE = _HERE
+HERE = "/workspace/work/avsb/fc04"
 S = os.environ.get("FC_SHOTS", f"{HERE}/shots")
-sys.path.insert(0, os.path.join(_ROOT, "shared"))
-sys.path.insert(0, os.path.join(_ROOT, "fc01"))
+sys.path.insert(0, "/workspace/work/avsb/shared")
+sys.path.insert(0, "/workspace/work/avsb/fc01")
 sys.path.insert(0, HERE)
 import overlay_policy as OV  # noqa: E402
 import skeleton as SK        # noqa: E402
@@ -35,8 +29,8 @@ import pose_bl as PB         # noqa: E402
 VERSION = os.environ.get("FC_VERSION", "v2")
 OVERLAY_NAME = os.environ.get("FC_OVERLAY", "")
 DRAWN = set()
-OUT_SHEET = os.path.join(_OUT, f"formcheck_04_bench_press_{VERSION}.png")
-OUT_CARD = os.path.join(_OUT, f"formcheck_04_bench_press_{VERSION}_card.png")
+OUT_SHEET = f"/workspace/downloads/formcheck_04_bench_press_{VERSION}.png"
+OUT_CARD = f"/workspace/downloads/formcheck_04_bench_press_{VERSION}_card.png"
 REV = "v3"
 W, H = 4400, 2600
 BG = (11, 12, 14)
@@ -50,10 +44,10 @@ ORANGE = (255, 162, 58)
 CYAN = (80, 210, 235)
 YELLOW = (238, 206, 92)
 
-FB = os.path.join(_ROOT, "fonts", "NotoSansKR-Bold.otf")
-FR = os.path.join(_ROOT, "fonts", "NotoSansKR-Regular.otf")
-FB = FB if os.path.exists(FB) else os.path.join(_ROOT, "fonts", "NotoSansKR-Bold.otf")
-FR = FR if os.path.exists(FR) else os.path.join(_ROOT, "fonts", "NotoSansKR-Regular.otf")
+FB = f"{HERE}/../fc03/NotoSansKR-Bold.otf"
+FR = f"{HERE}/../fc03/NotoSansKR-Regular.otf"
+FB = FB if os.path.exists(FB) else "/workspace/work/avsb/fc01/NotoSansKR-Bold.otf"
+FR = FR if os.path.exists(FR) else "/workspace/work/avsb/fc01/NotoSansKR-Regular.otf"
 
 # ---------------------------------------------------------------- 데이터
 MAN = {}
@@ -608,7 +602,7 @@ def make_sheet():
          19, CYAN, False)
 
     text(d, (W - 70, 56), "@formcheck.ink · A vs B 해부 마네킹", 26, DIM, False, "ra")
-    text(d, (W - 70, 96), "2026-12-01 · %s (벤치·5점 접지 공용화 · 오버레이 정책 · 매트 그레이 톤 · QC %d항목)"
+    text(d, (W - 70, 96), "2026-12-03 · %s (5점 접지 공용화 · 매트 그레이 rev.2 톤 · QC %d항목)"
          % (REV, len(EV["B"]["qc"]["checks"])), 26, DIM2, False, "ra")
     OV.check(cfgS, drawn=DRAWN)
     canvas.save(OUT_SHEET)
