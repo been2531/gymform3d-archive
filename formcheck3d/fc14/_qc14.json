@@ -6,7 +6,7 @@
    "checks": [
     {
      "name": "턱–바 거리(-130~-60 mm)",
-     "value": -95.0,
+     "value": -93.0,
      "limit": "[-130,-60]",
      "level": "PASS",
      "ok": true,
@@ -15,7 +15,7 @@
     },
     {
      "name": "팔꿈치 굴곡(115~140°)",
-     "value": 137.2,
+     "value": 137.7,
      "limit": "band",
      "level": "PASS",
      "ok": true,
@@ -48,6 +48,42 @@
      "ok": true,
      "group": "해부",
      "unit": "°"
+    },
+    {
+     "name": "그립(왼손) 접촉(grip_contact)",
+     "value": -1.03,
+     "limit": "[-6,4]",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "mm"
+    },
+    {
+     "name": "그립(왼손) 손가락 뼈 여유",
+     "value": 10.05,
+     "limit": ">= 2",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "mm"
+    },
+    {
+     "name": "그립(왼손) 감싼 각도(4지 평균)",
+     "value": 99.4,
+     "limit": ">= 94",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "°"
+    },
+    {
+     "name": "그립(왼손) 감싼 각도(최소 지)",
+     "value": 69.9,
+     "limit": ">= 69",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "°"
     }
    ]
   },
@@ -57,7 +93,7 @@
    "checks": [
     {
      "name": "턱–바 거리(15~60 mm)",
-     "value": 35.0,
+     "value": 37.0,
      "limit": "[15,60]",
      "level": "PASS",
      "ok": true,
@@ -66,7 +102,7 @@
     },
     {
      "name": "팔꿈치 굴곡(140~165°)",
-     "value": 153.2,
+     "value": 150.0,
      "limit": "band",
      "level": "PASS",
      "ok": true,
@@ -98,6 +134,42 @@
      "level": "PASS",
      "ok": true,
      "group": "해부",
+     "unit": "°"
+    },
+    {
+     "name": "그립(왼손) 접촉(grip_contact)",
+     "value": -1.03,
+     "limit": "[-6,4]",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "mm"
+    },
+    {
+     "name": "그립(왼손) 손가락 뼈 여유",
+     "value": 10.05,
+     "limit": ">= 2",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "mm"
+    },
+    {
+     "name": "그립(왼손) 감싼 각도(4지 평균)",
+     "value": 99.4,
+     "limit": ">= 94",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "°"
+    },
+    {
+     "name": "그립(왼손) 감싼 각도(최소 지)",
+     "value": 69.9,
+     "limit": ">= 69",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
      "unit": "°"
     }
    ]

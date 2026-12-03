@@ -118,12 +118,21 @@ def solve(rig, spec):
         # 빼면서 손을 어깨 아래에 둘 수 없다(손이 어깨 밖으로 밀린다). 키가 없으면 종전 그대로라
         # 01~12 기존 스펙은 완전 불변. 변환(월드 목표 → 몸통 좌표)은 부르는 쪽이 한다.
         # x 성분은 **가쪽(+) 규약** — 변마다 부호를 뒤집어 좌·우가 대칭이 된다(손 축은 x=0 이라 불변).
-        if "ua_dir" in spec:
-            u_t = _n(np.array([float(spec["ua_dir"][0]) * sg] + list(spec["ua_dir"][1:]), float))
-        if "fa_dir" in spec:
-            f_t = _n(np.array([float(spec["fa_dir"][0]) * sg] + list(spec["fa_dir"][1:]), float))
-        if "hand_dir" in spec:
-            h_t = _n(np.array([float(spec["hand_dir"][0]) * sg] + list(spec["hand_dir"][1:]), float))
+        # ua_dir_L/R · fa_dir_L/R · hand_dir_L/R: 마네킹은 좌·우 팔 길이·어깨 위치가 몇 mm 달라,
+        # 한 값으로는 두 손을 같은 그립점(바)에 동시에 올릴 수 없다(14 실측 오른손목 12 mm).
+        # 변별 키가 없으면 종전과 완전히 같다(기존 스펙 불변).
+        def _key3(base):
+            v = spec.get(f"{base}_{sfx}", spec.get(base))
+            return None if v is None else _n(np.array([float(v[0]) * sg] + list(v[1:]), float))
+        _u = _key3("ua_dir")
+        _f = _key3("fa_dir")
+        _h = _key3("hand_dir")
+        if _u is not None:
+            u_t = _u
+        if _f is not None:
+            f_t = _f
+        if _h is not None:
+            h_t = _h
         D[f"{s}Arm"] = PB.q_from_two(u_rest, u_t)
         Df = PB.q_from_two(f_rest, f_t)
         Dh = PB.q_from_two(h_rest, h_t)

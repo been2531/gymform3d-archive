@@ -15,7 +15,13 @@
    "ankle": -8.0,
    "toe": 0.0,
    "fingers": "bar_grip",
-   "finger_scale": 0.95,
+   "finger_scale": {
+    "index": 1.078,
+    "middle": 0.978,
+    "ring": 1.038,
+    "pinky": 0.686,
+    "thumb": 0.92
+   },
    "body_mass_kg": 75.0,
    "profile": "neutral",
    "root_pitch": 0.0,
@@ -24,28 +30,38 @@
    "bar_y": 0.0,
    "_shift": [
     0.0,
-    0.0,
-    0.7204322904311267
+    0.12,
+    0.7200322904311269
    ],
-   "ua_dir": [
-    0.9575208658702148,
-    -0.2420060885527574,
-    -0.15680192766497725
+   "ua_dir_L": [
+    0.8035637835423052,
+    -0.5048272374107584,
+    -0.31533269120137314
    ],
-   "fa_dir": [
-    -0.5631582578287518,
-    0.3076410402065465,
-    0.7669483470300821
+   "ua_dir_R": [
+    0.8162930736401829,
+    -0.5155149633300591,
+    -0.2605953577922923
+   ],
+   "fa_dir_L": [
+    -0.39750693500705236,
+    0.28693018506461804,
+    0.8715843651146682
+   ],
+   "fa_dir_R": [
+    -0.46151823404777326,
+    0.3239511990658996,
+    0.8258671444350361
    ],
    "hand_dir": [
     0.0,
-    -0.18,
-    0.98
+    -0.24253562503609766,
+    0.9701425001443906
    ],
    "palm": [
     0.0,
-    -1.0,
-    0.12
+    -0.9701425001444496,
+    -0.24253562503561235
    ],
    "id": "14A",
    "variant": "A",
@@ -57,24 +73,51 @@
     ],
     "green": []
    },
-   "chin_to_bar_mm": -95.0,
-   "elbow_deg": 137.2
+   "chin_to_bar_mm": -93.0,
+   "elbow_deg": 137.7
   },
   "measured": {
-   "chin_to_bar_mm": -95.0,
-   "chin_z_mm": 2305.0,
-   "elbow_flexion": 137.2,
-   "shoulder_to_bar_mm": -234.1,
-   "shoulder_z_mm": 2165.9,
-   "foot_clearance_mm": 785.1,
+   "chin_to_bar_mm": -93.0,
+   "chin_z_mm": 2307.0,
+   "elbow_flexion": 137.7,
+   "shoulder_to_bar_mm": -234.5,
+   "shoulder_z_mm": 2165.5,
+   "foot_clearance_mm": 784.7,
    "torso": -1.6,
    "wrist_mm": [
-    300.0,
-    35.0,
-    2318.0
+    299.4,
+    75.6,
+    2299.9
    ],
    "wrist_err_mm": 0.0,
-   "grip_width_mm": 611.5
+   "grip_width_mm": 596.1,
+   "arm_reach_mm": 196.3,
+   "grip": {
+    "Left": {
+     "grip_contact_mm": -1.03,
+     "wrap_mean_deg": 99.4,
+     "wrap_min_deg": 69.9,
+     "bone_clear_mm": 10.05,
+     "thumb_clear_mm": 26.02,
+     "palm_gap_mm": 10.0,
+     "wrist_err_mm": 0.0
+    },
+    "Right": {
+     "grip_contact_mm": -0.66,
+     "wrap_mean_deg": 100.0,
+     "wrap_min_deg": 67.9,
+     "bone_clear_mm": 9.89,
+     "thumb_clear_mm": 26.63,
+     "palm_gap_mm": 10.0,
+     "wrist_err_mm": 0.0
+    }
+   },
+   "body_y_mm": 120.0,
+   "bar": {
+    "y_mm": 0.0,
+    "z_mm": 2400.0,
+    "dia_mm": 32.0
+   }
   },
   "qc": {
    "verdict": "PASS",
@@ -82,7 +125,7 @@
    "checks": [
     {
      "name": "턱–바 거리(-130~-60 mm)",
-     "value": -95.0,
+     "value": -93.0,
      "limit": "[-130,-60]",
      "level": "PASS",
      "ok": true,
@@ -91,7 +134,7 @@
     },
     {
      "name": "팔꿈치 굴곡(115~140°)",
-     "value": 137.2,
+     "value": 137.7,
      "limit": "band",
      "level": "PASS",
      "ok": true,
@@ -124,6 +167,42 @@
      "ok": true,
      "group": "해부",
      "unit": "°"
+    },
+    {
+     "name": "그립(왼손) 접촉(grip_contact)",
+     "value": -1.03,
+     "limit": "[-6,4]",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "mm"
+    },
+    {
+     "name": "그립(왼손) 손가락 뼈 여유",
+     "value": 10.05,
+     "limit": ">= 2",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "mm"
+    },
+    {
+     "name": "그립(왼손) 감싼 각도(4지 평균)",
+     "value": 99.4,
+     "limit": ">= 94",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "°"
+    },
+    {
+     "name": "그립(왼손) 감싼 각도(최소 지)",
+     "value": 69.9,
+     "limit": ">= 69",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "°"
     }
    ]
   }
@@ -144,7 +223,13 @@
    "ankle": -8.0,
    "toe": 0.0,
    "fingers": "bar_grip",
-   "finger_scale": 0.95,
+   "finger_scale": {
+    "index": 1.078,
+    "middle": 0.978,
+    "ring": 1.038,
+    "pinky": 0.686,
+    "thumb": 0.92
+   },
    "body_mass_kg": 75.0,
    "profile": "neutral",
    "root_pitch": 0.0,
@@ -153,28 +238,38 @@
    "bar_y": 0.0,
    "_shift": [
     0.0,
-    0.0,
-    0.850432290431127
+    0.12,
+    0.8500322904311268
    ],
-   "ua_dir": [
-    0.5834458689137378,
-    -0.26351626628606195,
-    -0.7682122723850813
+   "ua_dir_L": [
+    0.3644408341974416,
+    -0.2715876125086076,
+    -0.8907429747655892
    ],
-   "fa_dir": [
-    -0.15496029119419447,
-    0.3311133676385357,
-    0.9307799127163924
+   "ua_dir_R": [
+    0.40640565133604406,
+    -0.29273748251897735,
+    -0.8655282854324283
+   ],
+   "fa_dir_L": [
+    0.08167263188076826,
+    0.03241453606828898,
+    0.9961319586507615
+   ],
+   "fa_dir_R": [
+    0.0031195127177262288,
+    0.07141642712222887,
+    0.997441708858011
    ],
    "hand_dir": [
     0.0,
-    -0.18,
-    0.98
+    -0.24253562503609766,
+    0.9701425001443906
    ],
    "palm": [
     0.0,
-    -1.0,
-    0.12
+    -0.9701425001444496,
+    -0.24253562503561235
    ],
    "id": "14B",
    "variant": "B",
@@ -186,24 +281,51 @@
      "BICEPS"
     ]
    },
-   "chin_to_bar_mm": 35.0,
-   "elbow_deg": 153.2
+   "chin_to_bar_mm": 37.0,
+   "elbow_deg": 150.0
   },
   "measured": {
-   "chin_to_bar_mm": 35.0,
-   "chin_z_mm": 2435.0,
-   "elbow_flexion": 153.2,
-   "shoulder_to_bar_mm": -104.1,
-   "shoulder_z_mm": 2295.9,
-   "foot_clearance_mm": 915.1,
+   "chin_to_bar_mm": 37.0,
+   "chin_z_mm": 2437.0,
+   "elbow_flexion": 150.0,
+   "shoulder_to_bar_mm": -104.5,
+   "shoulder_z_mm": 2295.5,
+   "foot_clearance_mm": 914.7,
    "torso": -1.6,
    "wrist_mm": [
-    300.0,
-    35.0,
-    2318.0
+    299.4,
+    75.6,
+    2299.9
    ],
    "wrist_err_mm": 0.0,
-   "grip_width_mm": 607.5
+   "grip_width_mm": 596.1,
+   "arm_reach_mm": 141.5,
+   "grip": {
+    "Left": {
+     "grip_contact_mm": -1.03,
+     "wrap_mean_deg": 99.4,
+     "wrap_min_deg": 69.9,
+     "bone_clear_mm": 10.05,
+     "thumb_clear_mm": 26.02,
+     "palm_gap_mm": 10.0,
+     "wrist_err_mm": 0.0
+    },
+    "Right": {
+     "grip_contact_mm": -0.66,
+     "wrap_mean_deg": 100.0,
+     "wrap_min_deg": 67.9,
+     "bone_clear_mm": 9.89,
+     "thumb_clear_mm": 26.63,
+     "palm_gap_mm": 10.0,
+     "wrist_err_mm": 0.0
+    }
+   },
+   "body_y_mm": 120.0,
+   "bar": {
+    "y_mm": 0.0,
+    "z_mm": 2400.0,
+    "dia_mm": 32.0
+   }
   },
   "qc": {
    "verdict": "PASS",
@@ -211,7 +333,7 @@
    "checks": [
     {
      "name": "턱–바 거리(15~60 mm)",
-     "value": 35.0,
+     "value": 37.0,
      "limit": "[15,60]",
      "level": "PASS",
      "ok": true,
@@ -220,7 +342,7 @@
     },
     {
      "name": "팔꿈치 굴곡(140~165°)",
-     "value": 153.2,
+     "value": 150.0,
      "limit": "band",
      "level": "PASS",
      "ok": true,
@@ -252,6 +374,42 @@
      "level": "PASS",
      "ok": true,
      "group": "해부",
+     "unit": "°"
+    },
+    {
+     "name": "그립(왼손) 접촉(grip_contact)",
+     "value": -1.03,
+     "limit": "[-6,4]",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "mm"
+    },
+    {
+     "name": "그립(왼손) 손가락 뼈 여유",
+     "value": 10.05,
+     "limit": ">= 2",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "mm"
+    },
+    {
+     "name": "그립(왼손) 감싼 각도(4지 평균)",
+     "value": 99.4,
+     "limit": ">= 94",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "°"
+    },
+    {
+     "name": "그립(왼손) 감싼 각도(최소 지)",
+     "value": 69.9,
+     "limit": ">= 69",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
      "unit": "°"
     }
    ]

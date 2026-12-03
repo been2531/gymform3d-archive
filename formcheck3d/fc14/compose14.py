@@ -3,6 +3,9 @@
     python3 fc14/compose14.py
     → /workspace/downloads/formcheck_14_pullup.png        4400×2600
     → /workspace/downloads/formcheck_14_pullup_card.png   1080×1920
+
+v2 (2026-12-03): 컷이 3/4 후면 전신(골반~머리~바)으로 길어져 카드·시트 배치를 세로 패널로 바꿨다.
+카드에는 손–봉 그립 띠(grip 컷)를 따로 넣어 오버그립 수정을 눈으로 확인할 수 있게 했다.
 """
 import json
 import os
@@ -80,6 +83,7 @@ SPECS = json.load(open(f"{HERE}/specs_14.json"))
 A, B = SPECS["14A"], SPECS["14B"]
 QA, QB = A["measured"], B["measured"]
 RA, RB = last("three", "14A"), last("three", "14B")
+RG = last("grip", "14B")
 
 
 def mesh_of(rec, key, default=0.0):
@@ -92,99 +96,126 @@ def qc_of(rec):
 
 CHA = mesh_of(RA, "chin_to_bar_mm", QA["chin_to_bar_mm"])
 CHB = mesh_of(RB, "chin_to_bar_mm", QB["chin_to_bar_mm"])
+ELA = mesh_of(RA, "elbow_flexion", QA["elbow_flexion"])
+ELB = mesh_of(RB, "elbow_flexion", QB["elbow_flexion"])
+SHA = mesh_of(RA, "shoulder_to_bar_mm", QA["shoulder_to_bar_mm"])
+SHB = mesh_of(RB, "shoulder_to_bar_mm", QB["shoulder_to_bar_mm"])
+CONA = mesh_of(RA, "bar_contact_mm", QA["grip"]["Left"]["grip_contact_mm"])
+CONB = mesh_of(RB, "bar_contact_mm", QB["grip"]["Left"]["grip_contact_mm"])
+FACA = mesh_of(RA, "face_bar_gap_mm", 0.0)
+FACB = mesh_of(RB, "face_bar_gap_mm", 0.0)
+FOOTA = QA["foot_clearance_mm"]
+FOOTB = QB["foot_clearance_mm"]
 QCA, QCB = qc_of(RA), qc_of(RB)
+NCHK = len(QCB.get("checks", [])) or len(QB and SPECS["14B"]["qc"]["checks"])
 
+# ================================================================== 시트
 W, H = 4400, 2600
 canvas = Image.new("RGBA", (W, H), BG + (255,))
 d = ImageDraw.Draw(canvas)
 
-text(d, (64, 28), "14 / 35 · PULL-UP", 34, DIM)
-text(d, (64, 72), "풀업 — 턱이 바 아래  vs  턱이 바를 넘는다", 62, WHITE)
-text(d, (64, 168), "바 높이·그립 폭·카메라를 같게 두고 끝 범위만 바꾼다 — "
-                   "A 는 턱이 바 아래에서 멈추고, B 는 견갑을 내려 턱이 바를 넘는다.", 25, GRAY, False)
-rrect(d, (3460, 38, 4336, 104), 14, fill=(22, 38, 28), outline=(48, 96, 66), width=2)
-text(d, (3898, 71), "14 · A/B 단일변수", 29, GREEN, True, "mm")
-text(d, (4336, 128), "@formcheck.ink · A vs B 해부 마네킹", 23, DIM, False, "ra")
-text(d, (4336, 162), "2026-12-03 · v1 (바 Ø32 · 그립 600 mm · 턱–바를 메시로 실측)", 21, DIM, False, "ra")
+text(d, (64, 30), "14 / 35 · PULL-UP · v2", 38, DIM)
+text(d, (64, 84), "풀업 — 턱이 바 아래  vs  턱이 바를 넘는다", 76, WHITE)
+text(d, (64, 190), "바 높이·그립 폭·카메라를 같게 두고 끝 범위만 바꾼다 — A 는 턱이 바 아래에서 멈추고, "
+                   "B 는 견갑을 내려 턱이 바를 넘는다.", 30, GRAY, False)
+rrect(d, (3270, 40, 4336, 112), 14, fill=(22, 38, 28), outline=(48, 96, 66), width=2)
+text(d, (3803, 76), "v2 · 3/4 후면 전신 · 오버그립", 32, GREEN, True, "mm")
+text(d, (4336, 136), "@formcheck.ink · A vs B 해부 마네킹", 26, DIM, False, "ra")
+text(d, (4336, 174), "2026-12-03 · v2 — 바를 몸 앞에 세우고 손이 감싸 쥔다 · 카메라 3/4 후면 전신", 24, DIM, False, "ra")
 
-PW, PH = 2064, 960
+PX, PY, PW, PH = 56, 280, 850, 1214
 for i, (tag, cap, sub, col) in enumerate((
-        ("14A_three", "A · CHIN BELOW BAR", "턱 %+.0f mm — 바 아래에서 멈춘다 · 팔꿈치 %.0f°" % (CHA, QA["elbow_flexion"]), RED),
-        ("14B_three", "B · CHIN OVER BAR", "턱 %+.0f mm — 바를 넘고 견갑이 내려간다 · 팔꿈치 %.0f°" % (CHB, QB["elbow_flexion"]), GREEN))):
-    x = 64 + i * (PW + 24)
-    y = 228
-    rrect(d, (x - 6, y - 6, x + PW + 6, y + PH + 6), 16, fill=PANEL)
-    put(canvas, f"{HERE}/shots/{tag}.png", (x, y, x + PW, y + PH - 92), fill=False)
-    text(d, (x + 12, y + PH - 84), cap, 30, col)
-    text(d, (x + 12, y + PH - 48), sub, 20, GRAY, False)
+        ("14A_three", "A · CHIN BELOW BAR", "턱 %+.0f mm · 팔꿈치 %.0f°" % (CHA, ELA), RED),
+        ("14B_three", "B · CHIN OVER BAR", "턱 %+.0f mm · 팔꿈치 %.0f°" % (CHB, ELB), GREEN))):
+    x = PX + i * (PW + 26)
+    rrect(d, (x - 8, PY - 8, x + PW + 8, PY + PH + 112), 18, fill=PANEL)
+    put(canvas, f"{HERE}/shots/{tag}.png", (x, PY, x + PW, PY + PH), fill=True)
+    text(d, (x + 14, PY + PH + 16), cap, 34, col)
+    text(d, (x + 14, PY + PH + 60), sub, 26, GRAY, False)
 
-RY = 1256
+# 손–봉 그립 띠
+GY = PY + PH + 176
+GW = PW * 2 + 26
+GH = int(GW / 3.333)
+rrect(d, (PX - 8, GY - 8, PX + GW + 8, GY + GH + 56), 18, fill=PANEL)
+put(canvas, f"{HERE}/shots/14B_grip.png", (PX, GY, PX + GW, GY + GH), fill=True)
+text(d, (PX + 12, GY + GH + 14), "손–봉 (14B) — 오버그립: 네 손가락이 Ø32 봉을 감싸 쥐고 손바닥이 봉에 닿는다 (손–봉 접촉 %+.1f mm)"
+     % CONB, 24, GRAY, False)
+
+TX = 1860
+TW = W - 64 - TX
 
 
-def section(xx, yy, w, title, col=WHITE, sz=30):
-    text(d, (xx, yy), title, sz, col)
-    d.line([(xx, yy + 42), (xx + w, yy + 42)], fill=LINE, width=2)
-    return yy + 58
+def section(xx, y0, w, title, col=WHITE, sz=38):
+    text(d, (xx, y0), title, sz, col)
+    d.line([(xx, y0 + 52), (xx + w, y0 + 52)], fill=LINE, width=2)
+    return y0 + 74
 
 
-def rows(xx, yy, w, items, rh=44, fs=22, vs=25, sub_fs=17, sub_gap=26):
+def rows(xx, y0, w, items, rh=64, fs=28, vs=32, sub_fs=23):
     for lab, val, col, sub in items:
-        text(d, (xx, yy), lab, fs, GRAY, False)
-        text(d, (xx + w, yy), val, vs, col, True, "ra")
-        yy += rh
+        text(d, (xx, y0), lab, fs, GRAY, False)
+        text(d, (xx + w, y0), val, vs, col, True, "ra")
+        y0 += rh
         if sub:
-            text(d, (xx, yy - 8), sub, sub_fs, DIM, False)
-            yy += sub_gap
-    return yy
+            text(d, (xx, y0 - 14), sub, sub_fs, DIM, False)
+            y0 += 34
+    return y0
 
 
-C1, CW = 64, 2100
-y = section(C1, RY, CW, "A/B 단일변수 — 끝 범위 하나만 바뀐다")
-y = rows(C1, y, CW, [
+yy = section(TX, PY - 40, TW, "실측 (렌더 메시)", CYAN)
+yy = rows(TX, yy, TW, [
     ("턱–바 거리", "A %+.0f mm   ·   B %+.0f mm" % (CHA, CHB), GREEN,
      "카탈로그 A −120~−80 · B +20~+60 — 이 편의 단일 변수"),
-    ("팔꿈치 굴곡", "A %.0f°   ·   B %.0f°" % (QA["elbow_flexion"], QB["elbow_flexion"]), WHITE,
+    ("팔꿈치 굴곡", "A %.0f°   ·   B %.0f°" % (ELA, ELB), WHITE,
      "턱이 바에 가까울수록 팔꿈치가 더 굽는다(이 리그 실측 — 카탈로그 120/90 은 내각 표기 혼용)"),
-    ("어깨–바", "A %+.0f mm   ·   B %+.0f mm" % (QA["shoulder_to_bar_mm"], QB["shoulder_to_bar_mm"]), WHITE,
-     "B 는 견갑을 내려 어깨가 바에 %+.0f mm 더 가깝다" % (QB["shoulder_to_bar_mm"] - QA["shoulder_to_bar_mm"])),
-    ("그립 폭 · 바", "%.0f mm · Ø%.0f · %.0f mm" % (QA["grip_width_mm"], 32, 2400), CYAN,
-     "어깨너비 +10 cm(카탈로그 1.5× 견봉간) — 두 편 고정"),
-], rh=44, fs=22, vs=25)
-
-C2 = 2232
-y2 = section(C2, RY, W - 64 - C2, "실측 · QC", CYAN)
-y2 = rows(C2, y2, W - 64 - C2, [
-    ("턱–바(메시)", "A %+.0f · B %+.0f mm" % (CHA, CHB), GREEN, "머리 최저점(턱) z − 바 축 z"),
-    ("팔꿈치(메시)", "A %.1f° · B %.1f°" % (QA["elbow_flexion"], QB["elbow_flexion"]), GREEN,
-     "위팔·전완 사이 각(0 = 완전 신전)"),
-    ("매달림", "발끝 바닥에서 %+.0f · %+.0f mm" % (QA["foot_clearance_mm"], QB["foot_clearance_mm"]), WHITE,
+    ("어깨–바", "A %+.0f mm   ·   B %+.0f mm" % (SHA, SHB), WHITE,
+     "B 는 견갑을 내려 어깨가 바에 %+.0f mm 더 가깝다" % (SHB - SHA)),
+    ("그립 폭 · 바", "600 mm · Ø32 · 2400 mm", CYAN,
+     "어깨너비 +10 cm(카탈로그 1.5× 견봉간) · 바는 월드 y=0(몸 앞) — 두 편 고정"),
+    ("손–봉 접촉(메시)", "A %+.1f mm   ·   B %+.1f mm" % (CONA, CONB), GREEN,
+     "손바닥·손가락 연부가 봉 표면에 닿는다(음수 = 살 압착). 네 손가락이 감싼다"),
+    ("바–얼굴 여유(메시)", "A %.0f mm   ·   B %.0f mm" % (FACA, FACB), GREEN,
+     "머리 정점에서 바 축까지 − 반지름. 바가 얼굴을 관통하지 않는다(v1 은 −19 mm = 관통)"),
+    ("매달림", "발끝 바닥에서 %+.0f · %+.0f mm" % (FOOTA, FOOTB), WHITE,
      "무릎 굽힌 매달림 — 두 편 같은 다리 자세(고정)"),
-    ("QC", "A %s · B %s" % (QCA.get("verdict", "?"), QCB.get("verdict", "?")), GREEN,
-     "렌더 메시 %d항목(qc.pullup_checks) — 턱–바·팔꿈치·그립폭·매달림·몸통" % len(QCB.get("checks", []))),
-], rh=44, fs=22, vs=25)
+], rh=64, fs=28, vs=32, sub_fs=23)
 
-text(d, (64, 1710), "스펙 근거 — 왜 '턱이 바 위'인가", 24, WHITE)
-text(d, (64, 1746), "· StrongLifts·NASM: 상단은 턱이 바를 넘고(가슴이 바에 가깝게), 하강은 팔을 펴 데드행까지.", 19, DIM, False)
-text(d, (64, 1772), "· Seedman: 상단 팔꿈치 약 90°(내각) · 바는 얼굴 중간 높이 — 과도한 범위로 목을 앞으로 빼지 않는다.", 19, DIM, False)
-text(d, (64, 1798), "· 광배·중부 승모·능형근이 견갑을 내리고 후인해야 턱이 바를 넘는다 — A 는 이두로 먼저 지친다.", 19, DIM, False)
+yy = section(TX, yy + 10, TW, "QC — 렌더 메시 %d항목(qc.pullup_checks + 그립/얼굴)" % NCHK, CYAN)
+for tag, q, col in (("A", QCA, GREEN), ("B", QCB, GREEN)):
+    fails = q.get("fails") or []
+    text(d, (TX, yy), "%s  %s" % (tag, q.get("verdict", "?")), 34, col if not fails else RED)
+    text(d, (TX + 190, yy + 6), ("실패: " + ", ".join(fails)) if fails else
+         "턱–바 · 팔꿈치 · 그립(감쌈/접촉) · 손–봉 관통 · 바–얼굴 · 매달림 · 몸통",
+         25, GRAY if not fails else RED, False)
+    yy += 56
+yy = rows(TX, yy + 4, TW, [
+    ("팔꿈치 IK 오차", "A %.2f · B %.2f mm" % (QA["wrist_err_mm"], QB["wrist_err_mm"]), WHITE,
+     "손목이 바 그립 앵커에 정확히 온다(좌·우 팔 길이가 달라 변마다 굽힘을 따로 푼다)"),
+], rh=64, fs=28, vs=32, sub_fs=23)
 
-BY = 1868
-text(d, (64, BY), "체크 — 이 자세에서 실제로 볼 것", 30, WHITE)
-d.line([(64, BY + 42), (2164, BY + 42)], fill=LINE, width=2)
-for i, s in enumerate([
-    "그립은 어깨너비 +10 cm, 손등이 위(오버핸드) · 엄지 감아 쥔다",
-    "시작은 팔을 편 데드행, 견갑을 먼저 내린 뒤 당긴다",
-    "턱이 바를 넘을 때까지 — 가슴을 바 쪽으로",
-    "반동·발차기 없이 내려온다",
-]):
-    text(d, (68, BY + 62 + i * 34), "· " + s, 21, GRAY, False)
+yy = section(TX, yy + 10, TW, "스펙 근거 — 왜 '턱이 바 위'인가")
+for s in ("· StrongLifts·NASM: 상단은 턱이 바를 넘고(가슴이 바에 가깝게), 하강은 팔을 펴 데드행까지.",
+          "· Seedman: 상단 팔꿈치 약 90°(내각) · 바는 얼굴 중간 높이 — 과도한 범위로 목을 앞으로 빼지 않는다.",
+          "· 광배·중부 승모·능형근이 견갑을 내리고 후인해야 턱이 바를 넘는다 — A 는 이두로 먼저 지친다."):
+    text(d, (TX, yy), s, 26, DIM, False)
+    yy += 42
 
-text(d, (64, 2124), "턱–바 거리 — 어떻게 쟀나", 26, WHITE)
-d.line([(64, 2162), (2164, 2162)], fill=LINE, width=2)
-text(d, (64, 2178), "머리 버텍스(Head 그룹) 최저점 z − 바 축 z. 바는 equipment.PullupBar(Ø32 · 2400 mm) 규격 그대로 세웠다.", 19, GRAY, False)
-text(d, (64, 2210), "A %+.0f mm (바 아래)    ·    B %+.0f mm (바 위)" % (CHA, CHB), 21, GREEN)
+yy = section(TX, yy + 8, TW, "이번 수정 (v1 → v2)", RED, 34)
+for s in ("① 바–얼굴: 바를 몸통 y=0 에서 몸 앞으로 세우고 몸을 120 mm 뒤로 물렸다 — 얼굴 앞 여유 −19 mm(관통) → +110 mm.",
+          "② 오버그립: 공용 grip.py 그립 앵커(손 로컬)로 손목을 역산하고 2본 IK 로 팔을 풀었다. 손가락 굽힘은 봉에 닿는 값으로",
+          "    손가락마다 따로(중지 0.98 · 소지 0.69 · 엄지 0.92) — 공통 1.05 는 중지·소지가 봉을 4~10 mm 파고들었다.",
+          "③ 구도: 상단 클로즈업(가슴 위) → 3/4 후면 전신(골반~머리~바). 광배·이두 발광과 그립이 한 화면에 들어온다."):
+    text(d, (TX, yy), s, 26, GRAY, False)
+    yy += 40
 
-text(d, (4336, 2300), "formcheck.ink · 14 · 공용 모듈(pose_v4 2본 IK · equipment.PullupBar · qc.pullup_checks)", 19, DIM, False, "ra")
+yy = section(TX, yy + 8, TW, "턱–바 거리 — 어떻게 쟀나", WHITE, 34)
+text(d, (TX, yy), "머리 버텍스(Head 그룹) 최저점 z − 바 축 z. 바는 equipment.PullupBar(Ø32 · 2400 mm) 규격 그대로 세웠다.",
+     24, GRAY, False)
+text(d, (TX, yy + 40), "A %+.0f mm (바 아래)    ·    B %+.0f mm (바 위)" % (CHA, CHB), 27, GREEN)
+
+text(d, (4336, 2500), "formcheck.ink · 14 · 공용 모듈(pose_v4 2본 IK · grip.py 그립 앵커 · equipment.PullupBar · qc.pullup_checks)",
+     22, DIM, False, "ra")
 canvas.convert("RGB").save(OUT_SHEET, quality=95)
 print("SAVED", OUT_SHEET)
 
@@ -196,36 +227,46 @@ text(c, (48, 44), "PULL-UP", 58, WHITE)
 text(c, (48, 114), "턱이 바 아래  vs  바를 넘는다", 30, GRAY, False)
 text(c, (1032, 62), "14/14", 30, DIM, False, "ra")
 
-for i, (tag, lab, col) in enumerate((("14A_three", "A · CHIN BELOW BAR", RED), ("14B_three", "B · CHIN OVER BAR", GREEN))):
-    y0 = 176 + i * 470
-    put(card, f"{HERE}/shots/{tag}.png", (40, y0, 1040, y0 + 420), fill=True, ybias=0.10)
-    text(c, (48, y0 + 424), lab, 26, col)
+for i, (tag, lab, val, col) in enumerate((("14A_three", "A · CHIN BELOW BAR", "턱 %+.0f mm · 팔꿈치 %.0f°" % (CHA, ELA), RED),
+                                          ("14B_three", "B · CHIN OVER BAR", "턱 %+.0f mm · 팔꿈치 %.0f°" % (CHB, ELB), GREEN))):
+    x0 = 40 + i * 510
+    y0 = 160
+    put(card, f"{HERE}/shots/{tag}.png", (x0, y0, x0 + 490, y0 + 700), fill=True, ybias=0.5)
+    text(c, (x0 + 2, y0 + 708), lab, 25, col)
+    text(c, (x0 + 2, y0 + 742), val, 19, GRAY, False)
 
-rrect(c, (40, 1130, 1040, 1350), 16, fill=(15, 17, 21), outline=LINE, width=2)
-text(c, (64, 1146), "같은 바, 다른 끝 범위", 27, WHITE)
-text(c, (64, 1192), "턱–바 거리", 22, GRAY, False)
-text(c, (1016, 1190), "A %+.0f mm   ·   B %+.0f mm" % (CHA, CHB), 25, GREEN, True, "ra")
-text(c, (64, 1236), "팔꿈치 굴곡", 22, GRAY, False)
-text(c, (1016, 1234), "A %.0f°   ·   B %.0f°" % (QA["elbow_flexion"], QB["elbow_flexion"]), 25, WHITE, True, "ra")
-text(c, (64, 1280), "어깨–바", 22, GRAY, False)
-text(c, (1016, 1278), "A %+.0f mm  ·  B %+.0f mm" % (QA["shoulder_to_bar_mm"], QB["shoulder_to_bar_mm"]), 24, WHITE, True, "ra")
-text(c, (64, 1316), "QC  A %s · B %s" % (QCA.get("verdict", "?"), QCB.get("verdict", "?")), 22, GREEN)
+rrect(c, (40, 944, 1040, 1162), 16, fill=(15, 17, 21), outline=LINE, width=2)
+text(c, (64, 960), "같은 바, 다른 끝 범위", 27, WHITE)
+text(c, (64, 1006), "턱–바 거리", 22, GRAY, False)
+text(c, (1016, 1004), "A %+.0f mm   ·   B %+.0f mm" % (CHA, CHB), 25, GREEN, True, "ra")
+text(c, (64, 1046), "팔꿈치 굴곡", 22, GRAY, False)
+text(c, (1016, 1044), "A %.0f°   ·   B %.0f°" % (ELA, ELB), 25, WHITE, True, "ra")
+text(c, (64, 1086), "어깨–바", 22, GRAY, False)
+text(c, (1016, 1084), "A %+.0f mm  ·  B %+.0f mm" % (SHA, SHB), 24, WHITE, True, "ra")
+text(c, (64, 1126), "QC  A %s · B %s" % (QCA.get("verdict", "?"), QCB.get("verdict", "?")), 22, GREEN)
 
-text(c, (48, 1366), "체크", 28, WHITE)
+text(c, (48, 1184), "체크", 28, WHITE)
 for i, s in enumerate([
-    "그립 어깨너비 +10 cm · 엄지 감아 쥔다",
+    "그립 어깨너비 +10 cm · 손등이 위 · 엄지 감아 쥔다",
     "견갑을 먼저 내리고 당긴다",
     "턱이 바를 넘을 때까지 · 가슴을 바 쪽으로",
     "반동 없이 내려온다",
 ]):
-    text(c, (52, 1404 + i * 34), "· " + s, 21, GRAY, False)
+    text(c, (52, 1222 + i * 34), "· " + s, 21, GRAY, False)
 
-rrect(c, (40, 1550, 1040, 1670), 16, fill=(18, 40, 30), outline=(48, 106, 72), width=2)
-text(c, (64, 1568), "정답은 B — 턱이 바를 넘는다", 29, GREEN)
-text(c, (64, 1616), "A 는 턱이 %+.0f mm 아래 — 광배가 끝 범위를 못 쓴다" % CHA, 21, GRAY, False)
+rrect(c, (40, 1366, 1040, 1486), 16, fill=(18, 40, 30), outline=(48, 106, 72), width=2)
+text(c, (64, 1384), "정답은 B — 턱이 바를 넘는다", 29, GREEN)
+text(c, (64, 1432), "A 는 턱이 %+.0f mm 아래 — 광배가 끝 범위를 못 쓴다" % CHA, 21, GRAY, False)
+
+# 손–봉 그립 띠 — 오버그립 확인
+text(c, (48, 1502), "오버그립 — 손가락이 Ø32 봉을 감싼다", 23, WHITE)
+rrect(c, (40, 1536, 1040, 1840), 16, fill=(15, 17, 21), outline=LINE, width=2)
+put(card, f"{HERE}/shots/14B_grip.png", (46, 1542, 1034, 1832), fill=True)
+text(c, (52, 1846), "손–봉 접촉 A %+.1f · B %+.1f mm  ·  바–얼굴 여유 %.0f / %.0f mm" % (CONA, CONB, FACA, FACB),
+     18, GRAY, False)
 
 for i, (lab, col) in enumerate((("A  턱이 바 아래 — 빨강: 광배·이두", RED), ("B  턱이 바 위 — 초록: 광배·이두", GREEN))):
-    text(c, (48, 1684 + i * 26), lab, 18, col, False)
-text(c, (1032, 1740), "formcheck.ink · 14 · 풀업", 16, DIM, False, "ra")
+    text(c, (48, 1866 + i * 24), lab, 17, col, False)
+text(c, (1032, 1890), "formcheck.ink · 14 · 풀업", 16, DIM, False, "ra")
 card.convert("RGB").save(OUT_CARD, quality=95)
 print("SAVED", OUT_CARD)

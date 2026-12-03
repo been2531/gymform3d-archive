@@ -137,11 +137,14 @@ def pull14():
     sys.path.insert(0, os.path.join(AVSB, "fc14"))
     import solve_14
     sk = SK.load()
+    off, g = solve_14.hand_offset(sk)
     out = {}
     for vid in solve_14.VARS:
-        r = solve_14.build(sk, vid)
+        r = solve_14.build(sk, vid, off, g)
         P = {k: np.asarray(v, float) for k, v in r["pos"].items()}
-        out[vid] = dict(r=r, P=P, chin=(float(P["Head"][2]) + solve_14.CHIN_OFFSET - solve_14.BAR_Z) * 1000.0)
+        out[vid] = dict(r=r, P=P, off=off,
+                        chin=(float(P["Head"][2]) + solve_14.CHIN_OFFSET - solve_14.BAR_Z) * 1000.0,
+                        wrist_err=max(r["grip"][s]["wrist_err_mm"] for s in ("Left", "Right")))
     return out
 
 
@@ -152,7 +155,35 @@ def test_pullup_chin_and_elbow(pull14):
     ea = P4.measure(a["r"]["rig"], a["r"]["D"], a["r"]["spec"])["Left"]["elbow_flexion"]
     eb = P4.measure(b["r"]["rig"], b["r"]["D"], b["r"]["spec"])["Left"]["elbow_flexion"]
     assert ea < eb                                      # 턱이 바에 가까울수록 더 굽는다
-    assert a["r"]["wrist_err_mm"] < 2.0 and b["r"]["wrist_err_mm"] < 2.0
+    assert a["wrist_err"] < 2.0 and b["wrist_err"] < 2.0
+
+
+def test_pullup_bar_sits_in_front_of_the_body(pull14):
+    """v2 — 바는 몸 앞(월드 y=0)에 있고 몸은 그 뒤로 물러나 있다(얼굴 관통 금지).
+
+    v1 은 바가 몸통 y=0 을 지나 얼굴을 관통했다. 지금은 ① 몸이 +y 로 물러나고,
+    ② 손목이 바 뒤(+y)에 있으며, ③ 그립 앵커(손 로컬)가 바 축에 정확히 온다.
+    """
+    import solve_14
+    assert solve_14.BODY_Y >= 0.08                     # 몸을 바 뒤로 충분히 물린다
+    for vid in ("14A", "14B"):
+        P = pull14[vid]["P"]
+        for s, sg in (("Left", 1.0), ("Right", -1.0)):
+            wrist = P[f"{s}Hand"]
+            bar = np.array([solve_14.GRIP_X * sg, solve_14.BAR_Y, solve_14.BAR_Z])
+            assert wrist[1] - solve_14.BAR_Y > 0.03    # 손목이 바보다 뒤(몸 쪽)
+            assert float(np.linalg.norm(wrist + pull14[vid]["off"][s]["offset"] - bar)) < 0.002
+
+
+def test_pullup_grip_wraps_the_bar(pull14):
+    """v2 — 오버그립: 손가락이 봉(Ø32)을 감싸고 손바닥이 봉에 닿는다(공용 grip 지표)."""
+    for vid in ("14A", "14B"):
+        gr = pull14[vid]["r"]["grip"]
+        for s in ("Left", "Right"):
+            m = gr[s]
+            assert -3.0 <= m["grip_contact_mm"] <= 4.0        # 살 압착 ~ 접촉
+            assert m["wrap_mean_deg"] >= 94.0                  # Ø32 기준 4지 평균
+            assert m["bone_clear_mm"] >= 2.0                   # 손가락 뼈가 봉을 뚫지 않는다
 
 
 def test_pullup_hangs_off_the_floor(pull14):
