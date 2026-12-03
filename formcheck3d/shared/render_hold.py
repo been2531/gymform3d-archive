@@ -62,10 +62,6 @@ try:
     MG.ensure_gear(mesh, arm)
 except Exception as _e:
     print("GEAR ensure skipped:", _e)
-try:
-    print("GEAR hl", MG.sync_gear_hl(mesh))
-except Exception as _e:
-    print("GEAR hl skipped:", _e)
 
 
 def vgroup(names, thr=0.35):
@@ -398,6 +394,10 @@ else:
 
 sc.render.resolution_x, sc.render.resolution_y = W, H
 sc.render.filepath = out
+try:
+    print("GEAR final", MG.finalize_gear(mesh))
+except Exception as _e:
+    print("GEAR final skipped:", _e)
 bpy.ops.render.render(write_still=True)
 
 # ---------------------------------------------------------------- 매니페스트

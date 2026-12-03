@@ -458,7 +458,7 @@ sc.render.filepath = out
 # --- 공용 장비 hl 투과 (민무늬 페이스·비니·쇼츠가 블렌드에 구워져 있으면 자동) ---
 try:
     import mannequin_gear as _MG
-    _gear_hl = _MG.sync_gear_hl(mesh)
+    _gear_hl = _MG.finalize_gear(mesh)      # 포즈 몸에 쇼츠 기하 고정 + hl 투과
     if _gear_hl:
         print("GEAR_HL", _gear_hl)
 except Exception as _e:                     # 장비 미탑재 블렌드에서도 렌더는 계속된다

@@ -29,6 +29,7 @@
 """
 from __future__ import annotations
 
+import json
 import math
 import os
 
@@ -433,11 +434,23 @@ def _build_quad_shorts_mesh(waist_z=105.0, crotch_z=84.5, thigh_z=71.5):
 #   rev.2 dye 0.15 · emit 0.18 → 원단/맨살 밝기 **0.945배** · 채도 0.821배 · 색상차 4°
 SHORTS_GLOW = dict(dye=0.15, emit=0.18)
 
+# 반바지 밀착 스택 기본값(2026-12-03 후면 관통 수정). 캘리브레이션용 환경변수
+#   FC_GEAR_DQS=0|1 (기본 1) · FC_GEAR_OFFSET=<cm> (기본 0.32) · FC_GEAR_SUB=<0..2>
+SHORTS_FIT = dict(dqs=True, offset=0.32, sub=1, polish_f=0.5, polish_i=6,
+                  fit_offset=0.34, fit_tol=0.05, min_gap=0.12, use_shrink=False)
+
 
 def _glow_param(key):
     """환경변수(FC_SHORTS_DYE/EMIT)로 캘리브레이션 중 덮어쓰기, 없으면 기본값."""
     env = os.environ.get("FC_SHORTS_" + key.upper())
     return float(env) if env else float(SHORTS_GLOW[key])
+
+
+def _env_float(name, default):
+    try:
+        return float(os.environ[name])
+    except (KeyError, TypeError, ValueError):
+        return float(default)
 
 
 def _shorts_material():
@@ -662,6 +675,8 @@ def apply_pro_shorts(char_obj, waist_z=105.0, thigh_z=71.5, rebuild=False, cfg=N
         if arm:
             arm_mod = shorts_obj.modifiers.new("Armature", 'ARMATURE')
             arm_mod.object = arm
+        # 천의 스킨을 몸과 같은 DQS 로 — LBS 로 두면 깊은 굴곡에서 둔근이 천을 뚫는다.
+        arm_mod.use_deform_preserve_volume = True
         sw2 = shorts_obj.modifiers.new("Shrink2", 'SHRINKWRAP')
         sw2.target = char_obj
         sw2.wrap_method = 'NEAREST_SURFACEPOINT'
@@ -671,6 +686,7 @@ def apply_pro_shorts(char_obj, waist_z=105.0, thigh_z=71.5, rebuild=False, cfg=N
         if arm:
             arm_mod = shorts_obj.modifiers.new("Armature", 'ARMATURE')
             arm_mod.object = arm
+            arm_mod.use_deform_preserve_volume = True
 
     sol = shorts_obj.modifiers.new("Solidify", 'SOLIDIFY')
     sol.thickness = 0.25
@@ -857,10 +873,397 @@ def gear_fit_report(char_obj, shorts_obj=None, tol_pen=0.05, tol_gap=1.2):
         ds.append((Vector(p) - loc).dot(nor) * 100.0)      # m → cm
     if not ds:
         return None
-    return dict(n=len(ds), pen=sum(1 for d in ds if d < -tol_pen),
+    segs = _limb_dirs(char_obj)
+    inside = 0
+    if segs:
+        for p in SV:
+            u = _axis_outward(p, segs)
+            if u is None:
+                continue
+            # 축 쪽으로 쏜 레이의 교차 횟수 홀짝 = 몸 안/밖 (노멀 비의존)
+            o = Vector(p) - u * 1e-4
+            d = -u
+            n, hit = 0, None
+            while n < 12:
+                r = bvh.ray_cast(o, d)
+                if r[0] is None:
+                    break
+                n += 1
+                o = r[0] + d * 1e-4
+            if n % 2 == 1:
+                inside += 1
+    return dict(n=len(ds), pen=sum(1 for d in ds if d < -tol_pen), inside=int(inside),
                 gap=sum(1 for d in ds if d > tol_gap),
                 min=round(min(ds), 2), max=round(max(ds), 2),
                 mean=round(sum(ds) / len(ds), 2))
+
+
+def shorts_deform_stack(char_obj=None, shorts_obj=None, offset=None, dqs=None, sub=None,
+                       use_shrink=None):
+    """쇼츠 변형 스택 정본 — Armature(DQS) → Shrinkwrap(OUTSIDE_SURFACE) → Solidify.
+
+    왜 공용 모듈인가(2026-12-03 `07` 후면 흰 얼룩): 몸(`char1`)의 Armature 는
+    **preserve_volume(DQS)** 로 꺼져 있고 쇼츠는 기본 LBS 였다. 깊은 고관절 굴곡에서
+    DQS 는 둔근·허리 볼륨을 유지하는데 LBS 천은 접혀 들어가, 엉덩이 살이 천을 뚫고
+    나왔다(07 후면 힙 외측 흰 패치). 천의 스킨을 몸과 **같은 DQS** 로 맞추는 것이
+    근본 수정이다. 그 위에 포즈 후 Shrinkwrap 이 그 포즈의 몸 표면에 다시 밀착해
+    남은 오차를 지운다.
+
+    순서 규칙:
+      · Subsurf 는 **굽기 전**(밀착·가중치 이식이 해상도 위에서) — 여기서는 이미 구운
+        메시에 적용할 수 없으므로 건드리지 않는다(`apply_pro_shorts` 가 담당).
+      · Armature 는 Shrinkwrap **앞** — 포즈가 변형한 몸에 밀착해야 한다.
+      · Solidify 는 맨 뒤 — 밀착된 셸 바깥으로 두께를 준다.
+
+    구워진 블렌드에도 **멱등**으로 적용된다(순서만 바로잡고 값만 갱신).
+    """
+    if not _HAS_BPY:
+        return None
+    char_obj = char_obj or bpy.data.objects.get("char1")
+    shorts_obj = shorts_obj or bpy.data.objects.get("pro_shorts")
+    if char_obj is None or shorts_obj is None:
+        return None
+    if shorts_obj.get("fit_baked"):
+        # 이미 포즈 상태로 구워진 셸 — 스택을 다시 붙이면 변형·솔리디파이가 두 번 들어간다.
+        return dict(baked=True, skipped=True)
+    offset = _env_float("FC_GEAR_OFFSET", SHORTS_FIT["offset"] if offset is None else offset)
+    dqs = (os.environ.get("FC_GEAR_DQS", "1") == "1") if dqs is None else bool(dqs)
+    sub = int(_env_float("FC_GEAR_SUB", SHORTS_FIT["sub"] if sub is None else sub))
+
+    body_arm = next((m for m in char_obj.modifiers if m.type == 'ARMATURE'), None)
+    arm_mod = next((m for m in shorts_obj.modifiers if m.type == 'ARMATURE'), None)
+    if arm_mod is None and body_arm is not None:
+        arm_mod = shorts_obj.modifiers.new("Armature", 'ARMATURE')
+        arm_mod.object = body_arm.object
+    if arm_mod is not None:
+        arm_mod.object = body_arm.object if body_arm is not None else arm_mod.object
+        # 몸과 같은 스킨 모드 — 이 한 줄이 07 후면 힙 관통의 원인이었다.
+        arm_mod.use_deform_preserve_volume = bool(dqs)
+
+    sw = next((m for m in shorts_obj.modifiers if m.type == 'SHRINKWRAP'), None)
+    if sw is None:
+        sw = shorts_obj.modifiers.new("Shrink2", 'SHRINKWRAP')
+    sw.target = char_obj
+    sw.wrap_method = 'NEAREST_SURFACEPOINT'
+    sw.wrap_mode = 'OUTSIDE_SURFACE'
+    sw.offset = float(offset)
+    use_shrink = SHORTS_FIT["use_shrink"] if use_shrink is None else bool(use_shrink)
+    if os.environ.get("FC_GEAR_SHRINK") is not None:
+        use_shrink = os.environ["FC_GEAR_SHRINK"] == "1"
+    # 기하 고정(finalize_gear)을 쓰면 Shrinkwrap 은 **끈다** — 모든 정점을 몸 표면에
+    # 스냅하면 허리통·다리통 두 층이 같은 표면에 겹쳐 천이 자체 교차한다.
+    sw.show_viewport = sw.show_render = bool(use_shrink)
+
+    sol = next((m for m in shorts_obj.modifiers if m.type == 'SOLIDIFY'), None)
+    if sol is None:
+        sol = shorts_obj.modifiers.new("Solidify", 'SOLIDIFY')
+        sol.thickness = 0.25
+        sol.offset = 1.0
+        sol.use_rim = True
+
+    # 순서: Armature → Smooth(주름 정리) → (Subsurf) → Shrinkwrap → Solidify
+    polish = next((m for m in shorts_obj.modifiers if m.type == 'SMOOTH'), None)
+    if polish is None:
+        polish = shorts_obj.modifiers.new("Polish", 'SMOOTH')
+    polish.factor = float(os.environ.get("FC_GEAR_POLISH_F", SHORTS_FIT["polish_f"]))
+    polish.iterations = int(os.environ.get("FC_GEAR_POLISH_I", SHORTS_FIT["polish_i"]))
+    order = [arm_mod, polish, sw, sol]
+    if sub > 0:
+        ss = next((m for m in shorts_obj.modifiers if m.type == 'SUBSURF'), None)
+        if ss is None:
+            ss = shorts_obj.modifiers.new("SubFit", 'SUBSURF')
+        ss.levels = ss.render_levels = int(sub)
+        order = [arm_mod, polish, ss, sw, sol]
+    for i, m in enumerate(mm for mm in order if mm is not None):
+        if shorts_obj.modifiers.find(m.name) == i:
+            continue
+        with bpy.context.temp_override(object=shorts_obj, active_object=shorts_obj,
+                                       selected_objects=[shorts_obj],
+                                       selected_editable_objects=[shorts_obj]):
+            bpy.ops.object.modifier_move_to_index(modifier=m.name, index=i)
+    return dict(dqs=bool(dqs), offset=float(offset), sub=int(sub),
+                order=[m.name for m in shorts_obj.modifiers])
+
+
+def _body_bvh(char_obj):
+    """포즈된 몸(char1)의 평가 메시 BVH (월드 좌표)."""
+    deps = bpy.context.evaluated_depsgraph_get()
+    ev = char_obj.evaluated_get(deps)
+    me = ev.to_mesh()
+    mw = char_obj.matrix_world
+    V = [tuple(mw @ v.co) for v in me.vertices]
+    F = [tuple(p.vertices) for p in me.polygons]
+    ev.to_mesh_clear()
+    return BVHTree.FromPolygons(V, F), V
+
+
+def _limb_dirs(char_obj):
+    """골반·다리 뼈 축 목록(월드) — 천을 밀어낼 **방향**을 해부 축에서 잡는다.
+
+    거리장 기울기·면 노멀은 이 메시에서 믿을 수 없다(에코르셰 안쪽 띠·뒤집힌 면).
+    반바지는 골반·넙다리 둘레의 원통이므로 "뼈 축에서 바깥" 이라는 기하학적 사실이
+    정답에 가장 가깝고, 어떤 포즈에서도 흔들리지 않는다.
+    """
+    arm = None
+    for m in char_obj.modifiers:
+        if m.type == 'ARMATURE' and m.object is not None:
+            arm = m.object
+            break
+    if arm is None:
+        return []
+    mw = arm.matrix_world
+
+    def J(n):
+        b = arm.pose.bones.get(n)
+        return (mw @ b.head) if b else None
+
+    segs = []
+    for a, b in (("Hips", "Spine01"), ("Spine01", "Spine"),
+                 ("LeftUpLeg", "LeftLeg"), ("RightUpLeg", "RightLeg"),
+                 ("Hips", "LeftUpLeg"), ("Hips", "RightUpLeg")):
+        pa, pb = J(a), J(b)
+        if pa is not None and pb is not None:
+            segs.append((pa.copy(), pb.copy()))
+    return segs
+
+
+def _axis_outward(p, segs, fallback=None):
+    best = None
+    for a, b in segs:
+        ab = b - a
+        L2 = ab.dot(ab)
+        t = 0.0 if L2 < 1e-12 else max(0.0, min(1.0, (Vector(p) - a).dot(ab) / L2))
+        q = a + ab * t
+        d = (Vector(p) - q).length
+        if best is None or d < best[0]:
+            best = (d, q)
+    if best is None:
+        return Vector(fallback) if fallback is not None else None
+    v = Vector(p) - best[1]
+    if v.length < 1e-9:
+        return Vector(fallback) if fallback is not None else None
+    return v.normalized()
+
+
+def _gradient_outward(bvh, q, step):
+    """표면점 q 에서 거리장 기울기로 **바깥 방향**을 잡는다 — 면 노멀·패리티 둘 다
+    못 믿는 메시(char1 은 에코르셰 안쪽 띠가 섞여 노멀이 뒤집혀 있고 수밀하지도 않다)에서도
+    "어느 쪽으로 가면 표면에서 멀어지는가" 만으로 방향이 나온다."""
+    acc = Vector()
+    for ax in range(3):
+        for sgn in (1.0, -1.0):
+            d = [0.0, 0.0, 0.0]
+            d[ax] = sgn * step
+            p = Vector(tuple(q)) + Vector(d)
+            hit = bvh.find_nearest(p)
+            if hit[0] is None:
+                continue
+            acc += Vector(d).normalized() * (float(hit[3]) - step)
+    if acc.length < 1e-9:
+        return None
+    return acc.normalized()
+
+
+def _robust_outward(bvh, q, radius, fallback=None):
+    """주변 면 노멀 다수결로 **바깥 방향**을 잡는다 — char1 은 에코르셰 안쪽 띠 때문에
+    국소적으로 노멀이 뒤집힌 면이 섞임(07 힙 외측이 그렇다). 단일 면 노멀을 믿으면
+    천이 몸 안으로 말린다. 반경 안 면들을 모아 서로 반대인 놈은 빼고 합성한다."""
+    hits = bvh.find_nearest_range(q, radius)
+    if not hits:
+        return Vector(fallback) if fallback is not None else None
+    ns = [Vector(h[1]) for h in hits if h[1] is not None]
+    if not ns:
+        return Vector(fallback) if fallback is not None else None
+    acc = Vector()
+    for n in ns:
+        acc += n if acc == Vector() or n.dot(acc) >= 0 else -n
+    if acc.length < 1e-9:
+        return Vector(fallback) if fallback is not None else None
+    return acc.normalized()
+
+
+def _inside_parity(bvh, p, dirs=None, eps=1e-5):
+    """레이 패리티로 몸 **안쪽** 여부 — 면 노멀을 믿을 수 없는 메시(char1 은 에코르셰
+    안쪽 띠까지 들어 있어 노멀 기준 판정이 뒤집힘)에서도 동작한다. 6방향 다수결."""
+    if dirs is None:
+        dirs = [Vector(d).normalized() for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0),
+                                                 (0, -1, 0), (0, 0, 1), (0, 0, -1))]
+    votes = 0
+    for d in dirs:
+        o = Vector(p) + d * eps
+        n = 0
+        while n <= 32:
+            r = bvh.ray_cast(o, d)
+            if r[0] is None:
+                break
+            n += 1
+            o = r[0] + d * 1e-4
+        votes += 1 if n % 2 else -1
+    return votes > 0
+
+
+def fit_shorts_to_body(char_obj=None, shorts_obj=None, offset=None, tol=None, smooth_iters=2,
+                       verbose=False):
+    """포즈된 몸 기준으로 쇼츠 셸을 **기하학적으로** 고정한다(노멀 비의존).
+
+    왜(2026-12-03 07 후면 흰 얼룩): Shrinkwrap 의 OUTSIDE_SURFACE 는 **면 노멀 방향**으로
+    밀어낸다. char1 은 에코르셰 안쪽 띠 때문에 힙·둔근에서 노멀이 뒤집힌 면이 섞여 있어
+    (`bmesh.recalc` 로 재면 24만 면 중 7.2만 면이 뒤집힘 판정), 그 지점만 천이 몸 **안으로**
+    밀려 들어가 살이 천을 뚫고 나왔다(엉덩이 위 5 mm · 83정점).
+
+    그래서 마지막 한 단계를 노멀 대신 **레이 패리티(안/밖)** 로 한다:
+      · 최근접 표면점까지 거리가 offset 보다 작은 정점만 후보
+      · 후보는 패리티로 안/밖을 정하고, 표면점에서 **밖으로** offset 만큼 띄운다
+      · 옮긴 정점 주변만 가볍게 스무딩해 계단을 없앤다(뜸이 생기지 않게 최소 반복)
+
+    스택을 **구워서**(modifier 적용) 정점을 고치므로 렌더에 그대로 반영된다. 원본은
+    `pro_shorts_src` 로 숨겨 두고, 새 오브젝트가 `pro_shorts` 이름을 이어받는다(멱등).
+    """
+    if not _HAS_BPY:
+        return None
+    char_obj = char_obj or bpy.data.objects.get("char1")
+    shorts_obj = shorts_obj or bpy.data.objects.get("pro_shorts")
+    if char_obj is None or shorts_obj is None:
+        return None
+    if shorts_obj.get("fit_baked"):
+        return dict(baked=True, moved=int(shorts_obj.get("fit_moved", 0)))
+    offset = _env_float("FC_GEAR_FIT_OFFSET", 0.34 if offset is None else offset)
+    tol = _env_float("FC_GEAR_FIT_TOL", 0.05 if tol is None else tol)
+    min_gap = _env_float("FC_GEAR_FIT_MIN_GAP", SHORTS_FIT["min_gap"])
+
+    # ① 포즈 상태 그대로 굽기 (Armature → Shrinkwrap → Solidify 전부 적용)
+    bpy.context.view_layer.update()                 # 모디파이어 플래그 변경을 평가기에 반영
+    deps = bpy.context.evaluated_depsgraph_get()
+    ev = shorts_obj.evaluated_get(deps)
+    me_new = bpy.data.meshes.new_from_object(ev, preserve_all_data_layers=True, depsgraph=deps)
+    me_new.name = "pro_shorts_fit_me"
+    fit = bpy.data.objects.new("pro_shorts_fit", me_new)
+    bpy.context.collection.objects.link(fit)
+    fit.matrix_world = shorts_obj.matrix_world.copy()
+
+    # ② 기하 클램프
+    bvh, BV = _body_bvh(char_obj)
+    mw = fit.matrix_world
+    inv = mw.inverted()
+    # ★ 모델은 cm 로 저작되고 Armature 가 0.01 스케일을 건다(로컬 1 = 1 cm, 월드 1 = 1 m).
+    #   offset 은 로컬(cm) 기준 값이므로 월드 거리로 바꿔 비교해야 한다.
+    sc = abs(float(mw.to_scale().x)) or 1.0
+    off_w = offset * sc
+    gap_w = min_gap * sc
+    loc = [mw @ v.co for v in me_new.vertices]
+    moved, inside_n = 0, 0
+    step = max(off_w, 1e-3)
+    segs = _limb_dirs(char_obj)
+    for i, p in enumerate(loc):
+        q, nor, idx, d = bvh.find_nearest(tuple(p))
+        if q is None or d > off_w * 2.5:
+            continue
+        if d >= off_w * 0.98:
+            continue                    # 이미 충분히 밖 — 천의 모양 그대로 둔다(뜸·겹침 방지)
+        # 바깥 방향: ① 골반·다리 뼈 축에서 바깥(해부 축) → ② 거리장 기울기 → ③ 다수결 노멀
+        u = _axis_outward(p, segs) if segs else None
+        if u is None:
+            u = _gradient_outward(bvh, q, step * 0.5)
+        if u is None:
+            u = _robust_outward(bvh, q, off_w * 6.0, fallback=nor)
+        if u is None:
+            continue
+        vv = Vector(tuple(p))
+        if (vv - Vector(tuple(q))).dot(u) < 0:
+            inside_n += 1
+        loc[i] = Vector(tuple(q)) + u * off_w
+        moved += 1
+
+    # ③ 바깥 방향 레이로 **가장 바깥 면**(근육 리본·에코르셰 돌출부)까지 밀어낸다.
+    #    최근접점은 몸 안쪽 층일 수 있어(07 힙에서 1 cm 깊이의 내층을 잡았다) 천이
+    #    바깥 껍질을 못 넘는다. 축 방향으로 쏘아 마지막 교차면 바깥으로 올린다.
+    if segs:
+        for _ in range(3):
+            n_fix = 0
+            for i, p in enumerate(loc):
+                u = _axis_outward(p, segs)
+                if u is None:
+                    continue
+                hit = bvh.ray_cast(Vector(tuple(p)) + u * (off_w * 0.2), u)
+                if hit[0] is None:
+                    continue
+                t = (hit[0] - Vector(tuple(p))).length
+                if t > off_w * 0.2 + 1e-6 and t < 0.014:
+                    loc[i] = Vector(tuple(hit[0])) + u * off_w
+                    n_fix += 1
+                    moved += 1
+            if n_fix == 0:
+                break
+
+    if moved:
+        # 옮긴 정점 + 1링 이웃만 스무딩(계단 제거). 전체 스무딩은 밀착을 망친다.
+        nbr = [[] for _ in range(len(loc))]
+        for e in me_new.edges:
+            a, b = e.vertices
+            nbr[a].append(b)
+            nbr[b].append(a)
+        hot = {i for i in range(len(loc)) if (loc[i] - (mw @ me_new.vertices[i].co)).length > 1e-7}
+        for _ in range(int(smooth_iters)):
+            newloc = list(loc)
+            ring = set(hot)
+            for i in hot:
+                ring.update(nbr[i])
+            for i in ring:
+                if not nbr[i]:
+                    continue
+                avg = sum((loc[j] for j in nbr[i]), Vector()) / len(nbr[i])
+                newloc[i] = loc[i].lerp(avg, 0.35 if i in hot else 0.18)
+            loc = newloc
+    for i, p in enumerate(loc):
+        me_new.vertices[i].co = inv @ p
+    me_new.update()
+    for f in me_new.polygons:
+        f.use_smooth = True
+
+    # ③ 교체(멱등) — 원본은 숨겨 남긴다
+    fit["formcheck_gear"] = 1
+    fit["fit_baked"] = 1
+    fit["fit_moved"] = moved
+    fit["fit_inside"] = inside_n
+    src_name = "pro_shorts_src"
+    shorts_obj.name = src_name
+    shorts_obj.hide_render = True
+    shorts_obj.hide_viewport = True
+    fit.name = "pro_shorts"
+    bpy.context.view_layer.update()
+    out = dict(baked=True, moved=int(moved), inside=int(inside_n), offset=offset,
+               verts=len(me_new.vertices))
+    if verbose:
+        print("GEAR_FIT_PASS", json.dumps(out))
+    return out
+
+
+def finalize_gear(char_obj=None, fit=None):
+    """렌더 직전 한 줄 — ① 쇼츠를 포즈 몸에 기하 고정 → ② hl 투과 재동기화.
+
+    `FC_GEAR_QC_ONLY=1` 이면 렌더 없이 밀착 수치만 찍고 끝난다(회귀 측정용).
+    """
+    out = {}
+    if not _HAS_BPY:
+        return out
+    char_obj = char_obj or bpy.data.objects.get("char1")
+    do_fit = os.environ.get("FC_GEAR_FIT", "1") == "1"
+    try:
+        shorts_deform_stack(char_obj)          # 스택을 먼저 정본으로 맞춘다(스킨·순서·Shrink)
+    except Exception as _e:
+        print("GEAR stack skipped:", _e)
+    if do_fit:
+        try:
+            out["fit_pass"] = fit_shorts_to_body(char_obj)
+        except Exception as _e:
+            print("GEAR fit_pass skipped:", _e)
+    out.update(sync_gear_hl(char_obj))
+    if os.environ.get("FC_GEAR_QC_ONLY") == "1":
+        r = gear_fit_report(char_obj)
+        out["fit"] = r
+        print("GEAR_FIT", json.dumps(r, ensure_ascii=False))
+        raise SystemExit(0)
+    return out
 
 
 def sync_gear_hl(char_obj, groups=None):
@@ -877,6 +1280,10 @@ def sync_gear_hl(char_obj, groups=None):
                 bpy.data.objects[nm].hide_render = True
     if "pro_shorts" in bpy.data.objects:
         _shorts_material()                      # 현재 dye/emit·질감을 구워진 쇼츠에도 반영(멱등)
+        out["fit_stack"] = shorts_deform_stack(
+            char_obj, offset=_env_float("FC_GEAR_OFFSET", SHORTS_FIT["offset"]),
+            dqs=(os.environ.get("FC_GEAR_DQS", "1") == "1"),
+            sub=int(_env_float("FC_GEAR_SUB", SHORTS_FIT["sub"])))
         out["pro_shorts"] = sync_shorts_hl(char_obj, bpy.data.objects["pro_shorts"], groups=groups)
         if os.environ.get("FC_GEAR_QC") == "1":
             out["fit"] = gear_fit_report(char_obj)

@@ -355,6 +355,135 @@ def prone_checks(m, spec=None, intent=None, limits=None, cam=None):
     return out
 
 
+# ---------------------------------------------------------------- 푸시업 게이트
+# 플랭크(prone_checks)와 다른 점: 플랭크는 **아래팔**이 바닥에 편평하고 상완이 수직이지만,
+# 푸시업 하단은 전완이 비스듬히 서고 팔꿈치가 몸 뒤로 빠진다 — 같은 항목을 그대로 걸면
+# 정상 푸시업이 FAIL 이 된다(2026-12-03: 전완 수평 −51°, 상완 수직 57°, 팔꿈치-어깨 235 mm).
+# 그래서 푸시업은 **손목 폄 · 손-어깨 앞뒤 · 발 기울기 · 뒤꿈치 들림**을 따로 잰다.
+PUSHUP_LIMITS = dict(
+    body_line=(175.0, 185.0),        # B(일직선)
+    hip_sag_line=(160.0, 170.0),     # A(허리 처짐)
+    hip_offset=(-60.0, 60.0),        # 어깨-발끝 선 기준 골반(mm) — B
+    hip_offset_sag=(-140.0, -30.0),  # A 는 골반이 **뒤로 빠진 것이 의도** — 그 밴드로 잰다
+    elbow_flex=(98.0, 130.0),       # 하단 깊이 — 어깨 ~0.31 m · 손이 어깨 아래로 오는 실제 하단
+                                    # (내각 50~82°). 카탈로그 90° 는 하프 렙(어깨 0.45 m)이라 떠 보인다
+                                    # — 실사 E3 Rehab CORRECT 프레임 실측(어깨 0.29~0.31 m, 손 0.13 m 뒤)
+    wrist_ext=(35.0, 72.0),          # 손목 폄 — 손바닥이 눕는 각(전완 기울기 22° → 68°)
+    hand_shoulder_mm=200.0,          # 손목-어깨 앞뒤(카탈로그 '손-어깨 수직선')
+    palm_gap=(-8.0, 10.0),
+    finger_gap=(-6.0, 12.0),
+    finger_penetration_mm=8.0,
+    palm_tilt_deg=15.0,
+    toe_gap=(-5.0, 8.0),             # 발가락 살-바닥(평평하게 눕는다)
+    ball_gap=(-6.0, 9.0),            # 발볼 살-바닥
+    heel_lift_min=15.0,              # 뒤꿈치는 서 있어야 한다(발바닥 납작 = 푸시업 아님)
+    foot_pitch=(25.0, 58.0),         # 발목→발볼 선이 바닥과 이루는 각 — 발끝을 몸 **바깥**으로
+                                    # 눕힌 푸시업 발은 발목 0.12 m 에서 30~50° 다(v3 실측 39°).
+)
+
+
+def pushup_checks(m, spec=None, intent=None, limits=None):
+    """푸시업(손바닥 접지 · 발볼/발가락 접지) 전용 QC.
+
+    m 키(없는 항목은 건너뛴다):
+        body_line_std, hip_offset_mm, hip_height_mm, elbow_flexion, wrist_extension_deg,
+        hand_shoulder_dy_mm, hand{palm_gap_mm, finger_gap_mm, finger_penetration_mm, knuckle_tilt_deg},
+        foot{toe_gap_mm, ball_gap_mm, heel_lift_mm, foot_pitch_deg}, com{margin_mm}
+    intent: "straight"(B) | "hip_sag"(A)
+    """
+    lim = dict(PUSHUP_LIMITS)
+    lim.update(limits or {})
+    out = []
+
+    def add(name, value, limit, level, group, unit=""):
+        out.append(dict(name=name, value=(round(float(value), 2) if isinstance(value, (int, float)) else value),
+                        limit=limit, level=level, ok=(level == PASS), group=group, unit=unit))
+
+    # ---------------- 해부: 몸통선 — A 는 처진 선이 **의도**라 밴드가 다르다
+    bl = m.get("body_line_std")
+    if bl is not None:
+        lo, hi = (lim["hip_sag_line"] if intent == "hip_sag" else lim["body_line"])
+        d = max(lo - float(bl), float(bl) - hi, 0.0)
+        add("몸통선(%g~%g°)" % (lo, hi), bl, "[%g,%g]" % (lo, hi),
+            "PASS" if d <= 0 else (WARN if d <= 5.0 else FAIL), "해부", "°")
+    ho = m.get("hip_offset_mm")
+    if ho is not None:
+        lo, hi = (lim["hip_offset_sag"] if intent == "hip_sag" else lim["hip_offset"])
+        d = max(lo - float(ho), float(ho) - hi, 0.0)
+        add("골반 오프셋(어깨-발끝 선)", ho, "[%g,%g]" % (lo, hi),
+            "PASS" if d <= 0 else (WARN if d <= 15.0 else FAIL), "해부", "mm")
+    hh = m.get("hip_height_mm")
+    if hh is not None:
+        add("골반 높이", hh, ">= 90", PASS if hh >= 90 else FAIL, "해부", "mm")
+    ef = m.get("elbow_flexion")
+    if ef is not None:
+        lo, hi = lim["elbow_flex"]
+        lv = PASS if lo <= ef <= hi else (WARN if lo - 8 <= ef <= hi + 8 else FAIL)
+        add("팔꿈치 굽힘(하단 %g~%g°)" % (lo, hi), ef, "[%g,%g]" % (lo, hi), lv, "해부", "°")
+    we = m.get("wrist_extension_deg")
+    if we is not None:
+        lo, hi = lim["wrist_ext"]
+        lv = PASS if lo <= we <= hi else (WARN if lo - 12 <= we <= hi + 12 else FAIL)
+        add("손목 폄(손바닥이 눕는 각)", we, "[%g,%g]" % (lo, hi), lv, "해부", "°")
+    dy = m.get("hand_shoulder_dy_mm")
+    if dy is not None:
+        lv = PASS if abs(dy) <= lim["hand_shoulder_mm"] else WARN
+        add("손-어깨 앞뒤 정렬", dy, "|≤%g|" % lim["hand_shoulder_mm"], lv, "해부", "mm")
+
+    # ---------------- 접지: 손바닥·손가락
+    hd = m.get("hand") or {}
+    if hd:
+        pg = hd.get("palm_gap_mm")
+        if pg is not None:
+            lo, hi = lim["palm_gap"]
+            lv = PASS if lo <= pg <= hi else (WARN if lo - 6 <= pg <= hi + 6 else FAIL)
+            add("손바닥-바닥", pg, "[%g,%g]" % (lo, hi), lv, "손 접지", "mm")
+        fg = hd.get("finger_gap_mm")
+        if fg is not None:
+            lo, hi = lim["finger_gap"]
+            lv = PASS if lo <= fg <= hi else (WARN if lo - 4 <= fg <= hi + 8 else FAIL)
+            add("손가락-바닥", fg, "[%g,%g]" % (lo, hi), lv, "손 접지", "mm")
+        pen = hd.get("finger_penetration_mm")
+        if pen is not None:
+            add("손가락이 바닥을 뚫음", pen, "≤ %g" % lim["finger_penetration_mm"],
+                PASS if pen <= lim["finger_penetration_mm"] else FAIL, "손 접지", "mm")
+        kt = hd.get("knuckle_tilt_deg")
+        if kt is not None:
+            add("손허리 수평(너클 선)", kt, "|≤%g|" % lim["palm_tilt_deg"],
+                PASS if abs(kt) <= lim["palm_tilt_deg"] else WARN, "손 접지", "°")
+
+    # ---------------- 접지: 발볼·발가락·뒤꿈치
+    ft = m.get("foot") or {}
+    if ft:
+        tg = ft.get("toe_gap_mm")
+        if tg is not None:
+            lo, hi = lim["toe_gap"]
+            lv = PASS if lo <= tg <= hi else (WARN if lo - 5 <= tg <= hi + 6 else FAIL)
+            add("발가락-바닥", tg, "[%g,%g]" % (lo, hi), lv, "발 접지", "mm")
+        bg = ft.get("ball_gap_mm")
+        if bg is not None:
+            lo, hi = lim["ball_gap"]
+            lv = PASS if lo <= bg <= hi else (WARN if lo - 6 <= bg <= hi + 7 else FAIL)
+            add("발볼-바닥", bg, "[%g,%g]" % (lo, hi), lv, "발 접지", "mm")
+        hl = ft.get("heel_lift_mm")
+        if hl is not None:
+            add("뒤꿈치 들림(발볼로 딛기)", hl, ">= %g" % lim["heel_lift_min"],
+                PASS if hl >= lim["heel_lift_min"] else FAIL, "발 접지", "mm")
+        fp = ft.get("foot_pitch_deg")
+        if fp is not None:
+            lo, hi = lim["foot_pitch"]
+            lv = PASS if lo <= fp <= hi else (WARN if lo - 8 <= fp <= hi + 8 else FAIL)
+            add("발 기울기(발목-발볼 선)", fp, "[%g,%g]" % (lo, hi), lv, "발 접지", "°")
+
+    # ---------------- 물리: CoM
+    cm = m.get("com") or {}
+    if "margin_mm" in cm:
+        v = float(cm["margin_mm"])
+        add("CoM 지지면 내부", v, ">= 0", PASS if v >= 0 else FAIL, "물리", "mm")
+        add("지지면 경계 여유", v, ">= 30", PASS if v >= 30 else WARN, "물리", "mm")
+    return out
+
+
 def _spine_prone(sp, intent=None):
     """엎드린 자세의 척추 항목 — 중립이면 굴곡·궁이 작아야, A(처짐)면 신전이 보여야."""
     out = []

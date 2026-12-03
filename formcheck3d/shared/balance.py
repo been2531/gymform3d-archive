@@ -346,11 +346,16 @@ def fk_supine(sk, spec):
     """누운 자세 FK — pose_v4(각도) → spine(척추 분배) → **root 회전(마지막)**.
 
     반환 pos 는 월드(m). 앵커는 Hips 이므로(강체 회전) 호출 쪽이 접지면까지 평행이동한다.
+
+    `toe_flat=True` 면 발가락(ToeBase)을 발(Foot)에 고정하지 않고 spec 의 `toe` 값을 그대로 쓴다.
+    엎드려 발끝으로 딛는 자세(푸시업)에서는 발등이 아니라 **발가락이 바닥에 평평하게** 놓여야 하므로
+    `toe = −root_pitch` 를 주고 이 플래그로 toe_follow 를 끈다(플랭크·벤치 등은 종전 그대로).
     """
     rig = SK._RigStub(sk.head)
     D = P4.solve(rig, spec)
     D = SP.apply(D, spec["torso"], profile=spec.get("profile", "neutral"))
-    D = P4.apply_root(D, spec.get("root_pitch", -90.0))
+    D = P4.apply_root(D, spec.get("root_pitch", -90.0),
+                      toe_follow=not bool(spec.get("toe_flat", False)))
     pos = rig.apply(D)
     return pos, D, rig
 
@@ -740,6 +745,201 @@ class ProneGeometry:
                                                         z=self.floor_z, n=8)
             q = np.asarray(c["points"][f"{s.lower()}_toe"], float)
             groups[f"{s.lower()}_toe"] = _pad_patch(q, r_m=0.030, z=self.floor_z, n=6)
+        com, segs, m_tot = self.sk.com(pos, body_mass_kg=self.body_mass_kg)
+        sup = CV.support_polygon(groups)
+        hull = [np.array(p) for p in sup["hull"]]
+        margin = float(CV.poly_signed_distance(float(com[0]), float(com[1]), hull) * 1000.0)
+        meas = P4.measure(out["rig"], D, sp)
+        spm = SP.measure(pos, sp["torso"])
+        return dict(spec=sp, pos=pos, D=D, rig=out["rig"], com=com, segs=segs, mass=m_tot,
+                    support=sup, patches=sup["patches"], com_ap_mm=-float(com[1]) * 1000.0,
+                    margin_mm=margin, contacts=c, body_line_deg=out["body_line_deg"],
+                    hip_height_mm=out["hip_height_mm"], spine=spm, meas=meas,
+                    knee_flexion=float(meas["Left"]["knee_flexion"]),
+                    hip_flexion=float(meas["Left"]["hip_flexion"]),
+                    elbow_flexion=float(meas["Left"]["elbow_flexion"]),
+                    shoulder_flexion=float(meas["Left"]["shoulder_flexion"]),
+                    torso=float(meas["torso_incline"]), shift=out["shift"])
+
+
+class PushupGeometry(ProneGeometry):
+    """푸시업 — **손바닥이 바닥에**, 발가락이 바닥에. 플랭크(ProneGeometry)는 아래팔 접지지만
+    푸시업은 손 접지다. 접지점만 바꾸고 나머지(몸통선·발끝·지지면)는 그대로 쓴다.
+
+        geo = BAL.PushupGeometry(sk)
+        out = geo.evaluate(spec)      # spec: pose_v4 각도 + elbow/arm_flex + hip
+
+    v2 (2026-12-03) — 손·발목·발끝을 "누가 봐도" 고친 세 가지
+      ㉠ **손목을 펴서 손바닥을 평평하게**: 종전에는 손(Hand) 축이 전완과 같은 평면 각
+         (flex+elbow+wrist)으로만 정해져, 손이 52° 아래로 꽂혔다. 손바닥 법선을 아래로
+         맞추려는 트위스트가 손 축과 수직이 아니어서 손가락이 바닥을 143 mm 뚫었다.
+         → `wrist = 90 + root_pitch − flex − elbow` 로 두어 **손 축을 월드 수평**에 놓는다
+         (손목 폄 ≈ 52°). 그러면 손바닥·손가락이 플랭크와 같은 자리(floor_flat)에 눕는다.
+      ㉡ **손바닥 접지 기준 = 손목 − 46 mm**: 메시 실측(06: 손목 45 mm 에서 손바닥 −0.9 mm).
+         종전 30 mm 는 살을 16 mm 파묻었다.
+      ㉢ **발가락을 펴서 발볼로 딛는다**: 종전에는 발가락이 발(Foot)에 강체로 묶여(toe_follow)
+         발등이 꺾인 채 발끝이 바닥을 53 mm 뚫었다. 푸시업은 발목 배굴곡으로 **발볼·발가락이
+         바닥에 평평**하고 뒤꿈치가 서야 한다 → `toe = −root_pitch`(발가락을 월드 수평으로) +
+         `toe_flat`(toe_follow 해제), 접지 기준은 ToeBase 관절 37.6 mm(메시 실측: 발가락이
+         평평할 때 관절에서 발바닥까지).
+    """
+
+    # 메시 실측 상수(2026-12-03, formcheck_rig): 손이 평평할 때 손목 관절 → 손바닥 살 46 mm,
+    # 발가락이 평평할 때 ToeBase 관절 → 발가락 살 46.9 mm(발끝을 몸 바깥으로 돌려 눕힌 뒤 메시 실측:
+    # 관절 37.6 mm 에서 발끝 살이 바닥을 −9.3 mm 뚫었다). 렌더가 매번 같은 값으로 잰다.
+    PALM_R_M = 0.046
+    TOE_FLAT_H_M = 0.0469
+
+    def __init__(self, sk=None, palm_r_m=None, toe_flat_h_m=None, **kw):
+        super().__init__(sk, **kw)
+        self.palm_r_m = float(self.PALM_R_M if palm_r_m is None else palm_r_m)
+        self.toe_flat_h_m = float(self.TOE_FLAT_H_M if toe_flat_h_m is None else toe_flat_h_m)
+
+    def hand_surface(self, pos, side="Left"):
+        """손바닥 표면 최저점 — 손목 관절 z 에서 손바닥 살 두께(palm_r) 만큼 아래."""
+        P = {k: np.asarray(v, float) for k, v in pos.items()}
+        z = float(P[f"{side}Hand"][2]) - self.palm_r_m
+        return dict(min_m=z - self.floor_z, gap_mm=round((z - self.floor_z) * 1000.0, 1),
+                    r_mm=round(self.palm_r_m * 1000.0, 1))
+
+    def contacts(self, pos, floor_z=None):
+        fz = self.floor_z if floor_z is None else float(floor_z)
+        P = {k: np.asarray(v, float) for k, v in pos.items()}
+        out, gaps = {}, {}
+        for s in ("Left", "Right"):
+            k = s.lower()
+            out[f"{k}_hand"] = P[f"{s}Hand"]
+            gaps[f"{k}_hand"] = round((float(P[f"{s}Hand"][2]) - self.palm_r_m - fz) * 1000.0, 2)
+            out[f"{k}_toe"] = P[f"{s}ToeBase"]
+            gaps[f"{k}_toe"] = round((float(P[f"{s}ToeBase"][2]) - fz) * 1000.0
+                                     - self.toe_flat_h_m * 1000.0, 1)
+        four = [gaps[k] for k in gaps]
+        return dict(points={k: [round(float(x), 4) for x in v] for k, v in out.items()},
+                    gaps_mm=gaps, forearm={}, n_in_contact=int(sum(1 for g in four if abs(g) <= 3.0)))
+
+    # ---------------------------------------------------------- 손·발가락을 바닥에 눕히는 각
+    @staticmethod
+    def wrist_for_flat_hand(spec, pitch):
+        """손 축(손목→손허리)이 **월드 수평**이 되는 손목 폄 각(도).
+
+        pose_v4 의 사슬은 손 축을 flex+elbow+wrist 하나의 평면 각으로 정한다. 월드 각은
+        α = (90 − root_pitch) + (flex+elbow+wrist) 이므로 α = 180(=앞 수평) 에서
+        wrist = 90 + root_pitch − flex − elbow. 52° 안팎 — 해부학적 손목 폄 범위(≤ 70°).
+        """
+        return 90.0 + float(pitch) - float(spec.get("arm_flex", 0.0)) - float(spec.get("elbow", 0.0))
+
+    @staticmethod
+    def palm_for_flat_hand(pitch):
+        """손바닥 법선 목표(몸통 좌표) — 월드 −Z(바닥) 를 root_pitch 로 되돌린 값."""
+        a = math.radians(float(pitch))
+        return [0.0, -math.sin(a), -math.cos(a)]
+
+    # ---------------------------------------------------------- 팔 사슬(3D) — 어깨 외전 45°
+    ARM_DEF = dict(abduct=42.0, ua_drop=6.0, fore_tilt=12.0, hand_out=0.050)
+
+    def arm_world_dirs(self, spec):
+        """팔 사슬의 **월드 방향** 목표 — 푸시업 하단의 해부 배치.
+
+        카탈로그 front: "팔꿈치는 몸통에서 약 45°, 뒤쪽". 옆에서 보면 위팔은 뒤·옆으로 빠지고
+        (거의 수평), 전완은 거의 수직으로 내려와 **손이 어깨 바로 아래(약간 뒤)** 에 온다.
+        종전 평면 사슬은 어깨 외전을 위팔·전완에 똑같이 걸어 손이 어깨보다 80 mm 앞(얼굴 아래)으로
+        나갔다 — 여기서는 위팔 외전과 전완 안쪽 기울기를 따로 줘서 손을 어깨 아래로 되돌린다.
+
+        반환: (위팔 방향, 전완 방향, 손 축 방향, 손목 폄 도) — 모두 월드.
+        """
+        d = dict(self.ARM_DEF)
+        d.update(spec.get("arm") or {})
+        H = self.sk.head
+        L1 = float(np.linalg.norm(np.asarray(H["LeftForeArm"]) - np.asarray(H["LeftArm"])))
+        L2 = float(np.linalg.norm(np.asarray(H["LeftHand"]) - np.asarray(H["LeftForeArm"])))
+        f = math.radians(float(d["abduct"]))
+        du = math.radians(-(90.0 - float(d["ua_drop"])))       # 위팔: 뒤·옆, 수평에서 ua_drop 만큼 아래
+        ua = np.array([math.sin(f), -math.sin(du) * math.cos(f), -math.cos(du) * math.cos(f)])
+        # 전완 횡성분: 손(손목)의 옆 오프셋이 hand_out 이 되도록 역산(팔꿈치는 옆으로 나가 있다)
+        lat_f = (float(d["hand_out"]) - L1 * math.sin(f)) / max(L2, 1e-6)
+        lat_f = float(max(-0.95, min(0.95, lat_f)))
+        ff = math.asin(lat_f)
+        df = math.radians(float(d["fore_tilt"]))               # 전완: 수직에서 앞으로 fore_tilt
+        fa = np.array([lat_f, -math.sin(df) * math.cos(ff), -math.cos(df) * math.cos(ff)])
+        hand = np.array([0.0, -1.0, 0.0])                      # 손 축 = 월드 수평 앞 (손바닥이 눕는다)
+        wrist = 90.0 - float(d["fore_tilt"])                   # 전완-손 사이 각
+        return ua, fa, hand, wrist
+
+    @staticmethod
+    def _to_body(v, pitch):
+        """월드 방향 → 몸통 좌표. apply_root 가 left-multiply(R) 이므로 역은 R^T.
+
+        R = Rx(pitch): world_y = c·body_y − s·body_z, world_z = s·body_y + c·body_z
+        ⇒ body_y = c·world_y + s·world_z, body_z = −s·world_y + c·world_z
+        (검산: palm_for_flat_hand 가 월드 −Z → [0, −sin p, −cos p] 를 준다)
+        """
+        a = math.radians(float(pitch))
+        c, s = math.cos(a), math.sin(a)
+        v = np.asarray(v, float)
+        return [float(v[0]), float(c * v[1] + s * v[2]), float(-s * v[1] + c * v[2])]
+
+    def place(self, spec, pitch_lo=45.0, pitch_hi=100.0, iters=22):
+        """root pitch 를 풀어 **손바닥·발가락**을 동시에 바닥에 앉힌다.
+
+        매 시도마다 pitch 에 맞춰 ㉠ 손목(손 축 수평) · ㉡ 손바닥 법선(월드 아래) ·
+        ㉢ 발가락(toe = −pitch, 월드 수평) 을 다시 준다 — 세 값이 pitch 에 종속이라
+        이분법 안에서 같이 갱신하지 않으면 해가 손·발 각도와 어긋난다.
+        """
+        sp = dict(spec)
+        lo, hi = float(pitch_lo), float(pitch_hi)
+        use_arm = bool(sp.get("arm"))
+
+        def dressed(pitch):
+            s2 = dict(sp, root_pitch=float(pitch), toe_flat=True,
+                      toe=-float(pitch))
+            if s2.get("ground", "floor_flat") == "floor_flat":
+                s2["palm"] = self.palm_for_flat_hand(pitch)
+            if s2.get("wrist_free", True):
+                s2["wrist"] = self.wrist_for_flat_hand(s2, pitch)
+            if use_arm:
+                ua, fa, hand, wrist = self.arm_world_dirs(sp)
+                s2["ua_dir"] = self._to_body(ua, pitch)
+                s2["fa_dir"] = self._to_body(fa, pitch)
+                s2["hand_dir"] = self._to_body(hand, pitch)
+                s2["wrist"] = float(wrist)
+            return s2
+
+        def run(pitch):
+            s2 = dressed(pitch)
+            pos, D, rig = fk_supine(self.sk, s2)
+            dz = -float(np.mean([self.hand_surface(pos, side=s)["min_m"] for s in ("Left", "Right")]))
+            pos = {k: np.asarray(v, float) + np.array([0.0, 0.0, dz]) for k, v in pos.items()}
+            return pos, D, rig, dz, self.contacts(pos), s2
+
+        for _ in range(int(iters)):
+            mid = 0.5 * (lo + hi)
+            pos, D, rig, dz, c, s2 = run(mid)
+            toes = 0.5 * (c["gaps_mm"]["left_toe"] + c["gaps_mm"]["right_toe"])
+            if abs(toes) < 0.2:
+                break
+            if toes < 0:          # 발끝이 바닥 아래 → 몸을 더 세운다
+                lo = mid
+            else:
+                hi = mid
+        sp = dict(s2)
+        sp["root_pitch"] = float(mid)
+        sp["_shift"] = [0.0, 0.0, float(dz)]
+        rig.pos = pos
+        return dict(spec=sp, pos=pos, D=D, rig=rig, shift=[0.0, 0.0, float(dz)],
+                    contacts=c, body_line_deg=self.body_line_deg(pos),
+                    hip_height_mm=self.hip_height_mm(pos))
+
+    def evaluate(self, spec, extra_checks=None):
+        out = self.place(spec)
+        sp, pos, D = out["spec"], out["pos"], out["D"]
+        c = out["contacts"]
+        groups = {}
+        for s in ("Left", "Right"):
+            k = s.lower()
+            groups[f"{k}_hand"] = _pad_patch(np.asarray(c["points"][f"{k}_hand"], float)[:2].tolist() + [0.0],
+                                             r_m=0.045, z=self.floor_z, n=8)
+            q = np.asarray(c["points"][f"{k}_toe"], float)
+            groups[f"{k}_toe"] = _pad_patch(q, r_m=0.030, z=self.floor_z, n=6)
         com, segs, m_tot = self.sk.com(pos, body_mass_kg=self.body_mass_kg)
         sup = CV.support_polygon(groups)
         hull = [np.array(p) for p in sup["hull"]]

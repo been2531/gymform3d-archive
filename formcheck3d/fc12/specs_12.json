@@ -1,0 +1,88 @@
+{
+ "12B": {
+  "torso": 0.0,
+  "head": -4.0,
+  "arm_flex": -14.0,
+  "arm_abd": 26.0,
+  "elbow": 18.0,
+  "wrist": 0.0,
+  "ankle": 90.0,
+  "toe": 0.0,
+  "pelvis": 0.0,
+  "leg_out": 10.0,
+  "shin_out": 6.0,
+  "foot_yaw": 6.0,
+  "fingers": "bar_grip",
+  "palm": [
+   0.0,
+   -0.2,
+   -1.0
+  ],
+  "profile": "neutral",
+  "root_pitch": -90.0,
+  "bar_kind": "olympic",
+  "plates_kg": [
+   5,
+   5
+  ],
+  "exercise": "hip_thrust",
+  "support_mode": "bench_5pt",
+  "body_mass_kg": 75.0,
+  "id": "12B",
+  "variant": "B",
+  "label": "RIBS DOWN",
+  "hip": -14.0,
+  "shin": 68.0,
+  "hl": {
+   "red": [],
+   "green": [
+    "GLUTES",
+    "Left_HAMSTRINGS",
+    "Right_HAMSTRINGS"
+   ]
+  },
+  "bar_y_off_m": 0.0
+ },
+ "12A": {
+  "torso": -12.0,
+  "head": -4.0,
+  "arm_flex": -14.0,
+  "arm_abd": 26.0,
+  "elbow": 18.0,
+  "wrist": 0.0,
+  "ankle": 90.0,
+  "toe": 0.0,
+  "pelvis": 0.0,
+  "leg_out": 10.0,
+  "shin_out": 6.0,
+  "foot_yaw": 6.0,
+  "fingers": "bar_grip",
+  "palm": [
+   0.0,
+   -0.2,
+   -1.0
+  ],
+  "profile": "neutral",
+  "root_pitch": -90.0,
+  "bar_kind": "olympic",
+  "plates_kg": [
+   5,
+   5
+  ],
+  "exercise": "hip_thrust",
+  "support_mode": "bench_5pt",
+  "body_mass_kg": 75.0,
+  "id": "12A",
+  "variant": "A",
+  "label": "RIBS FLARED",
+  "hip": -14.0,
+  "shin": 68.0,
+  "hl": {
+   "red": [
+    "ERECTOR_SPINAE"
+   ],
+   "green": []
+  },
+  "bar_y_off_m": 0.0
+ }
+}

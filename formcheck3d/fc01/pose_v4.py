@@ -113,6 +113,17 @@ def solve(rig, spec):
             return _n(np.array([lat, -math.sin(r), -math.cos(r)]))
 
         u_t, f_t, h_t = dir_at(flex), dir_at(flex + el), dir_at(flex + el + wr)
+        # rev.5 — 3D 팔 사슬(푸시업 하단): 위팔·전완·손의 방향을 **몸통 좌표 단위벡터**로 직접
+        # 받는다. 평면 사슬(dir_at)은 어깨 외전이 위팔·전완에 똑같이 걸려, 팔꿈치를 옆 45°로
+        # 빼면서 손을 어깨 아래에 둘 수 없다(손이 어깨 밖으로 밀린다). 키가 없으면 종전 그대로라
+        # 01~12 기존 스펙은 완전 불변. 변환(월드 목표 → 몸통 좌표)은 부르는 쪽이 한다.
+        # x 성분은 **가쪽(+) 규약** — 변마다 부호를 뒤집어 좌·우가 대칭이 된다(손 축은 x=0 이라 불변).
+        if "ua_dir" in spec:
+            u_t = _n(np.array([float(spec["ua_dir"][0]) * sg] + list(spec["ua_dir"][1:]), float))
+        if "fa_dir" in spec:
+            f_t = _n(np.array([float(spec["fa_dir"][0]) * sg] + list(spec["fa_dir"][1:]), float))
+        if "hand_dir" in spec:
+            h_t = _n(np.array([float(spec["hand_dir"][0]) * sg] + list(spec["hand_dir"][1:]), float))
         D[f"{s}Arm"] = PB.q_from_two(u_rest, u_t)
         Df = PB.q_from_two(f_rest, f_t)
         Dh = PB.q_from_two(h_rest, h_t)
@@ -137,7 +148,10 @@ def solve(rig, spec):
                 Df = PB.q_mul(PB.rq(math.degrees(ang) * share, _n(f_t)), Df)
         # hand_roll — 손바닥 법선 정렬 뒤 **추가 트위스트**(도). 손허리(너클 선) 기울기를 맞출 때 쓴다:
         # 바닥에 놓인 손(플랭크)에서 손바닥은 평평한데 손가락 줄이 기울어 있으면 이 값으로 돌린다.
-        roll_extra = g("hand_roll")
+        # 회전축 h_t 가 변마다 좌우 반전(lat = sg·sin)이라 같은 +값은 두 손을 **반대로** 기울인다
+        # (실측: 플랭크 오른손 너클 기울기 36.5°·새끼 −28.7 mm 관통). 그래서 변별 값 `hand_roll_L/R`
+        # 을 받는다 — 없으면 종전처럼 공통값(기존 스펙 완전 불변).
+        roll_extra = float(spec.get(f"hand_roll_{sfx}", spec.get("hand_roll", 0.0)))
         if abs(roll_extra) > 1e-9:
             Dh = PB.q_mul(PB.rq(roll_extra, ax), Dh)
         D[f"{s}ForeArm"] = Df

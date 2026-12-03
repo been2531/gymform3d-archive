@@ -1,0 +1,92 @@
+{
+ "10B": {
+  "torso": 5.0,
+  "head": -3.0,
+  "arm_flex": 8.0,
+  "arm_abd": 8.0,
+  "elbow": 12.0,
+  "wrist": 0.0,
+  "toe": 0.0,
+  "pelvis": 0.0,
+  "leg_out": 4.0,
+  "shin_out": 4.0,
+  "foot_yaw": 4.0,
+  "fingers": "relaxed_open",
+  "palm": [
+   0.0,
+   0.0,
+   -1.0
+  ],
+  "profile": "neutral",
+  "support_mode": "split_stance",
+  "body_mass_kg": 75.0,
+  "exercise": "lunge_step",
+  "id": "10B",
+  "variant": "B",
+  "label": "STACKED KNEE",
+  "hip_L": 88.0,
+  "shin_L": 2.0,
+  "ankle_L": 0.0,
+  "hip_R": -12.0,
+  "shin_R": 88.0,
+  "ankle_R": 35.0,
+  "foot_yaw_R": 8.0,
+  "hl": {
+   "red": [],
+   "green": [
+    "Left_QUADS",
+    "Right_QUADS",
+    "GLUTES"
+   ]
+  },
+  "floor_ref": "front_foot"
+ },
+ "10A": {
+  "torso": 5.0,
+  "head": -3.0,
+  "arm_flex": 8.0,
+  "arm_abd": 8.0,
+  "elbow": 12.0,
+  "wrist": 0.0,
+  "toe": 0.0,
+  "pelvis": 0.0,
+  "leg_out": 4.0,
+  "shin_out": 4.0,
+  "foot_yaw": 4.0,
+  "fingers": "relaxed_open",
+  "palm": [
+   0.0,
+   0.0,
+   -1.0
+  ],
+  "profile": "neutral",
+  "support_mode": "split_stance",
+  "body_mass_kg": 75.0,
+  "exercise": "lunge_step",
+  "id": "10A",
+  "variant": "A",
+  "label": "KNEE PAST TOES",
+  "hip_L": 60.0,
+  "shin_L": 31.5,
+  "ankle_L": 0.0,
+  "hip_R": -12.0,
+  "shin_R": 78.0,
+  "ankle_R": 35.0,
+  "foot_yaw_R": 8.0,
+  "hl": {
+   "red": [
+    "Left_PATELLAR",
+    "Right_PATELLAR",
+    "Left_KNEE",
+    "Right_KNEE"
+   ],
+   "green": []
+  },
+  "_shift": [
+   0.0,
+   -0.18,
+   0.0
+  ],
+  "floor_ref": "front_foot"
+ }
+}
