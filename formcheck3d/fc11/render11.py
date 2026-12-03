@@ -367,7 +367,7 @@ elif tag == "foot":
     fid = vgroup(["LeftFoot", "LeftToeBase"])
     P = co[fid]
     pts2 = list(P) + [np.array([p[0], p[1], 0.0]) for p in P[::6]]
-    fit_camera(pts2, 12.0, 10.0, W, H, margin=0.14)
+    fit_camera(pts2, 0.0, 6.0, W, H, margin=0.09)
 else:
     raise SystemExit("unknown tag " + tag)
 
