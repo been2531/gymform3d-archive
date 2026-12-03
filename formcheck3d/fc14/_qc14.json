@@ -1,0 +1,106 @@
+{
+ "qc": {
+  "14A": {
+   "verdict": "PASS",
+   "fails": [],
+   "checks": [
+    {
+     "name": "턱–바 거리(-130~-60 mm)",
+     "value": -95.0,
+     "limit": "[-130,-60]",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "mm"
+    },
+    {
+     "name": "팔꿈치 굴곡(115~140°)",
+     "value": 137.2,
+     "limit": "band",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "°"
+    },
+    {
+     "name": "손목 오차(< 2 mm)",
+     "value": 0.0,
+     "limit": "< 2",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "mm"
+    },
+    {
+     "name": "매달림(발이 바닥에서 뜸)",
+     "value": 0.8,
+     "limit": "> 150",
+     "level": "PASS",
+     "ok": true,
+     "group": "접지",
+     "unit": "m"
+    },
+    {
+     "name": "몸통 수직(|≤6°|)",
+     "value": -1.6,
+     "limit": "±6",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "°"
+    }
+   ]
+  },
+  "14B": {
+   "verdict": "PASS",
+   "fails": [],
+   "checks": [
+    {
+     "name": "턱–바 거리(15~60 mm)",
+     "value": 35.0,
+     "limit": "[15,60]",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "mm"
+    },
+    {
+     "name": "팔꿈치 굴곡(140~165°)",
+     "value": 153.2,
+     "limit": "band",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "°"
+    },
+    {
+     "name": "손목 오차(< 2 mm)",
+     "value": 0.0,
+     "limit": "< 2",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "mm"
+    },
+    {
+     "name": "매달림(발이 바닥에서 뜸)",
+     "value": 0.9,
+     "limit": "> 150",
+     "level": "PASS",
+     "ok": true,
+     "group": "접지",
+     "unit": "m"
+    },
+    {
+     "name": "몸통 수직(|≤6°|)",
+     "value": -1.6,
+     "limit": "±6",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "°"
+    }
+   ]
+  }
+ }
+}

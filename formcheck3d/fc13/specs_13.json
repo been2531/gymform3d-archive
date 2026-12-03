@@ -1,0 +1,280 @@
+{
+ "13A": {
+  "spec": {
+   "hip": 2.0,
+   "shin": 2.0,
+   "torso": 3.0,
+   "head": 0.0,
+   "arm_flex": 0.0,
+   "arm_abd": 3.0,
+   "elbow": 8.0,
+   "wrist": 0.0,
+   "ankle": 5.0,
+   "toe": 0.0,
+   "leg_out": 8.0,
+   "shin_out": 8.0,
+   "foot_yaw": 5.0,
+   "fingers": "relaxed_open",
+   "body_mass_kg": 75.0,
+   "support_mode": "forefoot",
+   "profile": "neutral",
+   "ground": "floor_flat",
+   "exercise": "calf_raise",
+   "root_pitch": 0.0,
+   "ankle_R": 3.0,
+   "shin_R": -4.0,
+   "level_gap_mm": 4.27,
+   "id": "13A",
+   "variant": "A",
+   "label": "PARTIAL ROM",
+   "hl": {
+    "red": [
+     "Left_ACHILLES",
+     "Right_ACHILLES",
+     "Left_CALF",
+     "Right_CALF"
+    ],
+    "green": []
+   },
+   "plantar_deg": 4.0,
+   "heel_mm": 13.0
+  },
+  "measured": {
+   "plantar_deg": 4.0,
+   "heel_mm": 13.0,
+   "toe_mm": 5.15,
+   "ankle_mm": 134.15,
+   "knee_flexion": 4.0,
+   "torso": 1.2,
+   "margin_mm": -65.1,
+   "com_ap_mm": 0.2,
+   "support_ap_mm": [
+    24.2,
+    170.9
+   ],
+   "per_side": {
+    "Left": {
+     "heel_mm": 13.6,
+     "toe_mm": 3.0,
+     "ball_mm": 3.1,
+     "ankle_mm": 131.9,
+     "plantar_deg": 5.0
+    },
+    "Right": {
+     "heel_mm": 12.4,
+     "toe_mm": 7.3,
+     "ball_mm": 6.1,
+     "ankle_mm": 136.4,
+     "plantar_deg": 3.0
+    }
+   }
+  },
+  "qc": {
+   "verdict": "PASS",
+   "fails": [],
+   "checks": [
+    {
+     "name": "발목 폄(4~8°)",
+     "value": 4.0,
+     "limit": "[4,8]",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "°"
+    },
+    {
+     "name": "뒤꿈치 높이(8~14 mm)",
+     "value": 13.0,
+     "limit": "[8,14]",
+     "level": "PASS",
+     "ok": true,
+     "group": "접지",
+     "unit": "mm"
+    },
+    {
+     "name": "발끝 접지(±6 mm)",
+     "value": 5.2,
+     "limit": "±6",
+     "level": "PASS",
+     "ok": true,
+     "group": "접지",
+     "unit": "mm"
+    },
+    {
+     "name": "발허리 높이(참고)",
+     "value": 4.6,
+     "limit": "참고",
+     "level": "PASS",
+     "ok": true,
+     "group": "접지",
+     "unit": "mm"
+    },
+    {
+     "name": "무릎 굴곡(0~8°)",
+     "value": 4.0,
+     "limit": "[0,8]",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "°"
+    },
+    {
+     "name": "몸통 수직(|≤6°|)",
+     "value": 1.2,
+     "limit": "±6",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "°"
+    },
+    {
+     "name": "CoM(참고 · 리그 보정)",
+     "value": -65.1,
+     "limit": "참고",
+     "level": "PASS",
+     "ok": true,
+     "group": "CoM",
+     "unit": "mm"
+    }
+   ]
+  }
+ },
+ "13B": {
+  "spec": {
+   "hip": 2.0,
+   "shin": 2.0,
+   "torso": 3.0,
+   "head": 0.0,
+   "arm_flex": 0.0,
+   "arm_abd": 3.0,
+   "elbow": 8.0,
+   "wrist": 0.0,
+   "ankle": 41.5,
+   "toe": 0.0,
+   "leg_out": 8.0,
+   "shin_out": 8.0,
+   "foot_yaw": 5.0,
+   "fingers": "relaxed_open",
+   "body_mass_kg": 75.0,
+   "support_mode": "forefoot",
+   "profile": "neutral",
+   "ground": "floor_flat",
+   "exercise": "calf_raise",
+   "root_pitch": 0.0,
+   "ankle_R": 39.5,
+   "shin_R": -4.0,
+   "level_gap_mm": 2.43,
+   "id": "13B",
+   "variant": "B",
+   "label": "FULL ROM",
+   "hl": {
+    "red": [],
+    "green": [
+     "Left_CALF",
+     "Right_CALF"
+    ]
+   },
+   "plantar_deg": 40.6,
+   "heel_mm": 110.5
+  },
+  "measured": {
+   "plantar_deg": 40.6,
+   "heel_mm": 110.5,
+   "toe_mm": 4.2,
+   "ankle_mm": 171.85,
+   "knee_flexion": 4.0,
+   "torso": 1.2,
+   "margin_mm": -14.8,
+   "com_ap_mm": -0.9,
+   "support_ap_mm": [
+    -7.1,
+    135.9
+   ],
+   "per_side": {
+    "Left": {
+     "heel_mm": 111.6,
+     "toe_mm": 3.0,
+     "ball_mm": 31.9,
+     "ankle_mm": 169.6,
+     "plantar_deg": 41.6
+    },
+    "Right": {
+     "heel_mm": 109.4,
+     "toe_mm": 5.4,
+     "ball_mm": 32.7,
+     "ankle_mm": 174.1,
+     "plantar_deg": 39.6
+    }
+   }
+  },
+  "qc": {
+   "verdict": "PASS",
+   "fails": [],
+   "checks": [
+    {
+     "name": "발목 폄(38~45°)",
+     "value": 40.6,
+     "limit": "[38,45]",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "°"
+    },
+    {
+     "name": "뒤꿈치 높이(90~130 mm)",
+     "value": 110.5,
+     "limit": "[90,130]",
+     "level": "PASS",
+     "ok": true,
+     "group": "접지",
+     "unit": "mm"
+    },
+    {
+     "name": "발끝 접지(±6 mm)",
+     "value": 4.2,
+     "limit": "±6",
+     "level": "PASS",
+     "ok": true,
+     "group": "접지",
+     "unit": "mm"
+    },
+    {
+     "name": "발허리 높이(참고)",
+     "value": 32.3,
+     "limit": "참고",
+     "level": "PASS",
+     "ok": true,
+     "group": "접지",
+     "unit": "mm"
+    },
+    {
+     "name": "무릎 굴곡(0~8°)",
+     "value": 4.0,
+     "limit": "[0,8]",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "°"
+    },
+    {
+     "name": "몸통 수직(|≤6°|)",
+     "value": 1.2,
+     "limit": "±6",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "°"
+    },
+    {
+     "name": "CoM(참고 · 리그 보정)",
+     "value": -14.8,
+     "limit": "참고",
+     "level": "PASS",
+     "ok": true,
+     "group": "CoM",
+     "unit": "mm"
+    }
+   ]
+  }
+ }
+}

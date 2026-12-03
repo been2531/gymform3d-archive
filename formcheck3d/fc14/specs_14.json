@@ -1,0 +1,260 @@
+{
+ "14A": {
+  "spec": {
+   "hip": 12.0,
+   "shin": 8.0,
+   "torso": 0.0,
+   "head": -4.0,
+   "arm_flex": 0.0,
+   "arm_abd": 6.0,
+   "elbow": 0.0,
+   "wrist": 0.0,
+   "leg_out": 6.0,
+   "shin_out": 6.0,
+   "foot_yaw": 5.0,
+   "ankle": -8.0,
+   "toe": 0.0,
+   "fingers": "bar_grip",
+   "finger_scale": 0.95,
+   "body_mass_kg": 75.0,
+   "profile": "neutral",
+   "root_pitch": 0.0,
+   "grip_width_mm": 600.0,
+   "bar_z_m": 2.4,
+   "bar_y": 0.0,
+   "_shift": [
+    0.0,
+    0.0,
+    0.7204322904311267
+   ],
+   "ua_dir": [
+    0.9575208658702148,
+    -0.2420060885527574,
+    -0.15680192766497725
+   ],
+   "fa_dir": [
+    -0.5631582578287518,
+    0.3076410402065465,
+    0.7669483470300821
+   ],
+   "hand_dir": [
+    0.0,
+    -0.18,
+    0.98
+   ],
+   "palm": [
+    0.0,
+    -1.0,
+    0.12
+   ],
+   "id": "14A",
+   "variant": "A",
+   "label": "CHIN BELOW BAR",
+   "hl": {
+    "red": [
+     "LATS",
+     "BICEPS"
+    ],
+    "green": []
+   },
+   "chin_to_bar_mm": -95.0,
+   "elbow_deg": 137.2
+  },
+  "measured": {
+   "chin_to_bar_mm": -95.0,
+   "chin_z_mm": 2305.0,
+   "elbow_flexion": 137.2,
+   "shoulder_to_bar_mm": -234.1,
+   "shoulder_z_mm": 2165.9,
+   "foot_clearance_mm": 785.1,
+   "torso": -1.6,
+   "wrist_mm": [
+    300.0,
+    35.0,
+    2318.0
+   ],
+   "wrist_err_mm": 0.0,
+   "grip_width_mm": 611.5
+  },
+  "qc": {
+   "verdict": "PASS",
+   "fails": [],
+   "checks": [
+    {
+     "name": "턱–바 거리(-130~-60 mm)",
+     "value": -95.0,
+     "limit": "[-130,-60]",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "mm"
+    },
+    {
+     "name": "팔꿈치 굴곡(115~140°)",
+     "value": 137.2,
+     "limit": "band",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "°"
+    },
+    {
+     "name": "손목 오차(< 2 mm)",
+     "value": 0.0,
+     "limit": "< 2",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "mm"
+    },
+    {
+     "name": "매달림(발이 바닥에서 뜸)",
+     "value": 0.8,
+     "limit": "> 150",
+     "level": "PASS",
+     "ok": true,
+     "group": "접지",
+     "unit": "m"
+    },
+    {
+     "name": "몸통 수직(|≤6°|)",
+     "value": -1.6,
+     "limit": "±6",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "°"
+    }
+   ]
+  }
+ },
+ "14B": {
+  "spec": {
+   "hip": 12.0,
+   "shin": 8.0,
+   "torso": 0.0,
+   "head": -4.0,
+   "arm_flex": 0.0,
+   "arm_abd": 6.0,
+   "elbow": 0.0,
+   "wrist": 0.0,
+   "leg_out": 6.0,
+   "shin_out": 6.0,
+   "foot_yaw": 5.0,
+   "ankle": -8.0,
+   "toe": 0.0,
+   "fingers": "bar_grip",
+   "finger_scale": 0.95,
+   "body_mass_kg": 75.0,
+   "profile": "neutral",
+   "root_pitch": 0.0,
+   "grip_width_mm": 600.0,
+   "bar_z_m": 2.4,
+   "bar_y": 0.0,
+   "_shift": [
+    0.0,
+    0.0,
+    0.850432290431127
+   ],
+   "ua_dir": [
+    0.5834458689137378,
+    -0.26351626628606195,
+    -0.7682122723850813
+   ],
+   "fa_dir": [
+    -0.15496029119419447,
+    0.3311133676385357,
+    0.9307799127163924
+   ],
+   "hand_dir": [
+    0.0,
+    -0.18,
+    0.98
+   ],
+   "palm": [
+    0.0,
+    -1.0,
+    0.12
+   ],
+   "id": "14B",
+   "variant": "B",
+   "label": "CHIN OVER BAR",
+   "hl": {
+    "red": [],
+    "green": [
+     "LATS",
+     "BICEPS"
+    ]
+   },
+   "chin_to_bar_mm": 35.0,
+   "elbow_deg": 153.2
+  },
+  "measured": {
+   "chin_to_bar_mm": 35.0,
+   "chin_z_mm": 2435.0,
+   "elbow_flexion": 153.2,
+   "shoulder_to_bar_mm": -104.1,
+   "shoulder_z_mm": 2295.9,
+   "foot_clearance_mm": 915.1,
+   "torso": -1.6,
+   "wrist_mm": [
+    300.0,
+    35.0,
+    2318.0
+   ],
+   "wrist_err_mm": 0.0,
+   "grip_width_mm": 607.5
+  },
+  "qc": {
+   "verdict": "PASS",
+   "fails": [],
+   "checks": [
+    {
+     "name": "턱–바 거리(15~60 mm)",
+     "value": 35.0,
+     "limit": "[15,60]",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "mm"
+    },
+    {
+     "name": "팔꿈치 굴곡(140~165°)",
+     "value": 153.2,
+     "limit": "band",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "°"
+    },
+    {
+     "name": "손목 오차(< 2 mm)",
+     "value": 0.0,
+     "limit": "< 2",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "mm"
+    },
+    {
+     "name": "매달림(발이 바닥에서 뜸)",
+     "value": 0.9,
+     "limit": "> 150",
+     "level": "PASS",
+     "ok": true,
+     "group": "접지",
+     "unit": "m"
+    },
+    {
+     "name": "몸통 수직(|≤6°|)",
+     "value": -1.6,
+     "limit": "±6",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "°"
+    }
+   ]
+  }
+ }
+}

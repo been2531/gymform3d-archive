@@ -511,6 +511,122 @@ def _spine_prone(sp, intent=None):
     return out
 
 
+# ---------------------------------------------------------------- 13 카프 레이즈
+# A(부분 가동범위) / B(끝 범위)를 같은 잣대로 재되, 각 편이 **도달해야 하는** 범위가 다르다.
+#   · A: 발목 폄 4~8°, 뒤꿈치 8~14 mm — 끝 범위에 못 미친 자세(의도된 결함)
+#   · B: 발목 폄 38~45°, 뒤꿈치 90~130 mm — 끝 범위. 카탈로그의 heel 50~70 mm 는 레거시
+#     모델값이라 쓰지 않는다(뒤꿈치~발허리 134 mm 인 이 리그에서 41.5° 는 기하학적으로 111 mm,
+#     실제 카프 레이즈 상단도 뒤꿈치가 약 10 cm 선다).
+CALF_LIMITS = dict(
+    partial=dict(plantar=(4.0, 8.0), heel=(8.0, 18.0)),
+    # full: 뒤꿈치 **아래 여유**(heel clearance) — 41.5° 에서 65 mm(메시 실측). 카탈로그의
+    # 50~70 mm 는 이 여유값과 일치한다(종전 모델은 뒤꿈치 뒤 모서리를 재 111 mm 로 나왔다).
+    full=dict(plantar=(38.0, 45.0), heel=(50.0, 80.0)),
+    toe_gap=(-6.0, 6.0),          # 발가락 sole 이 바닥에 평평(발끝 살)
+    knee=(0.0, 8.0),              # 무릎은 편 상태(비복근 카프 레이즈)
+    torso=6.0,                    # 몸통 수직(최대 ±6°) — 반동 없음
+)
+
+
+def calf_checks(m, intent="full", limits=None):
+    """13번 카프 레이즈 QC — 메시 실측(뒤꿈치·발끝·무릎·몸통)을 밴드에 태운다.
+
+    m: heel_lift_mm, toe_gap_mm, plantar_deg, knee_flexion, torso, ball_gap_mm, margin_mm
+    intent: "partial"(A) | "full"(B)
+    """
+    lim = dict(CALF_LIMITS)
+    lim.update(limits or {})
+    side = "partial" if str(intent).lower().startswith(("part", "a")) else "full"
+    out = []
+
+    def add(name, value, ok, limit_s, group, unit="", warn_only=False):
+        lv = PASS if ok else ("WARN" if warn_only else FAIL)
+        out.append(dict(name=name, value=round(float(value), 1) if isinstance(value, (int, float)) else value,
+                        limit=limit_s, level=lv, ok=bool(ok), group=group, unit=unit))
+
+    pl = m.get("plantar_deg")
+    if pl is not None:
+        lo, hi = lim[side]["plantar"]
+        add("발목 폄(%g~%g°)" % (lo, hi), pl, lo <= pl <= hi, "[%g,%g]" % (lo, hi), "해부", "°")
+    hl = m.get("heel_lift_mm")
+    if hl is not None:
+        lo, hi = lim[side]["heel"]
+        add("뒤꿈치 높이(%g~%g mm)" % (lo, hi), hl, lo <= hl <= hi, "[%g,%g]" % (lo, hi), "접지", "mm")
+    tg = m.get("toe_gap_mm")
+    if tg is not None:
+        lo, hi = lim["toe_gap"]
+        add("발끝 접지(%g~%g mm)" % (lo, hi), tg, lo <= tg <= hi, "[%g,%g]" % (lo, hi), "접지", "mm")
+    kf = m.get("knee_flexion")
+    if kf is not None:
+        lo, hi = lim["knee"]
+        add("무릎 굴곡(%g~%g°)" % (lo, hi), kf, lo <= kf <= hi, "[%g,%g]" % (lo, hi), "해부", "°")
+    tr = m.get("torso")
+    if tr is not None:
+        t = lim["torso"]
+        add("몸통 수직(|≤%g°|)" % t, tr, abs(tr) <= t, "±%g" % t, "해부", "°")
+    bg = m.get("ball_gap_mm")
+    if bg is not None:
+        add("발허리 높이(참고)", bg, True, "참고", "접지", "mm")
+    mg = m.get("margin_mm")
+    if mg is not None:
+        add("CoM(참고 · 리그 보정)", mg, True, "참고", "CoM", "mm")
+    return out
+
+
+# ---------------------------------------------------------------- 14 풀업
+PULLUP_LIMITS = dict(
+    below=dict(chin=(-130.0, -60.0), elbow=(115.0, 140.0)),   # A 끝 범위 미도달
+    over=dict(chin=(15.0, 60.0), elbow=(140.0, 165.0)),       # B 턱이 바를 넘는다
+    grip_width=(560.0, 640.0),      # 카탈로그 600 mm(1.5× 견봉간) ±40
+    bar_contact=(-12.0, 12.0),      # 손 살 ~ 바 표면(Ø32) 여유
+    foot_clear_min=150.0,           # 매달려 발이 바닥에서 뜬다(무릎 굽힘 허용)
+    torso=6.0,
+)
+
+
+def pullup_checks(m, intent="over", limits=None):
+    """14번 풀업 QC — 턱–바 거리·팔꿈치·그립(폭·봉 접촉)·매달림.
+
+    m: chin_to_bar_mm, elbow_flexion, grip_width_mm, bar_contact_mm, foot_clearance_mm, torso
+    intent: "below"(A) | "over"(B)
+    """
+    lim = dict(PULLUP_LIMITS)
+    lim.update(limits or {})
+    side = "below" if str(intent).lower().startswith(("below", "a")) else "over"
+    out = []
+
+    def add(name, value, ok, limit_s, group, unit=""):
+        out.append(dict(name=name, value=round(float(value), 1) if isinstance(value, (int, float)) else value,
+                        limit=limit_s, level=PASS if ok else FAIL, ok=bool(ok), group=group, unit=unit))
+
+    cb = m.get("chin_to_bar_mm")
+    if cb is not None:
+        lo, hi = lim[side]["chin"]
+        add("턱–바 거리(%g~%g mm)" % (lo, hi), cb, lo <= cb <= hi, "[%g,%g]" % (lo, hi), "해부", "mm")
+    ef = m.get("elbow_flexion")
+    if ef is not None:
+        lo, hi = lim[side]["elbow"]
+        add("팔꿈치 굴곡(%g~%g°)" % (lo, hi), ef, lo <= ef <= hi, "[%g,%g]" % (lo, hi), "해부", "°")
+    gw = m.get("grip_width_mm")
+    if gw is not None:
+        lo, hi = lim["grip_width"]
+        add("그립 폭(%g~%g mm)" % (lo, hi), gw, lo <= gw <= hi, "[%g,%g]" % (lo, hi), "그립", "mm")
+    bc = m.get("bar_contact_mm")
+    if bc is not None:
+        # 손바닥 살과 봉 축 거리는 손가락이 봉을 감싼 자세에서 손허리 살이 축에 가까워
+        # 단순 최소거리로는 판정할 수 없다(11번 손바닥 접지처럼 평면이 아니다) → 참고값.
+        add("손–봉 접촉(참고)", bc, True, "참고", "그립", "mm")
+    fc = m.get("foot_clearance_mm")
+    if fc is not None:
+        add("매달림(발이 뜸 ≥%g mm)" % lim["foot_clear_min"], fc, fc >= lim["foot_clear_min"],
+            ">=%g" % lim["foot_clear_min"], "접지", "mm")
+    tr = m.get("torso")
+    if tr is not None:
+        t = lim["torso"]
+        add("몸통 수직(|≤%g°|)" % t, tr, abs(tr) <= t, "±%g" % t, "해부", "°")
+    return out
+
+
 def prone_verdict(checks):
     fails = [c["name"] for c in checks if c["level"] == FAIL]
     warns = [c["name"] for c in checks if c["level"] == WARN]

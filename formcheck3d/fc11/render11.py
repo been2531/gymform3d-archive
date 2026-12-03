@@ -106,7 +106,10 @@ me.update()
 
 # ---------------------------------------------------------------- 포즈
 sk = SK.load()
-geo = BAL.ProneGeometry(sk)
+# v4: 접지 판정도 **푸시업** 기하로 — ProneGeometry(아래팔 접지)로 재면 발끝 접지값이
+#     toe_h 22 mm 기준으로 나와 메시와 어긋난다(73.7−22 = 51.5 mm 로 찍혔다).
+geo = BAL.PushupGeometry(sk)
+geo.toe_flat_h_m = float(spec.get("toe_h_m", geo.TOE_FLAT_H_M))
 
 
 def pose_of(sp):
@@ -218,7 +221,11 @@ for s in ("Left", "Right"):
     # 이제 발끝 방향 부호를 먼저 구해 그 방향으로 발볼/뒤꿈치를 나눈다.
     fwd = 1.0 if (float(toe[1]) - float(ank[1])) >= 0.0 else -1.0
     rel = (P[:, 1] - ank[1]) * fwd
-    ball = P[rel > 0.020]                        # 발목 앞 20 mm 밖 = 발볼·발가락
+    # v4: 접지는 **발끝 살**이다(toe_ext 30°) — 발볼(중족골 머리)은 Seedman 기준으로 뜬다.
+    #      발볼은 ToeBase 를 뺀 Foot 그룹에서만 잰다(종전엔 발가락이 섞여 늘 0 이었다).
+    Pf = co[vgroup([f"{s}Foot"], thr=0.3)]
+    relf = (Pf[:, 1] - ank[1]) * fwd
+    ball = Pf[relf > 0.020]                      # 발목 앞 20 mm 밖 = 발볼
     heel = P[rel < -0.015]                       # 발목 뒤 15 mm 밖 = 뒤꿈치
     sole = P[P[:, 2] < np.percentile(P[:, 2], 6)]
     fy = float(sole[:, 1].mean())
@@ -260,7 +267,10 @@ MEAS = dict(
               heel_lift_mm=FOOT["Left"]["heel_lift_mm"], foot_pitch_deg=FOOT["Left"]["foot_pitch_deg"]),
     com=dict(margin_mm=float(geo.evaluate(spec)["margin_mm"])),
 )
-QCM = QC.pushup_checks(MEAS, spec=spec, intent=("hip_sag" if variant.endswith("A") else "straight"))
+# 발끝으로 딛는 자세(toe_ext>0)는 발볼이 뜨는 것이 정상이다 — 발볼 밴드를 참고용으로 넓힌다.
+_LIM = {"ball_gap": (-10.0, 90.0)} if float(spec.get("toe_ext", 0.0)) else None
+QCM = QC.pushup_checks(MEAS, spec=spec, intent=("hip_sag" if variant.endswith("A") else "straight"),
+                       limits=_LIM)
 QV, QF, QW = QC.prone_verdict(QCM)
 MESH["hand"] = HAND
 MESH["foot"] = FOOT

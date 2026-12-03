@@ -1,0 +1,142 @@
+{
+ "qc": {
+  "13A": {
+   "verdict": "PASS",
+   "fails": [],
+   "checks": [
+    {
+     "name": "발목 폄(4~8°)",
+     "value": 4.0,
+     "limit": "[4,8]",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "°"
+    },
+    {
+     "name": "뒤꿈치 높이(8~14 mm)",
+     "value": 13.0,
+     "limit": "[8,14]",
+     "level": "PASS",
+     "ok": true,
+     "group": "접지",
+     "unit": "mm"
+    },
+    {
+     "name": "발끝 접지(±6 mm)",
+     "value": 5.2,
+     "limit": "±6",
+     "level": "PASS",
+     "ok": true,
+     "group": "접지",
+     "unit": "mm"
+    },
+    {
+     "name": "발허리 높이(참고)",
+     "value": 4.6,
+     "limit": "참고",
+     "level": "PASS",
+     "ok": true,
+     "group": "접지",
+     "unit": "mm"
+    },
+    {
+     "name": "무릎 굴곡(0~8°)",
+     "value": 4.0,
+     "limit": "[0,8]",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "°"
+    },
+    {
+     "name": "몸통 수직(|≤6°|)",
+     "value": 1.2,
+     "limit": "±6",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "°"
+    },
+    {
+     "name": "CoM(참고 · 리그 보정)",
+     "value": -65.1,
+     "limit": "참고",
+     "level": "PASS",
+     "ok": true,
+     "group": "CoM",
+     "unit": "mm"
+    }
+   ]
+  },
+  "13B": {
+   "verdict": "PASS",
+   "fails": [],
+   "checks": [
+    {
+     "name": "발목 폄(38~45°)",
+     "value": 40.6,
+     "limit": "[38,45]",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "°"
+    },
+    {
+     "name": "뒤꿈치 높이(90~130 mm)",
+     "value": 110.5,
+     "limit": "[90,130]",
+     "level": "PASS",
+     "ok": true,
+     "group": "접지",
+     "unit": "mm"
+    },
+    {
+     "name": "발끝 접지(±6 mm)",
+     "value": 4.2,
+     "limit": "±6",
+     "level": "PASS",
+     "ok": true,
+     "group": "접지",
+     "unit": "mm"
+    },
+    {
+     "name": "발허리 높이(참고)",
+     "value": 32.3,
+     "limit": "참고",
+     "level": "PASS",
+     "ok": true,
+     "group": "접지",
+     "unit": "mm"
+    },
+    {
+     "name": "무릎 굴곡(0~8°)",
+     "value": 4.0,
+     "limit": "[0,8]",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "°"
+    },
+    {
+     "name": "몸통 수직(|≤6°|)",
+     "value": 1.2,
+     "limit": "±6",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "°"
+    },
+    {
+     "name": "CoM(참고 · 리그 보정)",
+     "value": -14.8,
+     "limit": "참고",
+     "level": "PASS",
+     "ok": true,
+     "group": "CoM",
+     "unit": "mm"
+    }
+   ]
+  }
+ }
+}

@@ -134,12 +134,12 @@ d = ImageDraw.Draw(canvas)
 
 text(d, (64, 28), "11 / 35 · PUSH-UP", 34, DIM)
 text(d, (64, 72), "푸시업 — 허리 처짐  vs  일직선", 62, WHITE)
-text(d, (64, 168), "손·발·팔꿈치·카메라를 같게 두고 **몸통선**만 바꾼다 — "
+text(d, (64, 168), "손·발·팔꿈치·카메라를 같게 두고 몸통선만 바꾼다 — "
                    "A 는 골반이 처져 허리가 꺾이고, B 는 머리–골반–발목이 한 줄이다.", 25, GRAY, False)
 rrect(d, (3500, 38, 4336, 104), 14, fill=(22, 38, 28), outline=(48, 96, 66), width=2)
 text(d, (3920, 71), "11 · A/B 단일변수", 29, GREEN, True, "mm")
 text(d, (4336, 128), "@formcheck.ink · A vs B 해부 마네킹", 23, DIM, False, "ra")
-text(d, (4336, 162), "2026-12-03 · v3 (팔 사슬 3D · 손이 어깨 아래 · 발끝을 몸 바깥으로 · 발목 플랜트플렉스)", 21, DIM, False, "ra")
+text(d, (4336, 162), "2026-12-03 · v4 (엄지까지 매트에 · 발등을 세워 발끝 살로 딛기)", 21, DIM, False, "ra")
 
 PW, PHh = 1032, 940
 PANELS = [
@@ -197,8 +197,9 @@ y2 = section(C2, RY, W - 64 - C2, "접지 · 손·발 1:1 · QC", CYAN)
 y2 = rows(C2, y2, W - 64 - C2, [
     ("손바닥 · 손가락", "B %+.1f · %+.1f mm" % (HB.get("palm_gap_mm", 0), HB.get("finger_gap_mm", 0)), GREEN,
      "손목 75 mm 이내 손바닥 / 손가락 살 — v1 은 손가락이 −143 mm(관통)"),
-    ("발가락 · 발볼", "B %+.1f · %+.1f mm" % (FB_.get("toe_gap_mm", 0), FB_.get("ball_gap_mm", 0)), GREEN,
-     "발가락이 바닥에 평평(toe = −root_pitch) · 뒤꿈치 %+.0f mm 들림" % FB_.get("heel_lift_mm", 0)),
+    ("발끝 살 · 뒤꿈치", "B %+.1f mm · %+.0f mm" % (FB_.get("toe_gap_mm", 0), FB_.get("heel_lift_mm", 0)), GREEN,
+     "발끝 살로 딛고(toe %+.0f°) 뒤꿈치가 %+.0f mm 선다 · 발볼은 %+.0f mm 뜸(Seedman)" % (
+         FB_  and 30.0, FB_.get("heel_lift_mm", 0), FB_.get("ball_gap_mm", 0))),
     ("발 기울기 · 손허리", "B %.0f° · %.1f°" % (FB_.get("foot_pitch_deg", 0), HB.get("knuckle_tilt_deg", 0)), GREEN,
      "발목-발볼 선이 바닥과 %.0f°(발끝으로 딛는다) · 너클 선 수평" % FB_.get("foot_pitch_deg", 0)),
     ("QC", "A %s · B %s" % (QCA.get("verdict", "?"), QCB.get("verdict", "?")), GREEN,
@@ -208,13 +209,13 @@ y2 = rows(C2, y2, W - 64 - C2, [
 # ---------- 1:1 클로즈업 (손 · 발) — 사용자가 지적한 바로 그 자리
 CLY = 1660
 for i, (tag, cap, sub, col) in enumerate((
-        ("hand", "손 1:1 — 손목 %d° 폄 · 손바닥 전체로 민다" % round(WRIST),
+        ("hand", "손 1:1 — 손목 %d° 폄 · 손바닥과 엄지로 민다" % round(WRIST),
          "손바닥 %+.1f · 손가락 %+.1f · 엄지 %+.1f mm · 손허리 %.1f°" % (
              HB.get("palm_gap_mm", 0), HB.get("finger_gap_mm", 0),
              HB.get("thumb_min_mm", 0), HB.get("knuckle_tilt_deg", 0)), GREEN),
-        ("foot", "발 1:1 — 발가락 평평 · 발볼로 딛고 뒤꿈치가 선다",
-         "발가락 %+.1f · 발볼 %+.1f mm · 뒤꿈치 들림 %+.0f mm · 발 기울기 %.0f°" % (
-             FB_.get("toe_gap_mm", 0), FB_.get("ball_gap_mm", 0),
+        ("foot", "발 1:1 — 발끝 살로 딛고 뒤꿈치가 선다",
+         "발끝 %+.1f mm · 뒤꿈치 들림 %+.0f mm · 발 기울기 %.0f°" % (
+             FB_.get("toe_gap_mm", 0),
              FB_.get("heel_lift_mm", 0), FB_.get("foot_pitch_deg", 0)), GREEN))):
     x = C2 + i * 1052
     rrect(d, (x - 6, CLY - 6, x + 1006, CLY + 764), 16, fill=PANEL)
@@ -226,7 +227,7 @@ text(d, (64, 1690), "스펙 근거 — 왜 '일직선'인가", 24, WHITE)
 text(d, (64, 1726), "· NASM (push-up): 머리–골반–발목이 한 줄, 팔꿈치는 몸통 45°, 견갑 안정 — 골반 처짐은 대표 결함.", 19, DIM, False)
 text(d, (64, 1752), "· HSS: 팔꿈치는 몸통 45° 뒤·옆으로, 코어를 조여 몸통선을 유지한다(옆에서 보면 전완이 거의 수직).", 19, DIM, False)
 text(d, (64, 1778), "· 골반이 처지면 요추 신전 + 견갑 전인으로 어깨 앞이 무너진다 — 코어가 아니라 허리로 버티는 자세.", 19, DIM, False)
-text(d, (64, 1808), "· 손목 폄 · 발목 플랜트플렉스: 손바닥은 매트에 평평하게, 발끝은 몸 바깥으로 눕혀 발볼로 바닥을 민다(뒤꿈치는 선다).", 19, DIM, False)
+text(d, (64, 1808), "· 손목 폄 · 발끝 딛기: 손바닥·엄지·네 손가락이 매트에 닿고, 발등을 세워 발끝 살로 민다(뒤꿈치는 선다) — Seedman \"as tall as possible on your toes\".", 19, DIM, False)
 
 BY = 1874
 text(d, (64, BY), "체크 — 이 자세에서 실제로 볼 것", 30, WHITE)
@@ -236,7 +237,7 @@ CHECKS = [
     "손목을 펴 손등이 손목보다 높게 — 손바닥이 매트에 평평하게 붙는다",
     "팔꿈치는 몸통 45° — 옆으로 벌어지지 않게",
     "머리–골반–발목이 한 줄 — 골반이 처지면 허리가 꺾인다",
-    "발끝을 몸 바깥으로 눕혀 발볼로 바닥을 밀고, 뒤꿈치가 선다",
+    "발등을 세워 발끝 살로 바닥을 밀고, 뒤꿈치가 선다",
 ]
 for i, s in enumerate(CHECKS):
     text(d, (68, BY + 62 + i * 34), "· " + s, 21, GRAY, False)
@@ -267,8 +268,8 @@ for i, (tag, lab, col) in enumerate((("11A_side", "A · HIP SAG", RED), ("11B_si
     text(c, (48, y0 + 336), lab, 26, col)
 
 # 1:1 손·발 (사용자가 지적한 자리 — 손목·발목·발끝)
-for i, (tag, cap, col) in enumerate((("hand", "손 1:1 · 손바닥 %+.1f 손가락 %+.1f mm" % (HB.get("palm_gap_mm", 0), HB.get("finger_gap_mm", 0)), GREEN),
-                                    ("foot", "발 1:1 · 발가락 %+.1f 발볼 %+.1f mm" % (FB_.get("toe_gap_mm", 0), FB_.get("ball_gap_mm", 0)), GREEN))):
+for i, (tag, cap, col) in enumerate((("hand", "손 1:1 · 손바닥 %+.1f · 엄지 %+.1f mm" % (HB.get("palm_gap_mm", 0), HB.get("thumb_min_mm", 0)), GREEN),
+                                    ("foot", "발 1:1 · 발끝 %+.1f mm · 뒤꿈치 %+.0f mm" % (FB_.get("toe_gap_mm", 0), FB_.get("heel_lift_mm", 0)), GREEN))):
     x0 = 40 + i * 512
     put(card, f"{HERE}/shots/11B_{tag}.png", (x0, 926, x0 + 488, 1246), fill=True,
         ybias=0.92 if tag == "hand" else 0.78)
@@ -287,8 +288,8 @@ text(c, (64, 1470), "QC  A %s · B %s" % (QCA.get("verdict", "?"), QCB.get("verd
 
 text(c, (48, 1520), "체크", 28, WHITE)
 for i, s in enumerate([
-    "손바닥 전체로 바닥을 민다 · 손목을 펴 손등이 위로",
-    "발끝을 눕혀 발볼로, 뒤꿈치가 선다",
+    "손바닥과 엄지까지 바닥에 · 손목을 펴 손등이 위로",
+    "발끝 살로 딛고 뒤꿈치가 선다",
     "팔꿈치는 몸통 45°",
     "머리–골반–발목 한 줄 · 갈비 내리고 복압",
 ]):

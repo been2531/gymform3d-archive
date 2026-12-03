@@ -11,7 +11,8 @@
 | **검수 시트** | 4400×2600 | 좌: 카드 미리보기 / 우: A·B 각 컷(접지·확대·전신 측면+CoM 작도·정면·손·기구) + 실측 표 + 솔버 각도 + 렌더 전 QC 게이트 |
 | **카드** | 1080×1920 | 인스타 게시용. A/B·정답·한 줄 이유 |
 
-`deliverables/` 에 01~09번의 **최종 승인본(시트·카드)** 과 9장 검수 시트(`00_01_09_tone_unify_sheet.png`)를 넣어 두었다.
+`deliverables/` 에 01~14번의 **최종 승인본(시트·카드)** 과 9장 검수 시트(`00_01_09_tone_unify_sheet.png`)를 넣어 두었다.
+(11번은 2026-12-03 v4 — 엄지까지 매트에 눕히고 발등을 세워 발끝 살로 딛는 판. 13 카프 레이즈·14 풀업은 이 PR 에서 추가.)
 
 ## 원칙 — 각도를 저작하지 않는다
 
@@ -30,8 +31,8 @@
 formcheck3d/
   shared/                  공용 모듈 (14종 종목이 그대로 쓴다)
   fonts/                   NotoSansKR (OFL) — 카드·시트 타이포
-  deliverables/            01~09 최종 시트·카드 PNG
-  fc01/ … fc07/            종목별 solve / render / compose + 스펙·README
+  deliverables/            01~14 최종 시트·카드 PNG
+  fc01/ … fc14/            종목별 solve / render / compose + 스펙·README
 ```
 
 ### `shared/` — 공용 모듈

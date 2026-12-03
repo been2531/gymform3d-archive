@@ -6,7 +6,7 @@
    "checks": [
     {
      "name": "몸통선(176~184°)",
-     "value": 181.1,
+     "value": 181.5,
      "limit": "[176,184]",
      "level": "PASS",
      "ok": true,
@@ -14,9 +14,9 @@
      "unit": "°"
     },
     {
-     "name": "팔꿈치 굴곡(85~95°)",
-     "value": 93.2,
-     "limit": "[85,95]",
+     "name": "팔꿈치 굽힘(98~130°)",
+     "value": 111.9,
+     "limit": "[98,130]",
      "level": "PASS",
      "ok": true,
      "group": "해부",
@@ -24,7 +24,7 @@
     },
     {
      "name": "어깨 굴곡(참고)",
-     "value": 18.0,
+     "value": 4.5,
      "limit": "참고",
      "level": "PASS",
      "ok": true,
@@ -33,7 +33,7 @@
     },
     {
      "name": "손바닥 접지(±3mm)",
-     "value": -1.2,
+     "value": -2.0,
      "limit": "±3",
      "level": "PASS",
      "ok": true,
@@ -42,7 +42,7 @@
     },
     {
      "name": "발끝 접지(±3mm)",
-     "value": 1.2,
+     "value": -0.2,
      "limit": "±3",
      "level": "PASS",
      "ok": true,
@@ -60,7 +60,7 @@
     },
     {
      "name": "CoM 지지면 여유(>0)",
-     "value": 279.9,
+     "value": 249.6,
      "limit": ">0",
      "level": "PASS",
      "ok": true,
@@ -75,7 +75,7 @@
    "checks": [
     {
      "name": "몸통선(160~170°)",
-     "value": 166.7,
+     "value": 169.2,
      "limit": "[160,170]",
      "level": "PASS",
      "ok": true,
@@ -83,9 +83,9 @@
      "unit": "°"
     },
     {
-     "name": "팔꿈치 굴곡(85~95°)",
-     "value": 93.2,
-     "limit": "[85,95]",
+     "name": "팔꿈치 굽힘(98~130°)",
+     "value": 111.9,
+     "limit": "[98,130]",
      "level": "PASS",
      "ok": true,
      "group": "해부",
@@ -93,7 +93,7 @@
     },
     {
      "name": "어깨 굴곡(참고)",
-     "value": 18.0,
+     "value": -3.9,
      "limit": "참고",
      "level": "PASS",
      "ok": true,
@@ -102,7 +102,7 @@
     },
     {
      "name": "손바닥 접지(±3mm)",
-     "value": -0.8,
+     "value": -2.2,
      "limit": "±3",
      "level": "PASS",
      "ok": true,
@@ -111,7 +111,7 @@
     },
     {
      "name": "발끝 접지(±3mm)",
-     "value": -0.6,
+     "value": -0.0,
      "limit": "±3",
      "level": "PASS",
      "ok": true,
@@ -129,7 +129,7 @@
     },
     {
      "name": "CoM 지지면 여유(>0)",
-     "value": 275.8,
+     "value": 249.8,
      "limit": ">0",
      "level": "PASS",
      "ok": true,
