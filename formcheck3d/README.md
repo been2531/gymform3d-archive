@@ -57,7 +57,7 @@ formcheck3d/
 | `formcheck_rig.blend` | 공용 리그 본(37 MB, v3 둔근 + 상체 근육 15종 마스크 · rev.2 매트 그레이) |
 | `tests/` | pytest 242항목 — Blender 없이 돈다 |
 
-## 종목별 (01~09 완료 · 10~14 남음)
+## 종목별 (01~10 완료 · 11~14 남음)
 
 | # | 종목 | A (결함) / B (정상) | 버전 | 스크립트 | 산출물 |
 |---|---|---|---|---|---|
@@ -70,7 +70,7 @@ formcheck3d/
 | 07 | 벤트오버 로우 · 몸통 반동 | TORSO SWING / LOCKED HINGE | v1 | `solve_07.py` → `render07.py` → `compose07.py` | `deliverables/07_*` |
 | 08 | 바벨 컬 · 팔꿈치 드리프트 | ELBOW DRIFT / ELBOW PINNED | v1 | `solve_08.py` → `render08.py` → `compose08.py` | `deliverables/08_*` |
 | 09 | RDL · 무릎 굽힘 과다 | KNEE BEND / HIP HINGE | v1 | `solve_09.py` → `render09.py` → `compose09.py` | `deliverables/09_*` |
-| 10 | 런지 · 앞 무릎 앞쏠림 | KNEE PAST TOES / STACKED KNEE | — | — | 대기 |
+| 10 | 런지 · 앞 무릎 앞쏠림 | KNEE PAST TOES / STACKED KNEE | v1 | `render10.py` → `compose10.py` | `deliverables/10_*` |
 | 11 | 푸시업 · 허리 처짐 | HIP SAG / STRAIGHT LINE | — | — | 대기 |
 | 12 | 힙 쓰러스트 · 갈비 벌어짐 | RIBS FLARED / RIBS DOWN | — | — | 대기 |
 | 13 | 카프 레이즈 · 가동범위 부족 | PARTIAL ROM / FULL ROM | — | — | 대기 |

@@ -150,6 +150,29 @@ def test_beanie_material_is_matte_charcoal():
     assert 0.5 <= s["sheen"] <= 0.7         # 니트 섬유감
 
 
+# ---------------------------------------------------------------- 쇼츠 밀착 스택(def)
+def test_shorts_fit_defaults_kill_back_poke_through():
+    """2026-12-03 07 후면 흰 얼룩 수정의 회귀 방지.
+
+    · dqs      : 천 스킨을 몸과 같은 DQS 로(둔근 부피가 천을 뚫던 원인)
+    · use_shrink False : Shrinkwrap 전정점 스냅은 허리통·다리통을 같은 표면에
+                          겹쳐 천이 자체 교차한다. 기하 고정(finalize_gear)이 정본.
+    · sub >= 1 : 근육 리본(2~4 mm 돌기)을 천 해상도로 넘지 않게
+    · fit_offset >= 0.25 cm : 맨살 위 최소 간격
+    """
+    f = MG.SHORTS_FIT
+    assert f["dqs"] is True
+    assert f["use_shrink"] is False
+    assert int(f["sub"]) >= 1
+    assert 0.25 <= float(f["fit_offset"]) <= 0.6
+    assert int(f["polish_i"]) >= 3          # 뼈대 변형의 주름·접힘 제거
+
+
+def test_shorts_glow_stays_calibrated():
+    g = MG.SHORTS_GLOW
+    assert g["dye"] <= 0.2 and g["emit"] <= 0.25     # 천이 형광등이 되지 않게
+
+
 # ---------------------------------------------------------------- QC 요약
 def test_qc_summarize_counts_pen_and_gap():
     ds = [-0.4, -0.02, 0.3, 0.5, 1.5]
