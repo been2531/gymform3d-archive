@@ -56,9 +56,9 @@ formcheck3d/
 | `exercise_biomechanics_standard.json` | **14종 기준표** — 종목별 A/B 정의·허용 밴드·support_mode·CoM 규약 |
 | `env_biomechanics_matrix.json` · `natural_pose_priors.json` | 환경(신발·표면) 매트릭스 · 자연 자세 prior 밴드 |
 | `formcheck_rig.blend` | 공용 리그 본(37 MB, v3 둔근 + 상체 근육 15종 마스크 · rev.2 매트 그레이) |
-| `tests/` | pytest 242항목 — Blender 없이 돈다 |
+| `tests/` | pytest 268항목 — Blender 없이 돈다 |
 
-## 종목별 (01~12 완료 · 13~14 남음)
+## 종목별 (01~14 완료)
 
 | # | 종목 | A (결함) / B (정상) | 버전 | 스크립트 | 산출물 |
 |---|---|---|---|---|---|
@@ -74,8 +74,8 @@ formcheck3d/
 | 10 | 런지 · 앞 무릎 앞쏠림 | KNEE PAST TOES / STACKED KNEE | v1 | `render10.py` → `compose10.py` | `deliverables/10_*` |
 | 11 | 푸시업 · 허리 처짐 | HIP SAG / STRAIGHT LINE | v1 | `solve_11.py` → `render11.py` → `compose11.py` | `deliverables/11_*` |
 | 12 | 힙 쓰러스트 · 갈비 벌어짐 | RIBS FLARED / RIBS DOWN | v1 | `render12.py` → `compose12.py` | `deliverables/12_*` |
-| 13 | 카프 레이즈 · 가동범위 부족 | PARTIAL ROM / FULL ROM | — | — | 대기 |
-| 14 | 풀업 · 턱이 바 아래 | CHIN BELOW BAR / CHIN OVER BAR | — | — | 대기 |
+| 13 | 카프 레이즈 · 가동범위 부족 | PARTIAL ROM / FULL ROM | v1 | `solve_13.py` → `render13.py` → `compose13.py` | `deliverables/13_*` |
+| 14 | 풀업 · 턱이 바 아래 | CHIN BELOW BAR / CHIN OVER BAR | v2 | `solve_14.py` → `render14.py` → `compose14.py` | `deliverables/14_*` |
 
 각 종목 README(`fcNN/README*.md`)에 그 편의 A/B 실측 표·반려 이력·바꾼 공용 모듈이 적혀 있다.
 `fcNN/_manifest*.jsonl` 은 렌더 1컷마다 남는 **실측 기록**(접지·CoM·각도·QC 판정)이고,
