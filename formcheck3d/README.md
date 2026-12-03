@@ -11,7 +11,7 @@
 | **검수 시트** | 4400×2600 | 좌: 카드 미리보기 / 우: A·B 각 컷(접지·확대·전신 측면+CoM 작도·정면·손·기구) + 실측 표 + 솔버 각도 + 렌더 전 QC 게이트 |
 | **카드** | 1080×1920 | 인스타 게시용. A/B·정답·한 줄 이유 |
 
-`deliverables/` 에 01~07번의 **최종 승인본(시트·카드)** 을 그대로 넣어 두었다.
+`deliverables/` 에 01~09번의 **최종 승인본(시트·카드)** 과 9장 검수 시트(`00_01_09_tone_unify_sheet.png`)를 넣어 두었다.
 
 ## 원칙 — 각도를 저작하지 않는다
 
@@ -30,7 +30,7 @@
 formcheck3d/
   shared/                  공용 모듈 (14종 종목이 그대로 쓴다)
   fonts/                   NotoSansKR (OFL) — 카드·시트 타이포
-  deliverables/            01~07 최종 시트·카드 PNG
+  deliverables/            01~09 최종 시트·카드 PNG
   fc01/ … fc07/            종목별 solve / render / compose + 스펙·README
 ```
 
@@ -54,10 +54,10 @@ formcheck3d/
 | `prop_ik.py` · `foot_level.py` · `muscle_groups.py` · `overlay_policy.py` | 소품 IK · 발 평탄화 · 근육 그룹 · 주석 레이어 정책 |
 | `exercise_biomechanics_standard.json` | **14종 기준표** — 종목별 A/B 정의·허용 밴드·support_mode·CoM 규약 |
 | `env_biomechanics_matrix.json` · `natural_pose_priors.json` | 환경(신발·표면) 매트릭스 · 자연 자세 prior 밴드 |
-| `formcheck_rig.blend` | 공용 리그 본(36.8 MB, v3 둔근) |
-| `tests/` | pytest 180항목 — Blender 없이 돈다 |
+| `formcheck_rig.blend` | 공용 리그 본(37 MB, v3 둔근 + 상체 근육 15종 마스크 · rev.2 매트 그레이) |
+| `tests/` | pytest 242항목 — Blender 없이 돈다 |
 
-## 종목별 (01~07 완료 · 08~14 남음)
+## 종목별 (01~09 완료 · 10~14 남음)
 
 | # | 종목 | A (결함) / B (정상) | 버전 | 스크립트 | 산출물 |
 |---|---|---|---|---|---|
@@ -68,8 +68,8 @@ formcheck3d/
 | 05 | 오버헤드 프레스 · 허리 젖힘 | RIBS FLARED / RIBS DOWN | v2 | `solve_05b.py` → `render05.py` → `compose05b.py` | `deliverables/05_*` |
 | 06 | 플랭크 · 허리 처짐 | HIP SAG / STRAIGHT LINE | v2 | `solve_06.py` → `render06.py` → `compose06.py` | `deliverables/06_*` |
 | 07 | 벤트오버 로우 · 몸통 반동 | TORSO SWING / LOCKED HINGE | v1 | `solve_07.py` → `render07.py` → `compose07.py` | `deliverables/07_*` |
-| 08 | 바벨 컬 · 팔꿈치 드리프트 | ELBOW DRIFT / ELBOW PINNED | — | — | 대기 |
-| 09 | RDL · 무릎 굽힘 과다 | KNEE BEND / HIP HINGE | — | — | 대기 |
+| 08 | 바벨 컬 · 팔꿈치 드리프트 | ELBOW DRIFT / ELBOW PINNED | v1 | `solve_08.py` → `render08.py` → `compose08.py` | `deliverables/08_*` |
+| 09 | RDL · 무릎 굽힘 과다 | KNEE BEND / HIP HINGE | v1 | `solve_09.py` → `render09.py` → `compose09.py` | `deliverables/09_*` |
 | 10 | 런지 · 앞 무릎 앞쏠림 | KNEE PAST TOES / STACKED KNEE | — | — | 대기 |
 | 11 | 푸시업 · 허리 처짐 | HIP SAG / STRAIGHT LINE | — | — | 대기 |
 | 12 | 힙 쓰러스트 · 갈비 벌어짐 | RIBS FLARED / RIBS DOWN | — | — | 대기 |
@@ -122,8 +122,9 @@ python3 formcheck3d/fc06/compose06.py
 
 ## 남은 과제
 
-1. **08~14번 제작** — 기준표(`exercise_biomechanics_standard.json`)에 A/B 정의는 이미 있다.
-   08(컬)·09(RDL)·10(런지)·11(푸시업)·12(힙 쓰러스트)·13(카프)·14(풀업).
+1. **10~14번 제작** — 기준표(`exercise_biomechanics_standard.json`)에 A/B 정의는 이미 있다.
+   10(런지)·11(푸시업)·12(힙 쓰러스트)·13(카프)·14(풀업). 08·09 는 완료(2026-12-03).
+   남은 프록시: 10~14 의 hl 은 아직 Spine01·LeftShoulder 등이다 — 카드 만들 때 전용 마스크로 바꾼다.
 2. 04번 A(엉덩이 뜸)·06번 A(허리 처짐)·07번 A-top(몸통 반동)은 **결함형이라 QC 게이트가 그 항목에서 FAIL** 로
    기록된다(예: 04A 벤치 5점 접지 75.9 mm, 06A 몸통선 168.6°). 의도된 대비지만, 정상형(B)은 전 항목 PASS 로
    유지해야 한다.
