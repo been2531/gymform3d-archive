@@ -22,8 +22,14 @@ HERE = f"{AVSB}/fc11"
 BASE = dict(
     hip=-4.0, shin=4.0, torso=0.0, head=-6.0,
     arm_flex=18.0, arm_abd=10.0, elbow=95.0,
-    ankle=20.0, leg_out=8.0, shin_out=0.0, foot_yaw=5.0,
-    fingers="floor_flat", body_mass_kg=75.0,
+    # v4 (2026-12-03 3차 지적) — 발등을 더 세우고( ankle 20→8 = 발 기울기 49°)
+    # 발가락을 살짝 내려 **발끝 살**로 딛는다(toe_ext 30°). 종전(ankle 20 · toe_ext 0)은
+    # 발가락 sole 이 바닥에 완전히 접혀 발이 '주먹'처럼 보였다.
+    # toe_h_m: toe_ext 30° 에서 ToeBase 관절 ~ 발끝 살 (메시 실측 73.7 mm).
+    ankle=8.0, leg_out=8.0, shin_out=0.0, foot_yaw=5.0,
+    toe_ext=30.0, toe_h_m=0.0737,
+    # 엄지까지 매트에 눕힌 손 프리셋(손목 관절 44 mm → 엄지 CMC 43·끝 13 mm)
+    fingers="floor_flat_push", body_mass_kg=75.0,
     support_mode="four_point", profile="neutral", ground="floor_flat",
     exercise="pushup_rep", hand_roll=14.0, hand_roll_R=-14.0,
     finger_scale={"index": 1.8, "middle": 1.45, "ring": 1.3, "pinky": 1.25, "thumb": 1.0},
@@ -42,7 +48,7 @@ BASE = dict(
 SPECS = {
     "11B": dict(BASE, id="11B", variant="B", label="STRAIGHT LINE", hip=-4.0, shin=4.0,
                 hl={"red": [], "green": ["LeftArm", "RightArm", "LeftForeArm", "RightForeArm"]}),
-    "11A": dict(BASE, id="11A", variant="A", label="HIP SAG", hip=-20.0, shin=14.0,
+    "11A": dict(BASE, id="11A", variant="A", label="HIP SAG", hip=-22.0, shin=16.0,
                 hl={"red": ["ERECTOR_SPINAE", "CORE"], "green": []}),
 }
 

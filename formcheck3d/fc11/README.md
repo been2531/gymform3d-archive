@@ -43,6 +43,18 @@ NASM "chest nearly touches the floor", 팔꿈치는 몸통 45°. 카탈로그의
 **하프 렙**(어깨 0.45 m)이라 그대로 쓰면 몸이 떠 보인다 → `qc.PUSHUP_LIMITS["elbow_flex"]` 를
 **98~130°**(내각 50~82°)로 다시 잡았다. 발 기울기 밴드도 58~88°(찌그러진 발) → **25~58°** 로 고쳤다.
 
+
+### v4 (2026-12-03) — 엄지 · 발등 (사용자 3차 지적)
+
+*"머지했는대, 팔굽혀펴기 자세에서 엄지손가락이 위로 쳐들려있는거나 발이 이상하게 굽혀있는 것 같아"*
+
+| 결함(v3) | 원인 | 수정 |
+|---|---|---|
+| 엄지가 매트 위 **30~40 mm** 떠서 쳐들림 | `floor_flat` 프리셋의 엄지(t_cmc −20·t_mcp −14·t_ip −10)가 이 리그에서 엄지를 **위로** 접었다. 손목 관절이 44 mm 라 엄지 CMC 가 이미 43 mm 에서 시작한다 | 손 프리셋 `floor_flat_push`(–6/–9/–4 · tabd 10) — 엄지 관절 43 → 27 → 18 → 13 mm 로 내려앉아 엄지 살이 매트에 닿고 검지와 벌어진다(메시 실측 −3.8 mm 접지) |
+| 발이 **주먹**처럼 굽어 보임 | `ankle 20` 에서 발 기울기 39°, 발가락 sole 을 바닥에 통째로 접어(toe = −pitch) 발가락이 발 밑으로 완전히 들어갔다 | 발등을 세우고(`ankle 8`, 발 기울기 **49°**) 발가락을 살짝 내려 **발끝 살**로 딛는다(`toe_ext 30`, 접지 기준 `toe_h_m 0.0737`). 뒤꿈치 여유 129 mm — Seedman "tall as possible on your toes / tips and base of the toes" |
+
+메시 실측(v4): 엄지 −3.8 mm · 손가락 5~9 mm · 발끝 −0.2 mm · 발 기울기 49.1° · 뒤꿈치 129 mm · QC PASS(16항목).
+
 ```bash
 python3 fc11/solve_11.py      # specs_11.json + _qc11.json (Blender 불필요)
 blender -b --factory-startup -noaudio -P fc11/render11.py -- fc11/specs_11.json 11B side fc11/shots/11B_side.png 28 11B
@@ -50,6 +62,8 @@ blender ... 11B hand fc11/shots/11B_hand.png 20     # 1:1 손 (손목·손바닥
 blender ... 11B foot fc11/shots/11B_foot.png 22     # 1:1 발 (발목·발볼·발가락)
 python3 fc11/compose11.py
 ```
+
+> `toe_ext`·`toe_h_m` 은 `balance.PushupGeometry` 가 받는다(기본 0/0.0469 — 기존 스펙 불변).
 
 ## 실측 (2026-12-03 v3, 렌더 메시)
 

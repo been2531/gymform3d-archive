@@ -1,0 +1,178 @@
+{
+ "qc": {
+  "14A": {
+   "verdict": "PASS",
+   "fails": [],
+   "checks": [
+    {
+     "name": "턱–바 거리(-130~-60 mm)",
+     "value": -93.0,
+     "limit": "[-130,-60]",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "mm"
+    },
+    {
+     "name": "팔꿈치 굴곡(115~140°)",
+     "value": 137.7,
+     "limit": "band",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "°"
+    },
+    {
+     "name": "손목 오차(< 2 mm)",
+     "value": 0.0,
+     "limit": "< 2",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "mm"
+    },
+    {
+     "name": "매달림(발이 바닥에서 뜸)",
+     "value": 0.8,
+     "limit": "> 150",
+     "level": "PASS",
+     "ok": true,
+     "group": "접지",
+     "unit": "m"
+    },
+    {
+     "name": "몸통 수직(|≤6°|)",
+     "value": -1.6,
+     "limit": "±6",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "°"
+    },
+    {
+     "name": "그립(왼손) 접촉(grip_contact)",
+     "value": -1.03,
+     "limit": "[-6,4]",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "mm"
+    },
+    {
+     "name": "그립(왼손) 손가락 뼈 여유",
+     "value": 10.05,
+     "limit": ">= 2",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "mm"
+    },
+    {
+     "name": "그립(왼손) 감싼 각도(4지 평균)",
+     "value": 99.4,
+     "limit": ">= 94",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "°"
+    },
+    {
+     "name": "그립(왼손) 감싼 각도(최소 지)",
+     "value": 69.9,
+     "limit": ">= 69",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "°"
+    }
+   ]
+  },
+  "14B": {
+   "verdict": "PASS",
+   "fails": [],
+   "checks": [
+    {
+     "name": "턱–바 거리(15~60 mm)",
+     "value": 37.0,
+     "limit": "[15,60]",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "mm"
+    },
+    {
+     "name": "팔꿈치 굴곡(140~165°)",
+     "value": 150.0,
+     "limit": "band",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "°"
+    },
+    {
+     "name": "손목 오차(< 2 mm)",
+     "value": 0.0,
+     "limit": "< 2",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "mm"
+    },
+    {
+     "name": "매달림(발이 바닥에서 뜸)",
+     "value": 0.9,
+     "limit": "> 150",
+     "level": "PASS",
+     "ok": true,
+     "group": "접지",
+     "unit": "m"
+    },
+    {
+     "name": "몸통 수직(|≤6°|)",
+     "value": -1.6,
+     "limit": "±6",
+     "level": "PASS",
+     "ok": true,
+     "group": "해부",
+     "unit": "°"
+    },
+    {
+     "name": "그립(왼손) 접촉(grip_contact)",
+     "value": -1.03,
+     "limit": "[-6,4]",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "mm"
+    },
+    {
+     "name": "그립(왼손) 손가락 뼈 여유",
+     "value": 10.05,
+     "limit": ">= 2",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "mm"
+    },
+    {
+     "name": "그립(왼손) 감싼 각도(4지 평균)",
+     "value": 99.4,
+     "limit": ">= 94",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "°"
+    },
+    {
+     "name": "그립(왼손) 감싼 각도(최소 지)",
+     "value": 69.9,
+     "limit": ">= 69",
+     "level": "PASS",
+     "ok": true,
+     "group": "그립",
+     "unit": "°"
+    }
+   ]
+  }
+ }
+}

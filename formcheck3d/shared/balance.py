@@ -769,6 +769,13 @@ class PushupGeometry(ProneGeometry):
         geo = BAL.PushupGeometry(sk)
         out = geo.evaluate(spec)      # spec: pose_v4 각도 + elbow/arm_flex + hip
 
+    v4 (2026-12-03) — 사용자 3차 지적("엄지손가락이 위로 쳐들려있는거나 발이 이상하게 굽혀있는"):
+      ㉮ **엄지**: 손 프리셋 `floor_flat_push`(finger_rig5) — 엄지 지절을 펴 CMC 43 → 끝 13 mm 로
+         내려앉혀 엄지 살이 매트에 닿는다. `fingers="floor_flat_push"` 로 쓴다.
+      ㉯ **발**: 발등을 더 세우고(`ankle` 20→8, 발 기울기 39→50°) 발가락을 살짝 내려
+         `toe_ext` 30° 로 **발끝 살**로 딛는다 — 종전에는 발가락이 발 밑으로 완전히 접혀
+         (발가락 sole 이 바닥) '주먹'처럼 보였다. 접지점이 달라지므로 `toe_h_m` 동반(30° 73.7 mm).
+
     v2 (2026-12-03) — 손·발목·발끝을 "누가 봐도" 고친 세 가지
       ㉠ **손목을 펴서 손바닥을 평평하게**: 종전에는 손(Hand) 축이 전완과 같은 평면 각
          (flex+elbow+wrist)으로만 정해져, 손이 52° 아래로 꽂혔다. 손바닥 법선을 아래로
@@ -794,6 +801,7 @@ class PushupGeometry(ProneGeometry):
         super().__init__(sk, **kw)
         self.palm_r_m = float(self.PALM_R_M if palm_r_m is None else palm_r_m)
         self.toe_flat_h_m = float(self.TOE_FLAT_H_M if toe_flat_h_m is None else toe_flat_h_m)
+        self.toe_ext_deg = 0.0      # 발가락 총 회전(도) — 0 = 발 sole 이 바닥(발가락이 발 밑으로 접힌 평평한 자세)
 
     def hand_surface(self, pos, side="Left"):
         """손바닥 표면 최저점 — 손목 관절 z 에서 손바닥 살 두께(palm_r) 만큼 아래."""
@@ -888,10 +896,16 @@ class PushupGeometry(ProneGeometry):
         sp = dict(spec)
         lo, hi = float(pitch_lo), float(pitch_hi)
         use_arm = bool(sp.get("arm"))
+        # toe_ext: 발가락 본의 **월드** X 회전(도). 0 = 발가락 sole 이 바닥에 평평(접힌 발가락),
+        # 30 = 발끝을 조금 더 내려 발끝 살로 딛는다(발등이 더 서서 '발끝으로 선' 모양).
+        # 값이 커지면 발끝 접지점(= ToeBase 관절 높이)도 커지므로 toe_h_m 을 함께 준다
+        # (메시 실측: 0° 46.4 mm · 30° 73.7 mm). 없으면 클래스 기본값.
+        self.toe_ext_deg = float(sp.get("toe_ext", 0.0))
+        self.toe_flat_h_m = float(sp.get("toe_h_m", self.TOE_FLAT_H_M))
 
         def dressed(pitch):
             s2 = dict(sp, root_pitch=float(pitch), toe_flat=True,
-                      toe=-float(pitch))
+                      toe=self.toe_ext_deg - float(pitch))
             if s2.get("ground", "floor_flat") == "floor_flat":
                 s2["palm"] = self.palm_for_flat_hand(pitch)
             if s2.get("wrist_free", True):

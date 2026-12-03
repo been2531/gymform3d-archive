@@ -8,11 +8,13 @@
    "arm_flex": 18.0,
    "arm_abd": 10.0,
    "elbow": 95.0,
-   "ankle": 20.0,
+   "ankle": 8.0,
    "leg_out": 8.0,
    "shin_out": 0.0,
    "foot_yaw": 5.0,
-   "fingers": "floor_flat",
+   "toe_ext": 30.0,
+   "toe_h_m": 0.0737,
+   "fingers": "floor_flat_push",
    "body_mass_kg": 75.0,
    "support_mode": "four_point",
    "profile": "neutral",
@@ -45,51 +47,51 @@
      "RightForeArm"
     ]
    },
-   "root_pitch": 80.58349609375,
+   "root_pitch": 82.503662109375,
    "toe_flat": true,
-   "toe": -80.58349609375,
+   "toe": -52.503662109375,
    "palm": [
     0.0,
-    -0.9865250750433202,
-    -0.16361013511018005
+    -0.9914532020432932,
+    -0.13046282289641306
    ],
    "wrist": 68.0,
    "ua_dir": [
     0.5591929034707469,
-    -0.037369063632758104,
-    -0.8281949346567912
+    -0.06509836344236981,
+    -0.8264777672660536
    ],
    "fa_dir": [
     -0.4359652363986505,
-    -0.878345984244693,
-    0.19606795917000341
+    -0.8712831409149913,
+    0.22538855563044097
    ],
    "hand_dir": [
     0.0,
-    -0.16361013511018005,
-    0.9865250750433202
+    -0.13046282289641306,
+    0.9914532020432932
    ],
    "_shift": [
     0.0,
     0.0,
-    -0.7829016051912592
+    -0.7682914617329302
    ]
   },
   "measured": {
-   "body_line_deg": 181.0,
-   "hip_height_mm": 203.9,
+   "body_line_deg": 181.5,
+   "hip_height_mm": 221.7,
    "elbow_flexion": 111.9,
-   "shoulder_flexion": 2.6,
+   "shoulder_flexion": 4.5,
    "hip_flexion": 9.6,
    "torso": -1.6,
-   "margin_mm": 249.4,
+   "margin_mm": 249.6,
    "contacts": {
-    "left_hand": -2.03,
-    "left_toe": -0.7,
-    "right_hand": 2.03,
-    "right_toe": 0.5
+    "left_hand": -1.97,
+    "left_toe": -0.2,
+    "right_hand": 1.97,
+    "right_toe": 0.3
    },
-   "root_pitch": 80.58349609375
+   "root_pitch": 82.503662109375
   },
   "qc": {
    "verdict": "PASS",
@@ -97,7 +99,7 @@
    "checks": [
     {
      "name": "몸통선(176~184°)",
-     "value": 181.0,
+     "value": 181.5,
      "limit": "[176,184]",
      "level": "PASS",
      "ok": true,
@@ -115,7 +117,7 @@
     },
     {
      "name": "어깨 굴곡(참고)",
-     "value": 2.6,
+     "value": 4.5,
      "limit": "참고",
      "level": "PASS",
      "ok": true,
@@ -133,7 +135,7 @@
     },
     {
      "name": "발끝 접지(±3mm)",
-     "value": -0.7,
+     "value": -0.2,
      "limit": "±3",
      "level": "PASS",
      "ok": true,
@@ -151,7 +153,7 @@
     },
     {
      "name": "CoM 지지면 여유(>0)",
-     "value": 249.4,
+     "value": 249.6,
      "limit": ">0",
      "level": "PASS",
      "ok": true,
@@ -163,18 +165,20 @@
  },
  "11A": {
   "spec": {
-   "hip": -20.0,
-   "shin": 14.0,
+   "hip": -22.0,
+   "shin": 16.0,
    "torso": 0.0,
    "head": -6.0,
    "arm_flex": 18.0,
    "arm_abd": 10.0,
    "elbow": 95.0,
-   "ankle": 20.0,
+   "ankle": 8.0,
    "leg_out": 8.0,
    "shin_out": 0.0,
    "foot_yaw": 5.0,
-   "fingers": "floor_flat",
+   "toe_ext": 30.0,
+   "toe_h_m": 0.0737,
+   "fingers": "floor_flat_push",
    "body_mass_kg": 75.0,
    "support_mode": "four_point",
    "profile": "neutral",
@@ -205,51 +209,51 @@
     ],
     "green": []
    },
-   "root_pitch": 73.38623046875,
+   "root_pitch": 74.08447265625,
    "toe_flat": true,
-   "toe": -73.38623046875,
+   "toe": -44.08447265625,
    "palm": [
     0.0,
-    -0.9582538891184627,
-    -0.28591866673818467
+    -0.9616670303888412,
+    -0.27421984367129154
    ],
    "wrist": 68.0,
    "ua_dir": [
     0.5591929034707469,
-    0.06668651519853427,
-    -0.8263511392856135
+    0.056611381014128825,
+    -0.8271024412052167
    ],
    "fa_dir": [
     -0.4359652363986505,
-    -0.8959897645015582,
-    0.08447872253006161
+    -0.8948937468461742,
+    0.09539127060420313
    ],
    "hand_dir": [
     0.0,
-    -0.28591866673818467,
-    0.9582538891184627
+    -0.27421984367129154,
+    0.9616670303888412
    ],
    "_shift": [
     0.0,
     0.0,
-    -0.8366431600973272
+    -0.8315145586631866
    ]
   },
   "measured": {
-   "body_line_deg": 169.7,
-   "hip_height_mm": 138.3,
+   "body_line_deg": 169.2,
+   "hip_height_mm": 144.6,
    "elbow_flexion": 111.9,
-   "shoulder_flexion": -4.6,
-   "hip_flexion": 22.9,
+   "shoulder_flexion": -3.9,
+   "hip_flexion": 24.8,
    "torso": -1.6,
-   "margin_mm": 249.7,
+   "margin_mm": 249.8,
    "contacts": {
-    "left_hand": -2.25,
-    "left_toe": -0.3,
-    "right_hand": 2.25,
-    "right_toe": 0.7
+    "left_hand": -2.22,
+    "left_toe": -0.0,
+    "right_hand": 2.22,
+    "right_toe": 0.0
    },
-   "root_pitch": 73.38623046875
+   "root_pitch": 74.08447265625
   },
   "qc": {
    "verdict": "PASS",
@@ -257,7 +261,7 @@
    "checks": [
     {
      "name": "몸통선(160~170°)",
-     "value": 169.7,
+     "value": 169.2,
      "limit": "[160,170]",
      "level": "PASS",
      "ok": true,
@@ -275,7 +279,7 @@
     },
     {
      "name": "어깨 굴곡(참고)",
-     "value": -4.6,
+     "value": -3.9,
      "limit": "참고",
      "level": "PASS",
      "ok": true,
@@ -293,7 +297,7 @@
     },
     {
      "name": "발끝 접지(±3mm)",
-     "value": -0.3,
+     "value": -0.0,
      "limit": "±3",
      "level": "PASS",
      "ok": true,
@@ -311,7 +315,7 @@
     },
     {
      "name": "CoM 지지면 여유(>0)",
-     "value": 249.7,
+     "value": 249.8,
      "limit": ">0",
      "level": "PASS",
      "ok": true,

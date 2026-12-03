@@ -8,10 +8,11 @@
 
 | 산출물 | 규격 | 내용 |
 |---|---|---|
-| **검수 시트** | 4400×2600 | 좌: 카드 미리보기 / 우: A·B 각 컷(접지·확대·전신 측면+CoM 작도·정면·손·기구) + 실측 표 + 솔버 각도 + 렌더 전 QC 게이트 |
+| **검수 시트** | 4400×2600 (편에 따라 높이 조정) | 좌: 카드 미리보기 / 우: A·B 각 컷(접지·확대·전신 측면+CoM 작도·정면·손·기구) + 실측 표 + 솔버 각도 + 렌더 전 QC 게이트 |
 | **카드** | 1080×1920 | 인스타 게시용. A/B·정답·한 줄 이유 |
 
-`deliverables/` 에 01~09번의 **최종 승인본(시트·카드)** 과 9장 검수 시트(`00_01_09_tone_unify_sheet.png`)를 넣어 두었다.
+`deliverables/` 에 01~14번의 **최종 승인본(시트·카드)** 과 9장 검수 시트(`00_01_09_tone_unify_sheet.png`)를 넣어 두었다.
+(11번은 2026-12-03 v4 — 엄지까지 매트에 눕히고 발등을 세워 발끝 살로 딛는 판. 13 카프 레이즈·14 풀업은 이 PR 에서 추가.)
 
 ## 원칙 — 각도를 저작하지 않는다
 
@@ -30,8 +31,8 @@
 formcheck3d/
   shared/                  공용 모듈 (14종 종목이 그대로 쓴다)
   fonts/                   NotoSansKR (OFL) — 카드·시트 타이포
-  deliverables/            01~09 최종 시트·카드 PNG
-  fc01/ … fc07/            종목별 solve / render / compose + 스펙·README
+  deliverables/            01~14 최종 시트·카드 PNG
+  fc01/ … fc14/            종목별 solve / render / compose + 스펙·README
 ```
 
 ### `shared/` — 공용 모듈
@@ -55,9 +56,9 @@ formcheck3d/
 | `exercise_biomechanics_standard.json` | **14종 기준표** — 종목별 A/B 정의·허용 밴드·support_mode·CoM 규약 |
 | `env_biomechanics_matrix.json` · `natural_pose_priors.json` | 환경(신발·표면) 매트릭스 · 자연 자세 prior 밴드 |
 | `formcheck_rig.blend` | 공용 리그 본(37 MB, v3 둔근 + 상체 근육 15종 마스크 · rev.2 매트 그레이) |
-| `tests/` | pytest 242항목 — Blender 없이 돈다 |
+| `tests/` | pytest 268항목 — Blender 없이 돈다 |
 
-## 종목별 (01~12 완료 · 13~14 남음)
+## 종목별 (01~14 완료)
 
 | # | 종목 | A (결함) / B (정상) | 버전 | 스크립트 | 산출물 |
 |---|---|---|---|---|---|
@@ -73,8 +74,8 @@ formcheck3d/
 | 10 | 런지 · 앞 무릎 앞쏠림 | KNEE PAST TOES / STACKED KNEE | v1 | `render10.py` → `compose10.py` | `deliverables/10_*` |
 | 11 | 푸시업 · 허리 처짐 | HIP SAG / STRAIGHT LINE | v1 | `solve_11.py` → `render11.py` → `compose11.py` | `deliverables/11_*` |
 | 12 | 힙 쓰러스트 · 갈비 벌어짐 | RIBS FLARED / RIBS DOWN | v1 | `render12.py` → `compose12.py` | `deliverables/12_*` |
-| 13 | 카프 레이즈 · 가동범위 부족 | PARTIAL ROM / FULL ROM | — | — | 대기 |
-| 14 | 풀업 · 턱이 바 아래 | CHIN BELOW BAR / CHIN OVER BAR | — | — | 대기 |
+| 13 | 카프 레이즈 · 가동범위 부족 | PARTIAL ROM / FULL ROM | v1 | `solve_13.py` → `render13.py` → `compose13.py` | `deliverables/13_*` |
+| 14 | 풀업 · 턱이 바 아래 | CHIN BELOW BAR / CHIN OVER BAR | v2 | `solve_14.py` → `render14.py` → `compose14.py` | `deliverables/14_*` |
 
 각 종목 README(`fcNN/README*.md`)에 그 편의 A/B 실측 표·반려 이력·바꾼 공용 모듈이 적혀 있다.
 `fcNN/_manifest*.jsonl` 은 렌더 1컷마다 남는 **실측 기록**(접지·CoM·각도·QC 판정)이고,
