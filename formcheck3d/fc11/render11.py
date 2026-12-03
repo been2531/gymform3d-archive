@@ -213,12 +213,18 @@ for s in ("Left", "Right"):
     P = co[fid]
     ank = np.asarray(POS[f"{s}Foot"], float)
     toe = np.asarray(POS[f"{s}ToeBase"], float)
-    heel = P[P[:, 1] > ank[1] + 0.040]          # 발목 뒤 40 mm = 뒤꿈치
+    # v3: 발가락이 **몸 바깥**(발끝 방향)을 향하도록 바로잡았다 — 종전 측정은 발가락이 머리 쪽을
+    # 향하던 시절 값이라 앞뒤가 뒤바뀌어 있었다(뒤꿈치 자리에 발볼을, 발볼 자리에 뒤꿈치를 쟀다).
+    # 이제 발끝 방향 부호를 먼저 구해 그 방향으로 발볼/뒤꿈치를 나눈다.
+    fwd = 1.0 if (float(toe[1]) - float(ank[1])) >= 0.0 else -1.0
+    rel = (P[:, 1] - ank[1]) * fwd
+    ball = P[rel > 0.020]                        # 발목 앞 20 mm 밖 = 발볼·발가락
+    heel = P[rel < -0.015]                       # 발목 뒤 15 mm 밖 = 뒤꿈치
     sole = P[P[:, 2] < np.percentile(P[:, 2], 6)]
     fy = float(sole[:, 1].mean())
     heel_v = heel[:, 2].min() * 1000.0 if len(heel) else None
     FOOT[s] = dict(toe_gap_mm=round(float(co[tid][:, 2].min()) * 1000, 1) if tid else None,
-                   ball_gap_mm=round(float(P[P[:, 1] < ank[1] + 0.02][:, 2].min()) * 1000, 1),
+                   ball_gap_mm=round(float(ball[:, 2].min()) * 1000, 1) if len(ball) else None,
                    heel_lift_mm=round(float(heel_v), 1) if heel_v is not None else None,
                    foot_pitch_deg=round(float(np.degrees(np.arctan2(ank[2] - toe[2],
                                                                    abs(float(ank[1] - toe[1])) + 1e-9))), 1),
@@ -354,12 +360,14 @@ elif tag == "hand":
     pts2 += [np.array([p[0], p[1], 0.0]) for p in pts2[:30]]
     fit_camera(pts2, 52.0, 22.0, W, H, margin=0.06)
 elif tag == "foot":
-    # 1:1 증거 — 발볼·발가락이 바닥에, 뒤꿈치가 서는 자리(왼발). 옆에서 정확히 본다.
+    # 1:1 증거 — 발끝이 몸 바깥으로 눕고 발볼이 바닥에, 뒤꿈치가 서는 자리(왼발).
+    # v3: 발끝이 머리 쪽이 아니라 **몸 바깥**을 향하므로 정측면(0°)은 발등이 정면으로 겹쳐
+    #   '주먹'처럼 읽힌다 → 발바깥 28°·12° 높이에서 발끝·발볼·뒤꿈치가 한 화면에 들어오게 본다.
     W, H = RES[tag]
     fid = vgroup(["LeftFoot", "LeftToeBase"])
     P = co[fid]
     pts2 = list(P) + [np.array([p[0], p[1], 0.0]) for p in P[::6]]
-    fit_camera(pts2, 0.0, 6.0, W, H, margin=0.10)
+    fit_camera(pts2, 12.0, 10.0, W, H, margin=0.14)
 else:
     raise SystemExit("unknown tag " + tag)
 

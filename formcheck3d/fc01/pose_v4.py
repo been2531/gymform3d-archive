@@ -113,6 +113,17 @@ def solve(rig, spec):
             return _n(np.array([lat, -math.sin(r), -math.cos(r)]))
 
         u_t, f_t, h_t = dir_at(flex), dir_at(flex + el), dir_at(flex + el + wr)
+        # rev.5 — 3D 팔 사슬(푸시업 하단): 위팔·전완·손의 방향을 **몸통 좌표 단위벡터**로 직접
+        # 받는다. 평면 사슬(dir_at)은 어깨 외전이 위팔·전완에 똑같이 걸려, 팔꿈치를 옆 45°로
+        # 빼면서 손을 어깨 아래에 둘 수 없다(손이 어깨 밖으로 밀린다). 키가 없으면 종전 그대로라
+        # 01~12 기존 스펙은 완전 불변. 변환(월드 목표 → 몸통 좌표)은 부르는 쪽이 한다.
+        # x 성분은 **가쪽(+) 규약** — 변마다 부호를 뒤집어 좌·우가 대칭이 된다(손 축은 x=0 이라 불변).
+        if "ua_dir" in spec:
+            u_t = _n(np.array([float(spec["ua_dir"][0]) * sg] + list(spec["ua_dir"][1:]), float))
+        if "fa_dir" in spec:
+            f_t = _n(np.array([float(spec["fa_dir"][0]) * sg] + list(spec["fa_dir"][1:]), float))
+        if "hand_dir" in spec:
+            h_t = _n(np.array([float(spec["hand_dir"][0]) * sg] + list(spec["hand_dir"][1:]), float))
         D[f"{s}Arm"] = PB.q_from_two(u_rest, u_t)
         Df = PB.q_from_two(f_rest, f_t)
         Dh = PB.q_from_two(h_rest, h_t)

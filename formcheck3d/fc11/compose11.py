@@ -1,4 +1,4 @@
-"""compose11 — 11번 pushup 검수 시트 + 카드 (v2: 손·발목·발끝 1:1 증거 포함).
+"""compose11 — 11번 pushup 검수 시트 + 카드 (v3: 3D 팔 사슬 + 손·발목·발끝 1:1 증거).
 
     python3 compose11.py
     → /workspace/downloads/formcheck_11_pushup.png        4400×2600 (시트)
@@ -139,7 +139,7 @@ text(d, (64, 168), "손·발·팔꿈치·카메라를 같게 두고 **몸통선*
 rrect(d, (3500, 38, 4336, 104), 14, fill=(22, 38, 28), outline=(48, 96, 66), width=2)
 text(d, (3920, 71), "11 · A/B 단일변수", 29, GREEN, True, "mm")
 text(d, (4336, 128), "@formcheck.ink · A vs B 해부 마네킹", 23, DIM, False, "ra")
-text(d, (4336, 162), "2026-12-03 · v2 (손바닥·발가락 평평 접지 · 손목 폄 · 발목 배굴곡)", 21, DIM, False, "ra")
+text(d, (4336, 162), "2026-12-03 · v3 (팔 사슬 3D · 손이 어깨 아래 · 발끝을 몸 바깥으로 · 발목 플랜트플렉스)", 21, DIM, False, "ra")
 
 PW, PHh = 1032, 940
 PANELS = [
@@ -187,7 +187,7 @@ y = rows(C1, y, CW, [
     ("골반 높이", "A %.0f mm   ·   B %.0f mm" % (QA["hip_height_mm"], QB["hip_height_mm"]), GREEN,
      "%+.0f mm — A 는 골반이 처져 허리(요추)가 신전된다" % (QA["hip_height_mm"] - QB["hip_height_mm"])),
     ("팔꿈치 굴곡", "A %.1f°   ·   B %.1f°" % (QA["elbow_flexion"], QB["elbow_flexion"]), WHITE,
-     "카탈로그 85~95°(하단) — 두 편 같은 깊이(고정)"),
+     "하단 깊이 — 어깨 0.31 m · 손이 어깨 아래 0.14 m(실사 푸시업 하단과 같은 값), 두 편 같은 깊이(고정)"),
     ("손목 폄 · 손-어깨", "A %.0f°   ·   B %.0f°" % (WRIST_A, WRIST), CYAN,
      "손바닥이 눕는 각(손 축 = 월드 수평) — 손이 매트에 평평하게 놓인다"),
 ], rh=44, fs=22, vs=25)
@@ -200,7 +200,7 @@ y2 = rows(C2, y2, W - 64 - C2, [
     ("발가락 · 발볼", "B %+.1f · %+.1f mm" % (FB_.get("toe_gap_mm", 0), FB_.get("ball_gap_mm", 0)), GREEN,
      "발가락이 바닥에 평평(toe = −root_pitch) · 뒤꿈치 %+.0f mm 들림" % FB_.get("heel_lift_mm", 0)),
     ("발 기울기 · 손허리", "B %.0f° · %.1f°" % (FB_.get("foot_pitch_deg", 0), HB.get("knuckle_tilt_deg", 0)), GREEN,
-     "발목-발볼 선이 바닥과 %.0f°(발목 배굴곡) · 너클 선 수평" % FB_.get("foot_pitch_deg", 0)),
+     "발목-발볼 선이 바닥과 %.0f°(발끝으로 딛는다) · 너클 선 수평" % FB_.get("foot_pitch_deg", 0)),
     ("QC", "A %s · B %s" % (QCA.get("verdict", "?"), QCB.get("verdict", "?")), GREEN,
      "렌더 메시 실측 %d항목(qc.pushup_checks) — 몸통선·팔꿈치·손목·손·발·CoM" % len(QCB.get("checks", []))),
 ], rh=44, fs=22, vs=25)
@@ -208,7 +208,7 @@ y2 = rows(C2, y2, W - 64 - C2, [
 # ---------- 1:1 클로즈업 (손 · 발) — 사용자가 지적한 바로 그 자리
 CLY = 1660
 for i, (tag, cap, sub, col) in enumerate((
-        ("hand", "손 1:1 — 손목 52° 폄 · 손바닥 전체로 민다",
+        ("hand", "손 1:1 — 손목 %d° 폄 · 손바닥 전체로 민다" % round(WRIST),
          "손바닥 %+.1f · 손가락 %+.1f · 엄지 %+.1f mm · 손허리 %.1f°" % (
              HB.get("palm_gap_mm", 0), HB.get("finger_gap_mm", 0),
              HB.get("thumb_min_mm", 0), HB.get("knuckle_tilt_deg", 0)), GREEN),
@@ -224,9 +224,9 @@ for i, (tag, cap, sub, col) in enumerate((
 
 text(d, (64, 1690), "스펙 근거 — 왜 '일직선'인가", 24, WHITE)
 text(d, (64, 1726), "· NASM (push-up): 머리–골반–발목이 한 줄, 팔꿈치는 몸통 45°, 견갑 안정 — 골반 처짐은 대표 결함.", 19, DIM, False)
-text(d, (64, 1752), "· HSS: 팔꿈치는 45° 이하로 몸 가까이, 코어를 조여 몸통선을 유지한다.", 19, DIM, False)
+text(d, (64, 1752), "· HSS: 팔꿈치는 몸통 45° 뒤·옆으로, 코어를 조여 몸통선을 유지한다(옆에서 보면 전완이 거의 수직).", 19, DIM, False)
 text(d, (64, 1778), "· 골반이 처지면 요추 신전 + 견갑 전인으로 어깨 앞이 무너진다 — 코어가 아니라 허리로 버티는 자세.", 19, DIM, False)
-text(d, (64, 1808), "· 손목 폄 · 발목 배굴곡: 손바닥은 매트에 평평하게, 발가락은 펴서 발볼로 바닥을 민다(뒤꿈치는 선다).", 19, DIM, False)
+text(d, (64, 1808), "· 손목 폄 · 발목 플랜트플렉스: 손바닥은 매트에 평평하게, 발끝은 몸 바깥으로 눕혀 발볼로 바닥을 민다(뒤꿈치는 선다).", 19, DIM, False)
 
 BY = 1874
 text(d, (64, BY), "체크 — 이 자세에서 실제로 볼 것", 30, WHITE)
@@ -236,7 +236,7 @@ CHECKS = [
     "손목을 펴 손등이 손목보다 높게 — 손바닥이 매트에 평평하게 붙는다",
     "팔꿈치는 몸통 45° — 옆으로 벌어지지 않게",
     "머리–골반–발목이 한 줄 — 골반이 처지면 허리가 꺾인다",
-    "발가락은 펴서 발볼로 바닥을 밀고, 뒤꿈치가 선다(발목 배굴곡)",
+    "발끝을 몸 바깥으로 눕혀 발볼로 바닥을 밀고, 뒤꿈치가 선다",
 ]
 for i, s in enumerate(CHECKS):
     text(d, (68, BY + 62 + i * 34), "· " + s, 21, GRAY, False)
@@ -248,7 +248,7 @@ text(d, (OX, 2178), "어깨(양 Arm) 중점 · 골반(양 UpLeg) 중점 · 발�
 text(d, (OX, 2210), "A %.1f° — 골반이 %.0f mm 낮다    ·    B %.1f° — 기준선" % (
     QA["body_line_deg"], QA["hip_height_mm"], QB["body_line_deg"]), 21, GREEN)
 
-text(d, (4336, 2300), "formcheck.ink · 11 · 공용 모듈(PushupGeometry v2 · grip.ground_preset · qc.pushup_checks)", 19, DIM, False, "ra")
+text(d, (4336, 2300), "formcheck.ink · 11 · 공용 모듈(PushupGeometry v3 · pose_v4 3D 팔 사슬 · qc.pushup_checks)", 19, DIM, False, "ra")
 canvas.convert("RGB").save(OUT_SHEET, quality=95)
 shutil.copyfile(OUT_SHEET, OUT_SHEET_ALIAS)
 print("SAVED", OUT_SHEET, OUT_SHEET_ALIAS)
@@ -288,7 +288,7 @@ text(c, (64, 1470), "QC  A %s · B %s" % (QCA.get("verdict", "?"), QCB.get("verd
 text(c, (48, 1520), "체크", 28, WHITE)
 for i, s in enumerate([
     "손바닥 전체로 바닥을 민다 · 손목을 펴 손등이 위로",
-    "발가락은 펴서 발볼로, 뒤꿈치가 선다(발목 배굴곡)",
+    "발끝을 눕혀 발볼로, 뒤꿈치가 선다",
     "팔꿈치는 몸통 45°",
     "머리–골반–발목 한 줄 · 갈비 내리고 복압",
 ]):

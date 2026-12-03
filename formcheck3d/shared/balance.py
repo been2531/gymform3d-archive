@@ -785,9 +785,10 @@ class PushupGeometry(ProneGeometry):
     """
 
     # 메시 실측 상수(2026-12-03, formcheck_rig): 손이 평평할 때 손목 관절 → 손바닥 살 46 mm,
-    # 발가락이 평평할 때 ToeBase 관절 → 발가락 살 37.6 mm. 렌더가 매번 같은 값으로 잰다.
+    # 발가락이 평평할 때 ToeBase 관절 → 발가락 살 46.9 mm(발끝을 몸 바깥으로 돌려 눕힌 뒤 메시 실측:
+    # 관절 37.6 mm 에서 발끝 살이 바닥을 −9.3 mm 뚫었다). 렌더가 매번 같은 값으로 잰다.
     PALM_R_M = 0.046
-    TOE_FLAT_H_M = 0.0376
+    TOE_FLAT_H_M = 0.0469
 
     def __init__(self, sk=None, palm_r_m=None, toe_flat_h_m=None, **kw):
         super().__init__(sk, **kw)
@@ -833,6 +834,50 @@ class PushupGeometry(ProneGeometry):
         a = math.radians(float(pitch))
         return [0.0, -math.sin(a), -math.cos(a)]
 
+    # ---------------------------------------------------------- 팔 사슬(3D) — 어깨 외전 45°
+    ARM_DEF = dict(abduct=42.0, ua_drop=6.0, fore_tilt=12.0, hand_out=0.050)
+
+    def arm_world_dirs(self, spec):
+        """팔 사슬의 **월드 방향** 목표 — 푸시업 하단의 해부 배치.
+
+        카탈로그 front: "팔꿈치는 몸통에서 약 45°, 뒤쪽". 옆에서 보면 위팔은 뒤·옆으로 빠지고
+        (거의 수평), 전완은 거의 수직으로 내려와 **손이 어깨 바로 아래(약간 뒤)** 에 온다.
+        종전 평면 사슬은 어깨 외전을 위팔·전완에 똑같이 걸어 손이 어깨보다 80 mm 앞(얼굴 아래)으로
+        나갔다 — 여기서는 위팔 외전과 전완 안쪽 기울기를 따로 줘서 손을 어깨 아래로 되돌린다.
+
+        반환: (위팔 방향, 전완 방향, 손 축 방향, 손목 폄 도) — 모두 월드.
+        """
+        d = dict(self.ARM_DEF)
+        d.update(spec.get("arm") or {})
+        H = self.sk.head
+        L1 = float(np.linalg.norm(np.asarray(H["LeftForeArm"]) - np.asarray(H["LeftArm"])))
+        L2 = float(np.linalg.norm(np.asarray(H["LeftHand"]) - np.asarray(H["LeftForeArm"])))
+        f = math.radians(float(d["abduct"]))
+        du = math.radians(-(90.0 - float(d["ua_drop"])))       # 위팔: 뒤·옆, 수평에서 ua_drop 만큼 아래
+        ua = np.array([math.sin(f), -math.sin(du) * math.cos(f), -math.cos(du) * math.cos(f)])
+        # 전완 횡성분: 손(손목)의 옆 오프셋이 hand_out 이 되도록 역산(팔꿈치는 옆으로 나가 있다)
+        lat_f = (float(d["hand_out"]) - L1 * math.sin(f)) / max(L2, 1e-6)
+        lat_f = float(max(-0.95, min(0.95, lat_f)))
+        ff = math.asin(lat_f)
+        df = math.radians(float(d["fore_tilt"]))               # 전완: 수직에서 앞으로 fore_tilt
+        fa = np.array([lat_f, -math.sin(df) * math.cos(ff), -math.cos(df) * math.cos(ff)])
+        hand = np.array([0.0, -1.0, 0.0])                      # 손 축 = 월드 수평 앞 (손바닥이 눕는다)
+        wrist = 90.0 - float(d["fore_tilt"])                   # 전완-손 사이 각
+        return ua, fa, hand, wrist
+
+    @staticmethod
+    def _to_body(v, pitch):
+        """월드 방향 → 몸통 좌표. apply_root 가 left-multiply(R) 이므로 역은 R^T.
+
+        R = Rx(pitch): world_y = c·body_y − s·body_z, world_z = s·body_y + c·body_z
+        ⇒ body_y = c·world_y + s·world_z, body_z = −s·world_y + c·world_z
+        (검산: palm_for_flat_hand 가 월드 −Z → [0, −sin p, −cos p] 를 준다)
+        """
+        a = math.radians(float(pitch))
+        c, s = math.cos(a), math.sin(a)
+        v = np.asarray(v, float)
+        return [float(v[0]), float(c * v[1] + s * v[2]), float(-s * v[1] + c * v[2])]
+
     def place(self, spec, pitch_lo=45.0, pitch_hi=100.0, iters=22):
         """root pitch 를 풀어 **손바닥·발가락**을 동시에 바닥에 앉힌다.
 
@@ -842,6 +887,7 @@ class PushupGeometry(ProneGeometry):
         """
         sp = dict(spec)
         lo, hi = float(pitch_lo), float(pitch_hi)
+        use_arm = bool(sp.get("arm"))
 
         def dressed(pitch):
             s2 = dict(sp, root_pitch=float(pitch), toe_flat=True,
@@ -850,6 +896,12 @@ class PushupGeometry(ProneGeometry):
                 s2["palm"] = self.palm_for_flat_hand(pitch)
             if s2.get("wrist_free", True):
                 s2["wrist"] = self.wrist_for_flat_hand(s2, pitch)
+            if use_arm:
+                ua, fa, hand, wrist = self.arm_world_dirs(sp)
+                s2["ua_dir"] = self._to_body(ua, pitch)
+                s2["fa_dir"] = self._to_body(fa, pitch)
+                s2["hand_dir"] = self._to_body(hand, pitch)
+                s2["wrist"] = float(wrist)
             return s2
 
         def run(pitch):

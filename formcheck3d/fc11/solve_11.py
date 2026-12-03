@@ -20,24 +20,29 @@ import qc as QC
 HERE = f"{AVSB}/fc11"
 
 BASE = dict(
-    hip=-9.0, shin=9.0, torso=0.0, head=-6.0,
+    hip=-4.0, shin=4.0, torso=0.0, head=-6.0,
     arm_flex=18.0, arm_abd=10.0, elbow=95.0,
-    ankle=-45.0, leg_out=8.0, shin_out=0.0, foot_yaw=5.0,
+    ankle=20.0, leg_out=8.0, shin_out=0.0, foot_yaw=5.0,
     fingers="floor_flat", body_mass_kg=75.0,
     support_mode="four_point", profile="neutral", ground="floor_flat",
     exercise="pushup_rep", hand_roll=14.0, hand_roll_R=-14.0,
-    finger_scale={"index": 2.0, "middle": 1.65, "ring": 1.5, "pinky": 1.45, "thumb": 1.0},
+    finger_scale={"index": 1.8, "middle": 1.45, "ring": 1.3, "pinky": 1.25, "thumb": 1.0},
+    # 3D 팔 사슬(2026-12-03 v3) — 해부 배치. 위팔은 옆 34°·수평에서 12° 아래로 빠져
+    # 팔꿈치는 몸통 뒤·옆(손보다 0.09 m 뒤, 어깨보다 0.05 m 아래), 전완은 수직에서 22° 앞으로
+    # 내려와 손이 어깨 **아래·약간 뒤**(−0.14 m)에 온다. 손목 폄 68°, 손 간격 449 mm.
+    arm=dict(abduct=34.0, ua_drop=12.0, fore_tilt=22.0, hand_out=0.045),
 )
 # hand_roll 은 손 축이 변마다 좌우 반전이라 같은 +14 가 두 손을 반대로 기울인다(오른손 너클 36°·
 # 새끼 29 mm 관통) → 오른손은 −14 로 따로 준다. finger_scale 은 손가락 끝이 매트에 닿는 값
 # (06 플랭크 프리셋 1.35/1.2/1.15 에서 푸시업 손목 52° 폄 시 끝이 8 mm 떴다 — 메시 실측).
 # wrist · toe · palm 은 PushupGeometry.place 가 root_pitch 에 맞춰 푼다(손 축 수평 · 발가락 평평):
-#   wrist = 90 + root_pitch − flex − elbow, toe = −root_pitch, palm = 월드 −Z 를 몸통 좌표로.
+#   wrist 는 arm 사슬이 정한다(전완 기울기 18° → 손목 폄 72°), toe = −root_pitch,
+#   palm = 월드 −Z 를 몸통 좌표로. arm 키가 없으면 종전 평면 사슬 그대로(06 플랭크 등).
 
 SPECS = {
-    "11B": dict(BASE, id="11B", variant="B", label="STRAIGHT LINE", hip=-9.0, shin=9.0,
+    "11B": dict(BASE, id="11B", variant="B", label="STRAIGHT LINE", hip=-4.0, shin=4.0,
                 hl={"red": [], "green": ["LeftArm", "RightArm", "LeftForeArm", "RightForeArm"]}),
-    "11A": dict(BASE, id="11A", variant="A", label="HIP SAG", hip=-38.0, shin=9.0,
+    "11A": dict(BASE, id="11A", variant="A", label="HIP SAG", hip=-20.0, shin=14.0,
                 hl={"red": ["ERECTOR_SPINAE", "CORE"], "green": []}),
 }
 
@@ -62,8 +67,10 @@ def main():
                                level="PASS" if ok else "FAIL", ok=bool(ok), group=group, unit=unit))
 
         chk("몸통선(%.0f~%.0f°)" % (lo, hi), line, lo <= line <= hi, "[%.0f,%.0f]" % (lo, hi), unit="°")
-        chk("팔꿈치 굴곡(85~95°)", meas["Left"]["elbow_flexion"],
-            85.0 <= meas["Left"]["elbow_flexion"] <= 95.0, "[85,95]", unit="°")
+        # 팔꿈치 밴드는 공용 QC(qc.PUSHUP_LIMITS) 하나만 본다 — 두 곳에 적으면 갈라진다.
+        e_lo, e_hi = QC.PUSHUP_LIMITS["elbow_flex"]
+        chk("팔꿈치 굽힘(%.0f~%.0f°)" % (e_lo, e_hi), meas["Left"]["elbow_flexion"],
+            e_lo <= meas["Left"]["elbow_flexion"] <= e_hi, "[%.0f,%.0f]" % (e_lo, e_hi), unit="°")
         # 어깨 굴곡은 plank(팔 수직) 기준 75~90° — 푸시업 하단은 팔이 접혀 값이 작다.
         # 카탈로그 밴드를 그대로 걸면 정상 자세가 FAIL 이 되므로 참고값으로만 남긴다.
         chk("어깨 굴곡(참고)", meas["Left"]["shoulder_flexion"], True, "참고", unit="°")
