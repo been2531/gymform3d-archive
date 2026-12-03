@@ -79,7 +79,7 @@ BARB = MB["bar"]["z_m"] * 1000
 PAD = MB["bench"]["top_mm"]
 
 # ================================================================== 시트
-W, H = 4400, 2600
+W, H = 4400, 2360
 canvas = Image.new("RGBA", (W, H), BG + (255,))
 d = ImageDraw.Draw(canvas)
 
@@ -95,9 +95,9 @@ text(d, (4336, 162), "2026-12-03 · 힙 쓰러스트 (바 20 kg + 5 kg×2 · 패
 PW, PHh = 1032, 940
 PANELS = [
     (0, "12A_side", None, "A · RIBS FLARED — 측면", "몸통 %+.1f° · 골반 %.0f mm" % (TA, HA), RED),
-    (1, "12A_side", (150, 180, 760, 470), "A · 늑골·허리 확대", "갈비가 벌어지고 요추가 젖혀진다", RED),
+    (1, "12A_side", (560, 140, 1090, 460), "A · 늑골·허리 확대", "갈비가 벌어지고 요추가 젖혀진다", RED),
     (2, "12B_side", None, "B · RIBS DOWN — 측면", "몸통 %+.1f° · 골반 %.0f mm" % (TB, HB), GREEN),
-    (3, "12B_side", (150, 180, 760, 470), "B · 늑골·허리 확대", "갈비 내림 — 골반 완전 신전", GREEN),
+    (3, "12B_side", (560, 140, 1090, 460), "B · 늑골·허리 확대", "갈비 내림 — 골반 완전 신전", GREEN),
 ]
 for i, tag, crop, cap, sub, col in PANELS:
     x = 64 + i * (PW + 24)
@@ -151,14 +151,14 @@ y2 = rows(C2, y2, W - 64 - C2, [
      "CoM·접지 항목은 3D 렌더 실측으로 대체(솔버는 각도 저작) — 정강이·발·벤치·바 4조건 고정"),
 ], rh=44, fs=22, vs=25)
 
-text(d, (64, 1772), "스펙 근거 — 왜 '갈비를 내리는가'", 24, WHITE)
-text(d, (64, 1808), "· Bret Contreras (hip thrust technique): 상단에서 posterior pelvic tilt — 갈비 내림·턱 당김, 정강이 수직.", 19, DIM, False)
-text(d, (64, 1834), "· 갈비가 벌어지면 요추 신전으로 높이를 만든다 — 둔근 대신 허리가 일한다.", 19, DIM, False)
-text(d, (64, 1860), "· 골반 완전 신전(0~5°) — 무릎은 바깥으로, 발은 엉덩이너비보다 살짝 넓게.", 19, DIM, False)
-text(d, (64, 1930), "※ 이 편은 리그에 늑골·골반 경사 자유도가 없어 **흉추 신전(몸통 각)** 으로 갈비 벌어짐을 모델링했다 — "
+text(d, (64, 1630), "스펙 근거 — 왜 '갈비를 내리는가'", 24, WHITE)
+text(d, (64, 1666), "· Bret Contreras (hip thrust technique): 상단에서 posterior pelvic tilt — 갈비 내림·턱 당김, 정강이 수직.", 19, DIM, False)
+text(d, (64, 1692), "· 갈비가 벌어지면 요추 신전으로 높이를 만든다 — 둔근 대신 허리가 일한다.", 19, DIM, False)
+text(d, (64, 1718), "· 골반 완전 신전(0~5°) — 무릎은 바깥으로, 발은 엉덩이너비보다 살짝 넓게.", 19, DIM, False)
+text(d, (64, 1790), "※ 이 편은 리그에 늑골·골반 경사 자유도가 없어 **흉추 신전(몸통 각)** 으로 갈비 벌어짐을 모델링했다 — "
                     "A %+.1f° / B %+.1f°." % (A["torso"], B["torso"]), 18, DIM, False)
 
-BY = 2000
+BY = 1866
 text(d, (64, BY), "체크 — 이 자세에서 실제로 볼 것", 30, WHITE)
 d.line([(64, BY + 42), (2164, BY + 42)], fill=LINE, width=2)
 CHECKS = [
@@ -179,7 +179,7 @@ text(d, (OX, BY + 96), "A %+.1f° — 요추 신전(갈비 벌어짐)" % TA, 23,
 text(d, (OX, BY + 132), "B %+.1f° — 갈비 내림·골반 신전" % TB, 23, GREEN)
 text(d, (OX, BY + 176), "골반 높이 차 %+.0f mm — 같은 발·정강이에서 허리로 만든 높이" % (HA - HB), 21, CYAN, False)
 
-text(d, (4336, 2518), "formcheck.ink · 12 · 공용 모듈(pose_v4 · equipment.Bench/Barbell · mannequin_gear)", 19, DIM, False, "ra")
+text(d, (4336, 2300), "formcheck.ink · 12 · 공용 모듈(pose_v4 · equipment.Bench/Barbell · mannequin_gear)", 19, DIM, False, "ra")
 canvas.convert("RGB").save(OUT_SHEET, quality=95)
 print("SAVED", OUT_SHEET)
 

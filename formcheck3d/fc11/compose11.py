@@ -70,10 +70,10 @@ QB = SPECS["11B"]["measured"]
 QCA = SPECS["11A"]["qc"]
 QCB = SPECS["11B"]["qc"]
 
-LUMBAR_CROP = (330, 230, 830, 470)          # 같은 카메라 → 같은 픽셀 영역
+LUMBAR_CROP = (470, 110, 1010, 460)          # 같은 카메라 → 같은 픽셀 영역
 
 # ================================================================== 시트
-W, H = 4400, 2600
+W, H = 4400, 2360
 canvas = Image.new("RGBA", (W, H), BG + (255,))
 d = ImageDraw.Draw(canvas)
 
@@ -147,14 +147,14 @@ y2 = rows(C2, y2, W - 64 - C2, [
      "몸통선·팔꿈치·손바닥·발끝·CoM %d항목" % len(QCA["checks"])),
 ], rh=44, fs=22, vs=25)
 
-text(d, (64, 1772), "스펙 근거 — 왜 '일직선'인가", 24, WHITE)
-text(d, (64, 1808), "· NASM (push-up): 머리–골반–발목이 한 줄, 팔꿈치는 몸통 45°, 견갑 안정 — 골반 처짐은 대표 결함.", 19, DIM, False)
-text(d, (64, 1834), "· HSS: 팔꿈치는 45° 이하로 몸 가까이, 코어를 조여 몸통선을 유지한다.", 19, DIM, False)
-text(d, (64, 1860), "· 골반이 처지면 요추 신전 + 견갑 전인으로 어깨 앞이 무너진다 — 코어가 아니라 허리로 버티는 자세.", 19, DIM, False)
-text(d, (64, 1930), "※ 팔 각도는 두 편 동일(어깨 18°, 팔꿈치 93°) — 리그 팔은 시상면 1자유도라 손이 어깨 앞으로 나간다. "
+text(d, (64, 1630), "스펙 근거 — 왜 '일직선'인가", 24, WHITE)
+text(d, (64, 1666), "· NASM (push-up): 머리–골반–발목이 한 줄, 팔꿈치는 몸통 45°, 견갑 안정 — 골반 처짐은 대표 결함.", 19, DIM, False)
+text(d, (64, 1692), "· HSS: 팔꿈치는 45° 이하로 몸 가까이, 코어를 조여 몸통선을 유지한다.", 19, DIM, False)
+text(d, (64, 1718), "· 골반이 처지면 요추 신전 + 견갑 전인으로 어깨 앞이 무너진다 — 코어가 아니라 허리로 버티는 자세.", 19, DIM, False)
+text(d, (64, 1780), "※ 팔 각도는 두 편 동일(어깨 18°, 팔꿈치 93°) — 리그 팔은 시상면 1자유도라 손이 어깨 앞으로 나간다. "
                     "몸통선·골반 높이만 변수로 남겼다.", 18, DIM, False)
 
-BY = 2000
+BY = 1856
 text(d, (64, BY), "체크 — 이 자세에서 실제로 볼 것", 30, WHITE)
 d.line([(64, BY + 42), (2164, BY + 42)], fill=LINE, width=2)
 CHECKS = [
@@ -175,7 +175,7 @@ text(d, (OX, BY + 96), "일직선 = 180° (이 리그 선 자세 기준 보정)"
 text(d, (OX, BY + 130), "A %.1f° — 골반이 %.0f mm 낮다" % (QA["body_line_deg"], QA["hip_height_mm"]), 23, RED)
 text(d, (OX, BY + 166), "B %.1f° — 기준선" % QB["body_line_deg"], 23, GREEN)
 
-text(d, (4336, 2518), "formcheck.ink · 11 · 공용 모듈(PushupGeometry · mannequin_gear · lighting)", 19, DIM, False, "ra")
+text(d, (4336, 2300), "formcheck.ink · 11 · 공용 모듈(PushupGeometry · mannequin_gear · lighting)", 19, DIM, False, "ra")
 canvas.convert("RGB").save(OUT_SHEET, quality=95)
 print("SAVED", OUT_SHEET)
 
